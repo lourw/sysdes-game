@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": 8,
+  "slug": "slicerun",
+  "title": "Show a live run with traffic dots, utilization and speed",
+  "kind": "feat",
+  "scope": "run",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "cf5326042b372bf5a58e4b9c6d042c25e481cf4e",
+  "created": 1797483444.278348,
+  "updated": 1797505592.0968225,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Drive the sim from a SimClock",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "bfd1c6b0c461469de7b1e22067ec50f274283448",
+      "note": "Removed the parse-breaking `_running` line and added tests/game/test_run_view.gd; while proving the length-stop I found _process could step past `length` after stopping, so RunView now has a `_done` guard; gate PASS.",
+      "fixes": 1
+    },
+    {
+      "n": 2,
+      "title": "Draw dots along edges with one MultiMesh",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "aaa656a23ed9b3f055da9bb309219a3f91db1589",
+      "note": "One MultiMesh draws all dots (cap 3000, density ∝ rate, min 1 dot/edge); RunView feeds positions+rates; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Color nodes by utilization and add the HUD",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "e34d7633c13fdd3b2b16d3c9d645a431405c3258",
+      "note": "Health.state thresholds + ComponentNode tint/metrics + RunHud (cash/p99/err/tick) wired into RunView; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 9,
+    "cost_usd": 0,
+    "secs": 3829.5242637270003,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.2796826,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.3154707,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.318184,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797501761.59616,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797502188.490845,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797502193.741631,
+      "task": 1,
+      "kind": "commit",
+      "msg": "8ec335a4 7 files changed, 120 insertions(+)"
+    },
+    {
+      "ts": 1797502463.2602124,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797502468.971418,
+      "task": 1,
+      "kind": "task",
+      "msg": "failed: game/run/run_view.gd:24 assigns to undeclared `_running`, so the script fails to parse in Godot 4 and RunView never loads; no test loads the scene, so the gate stays green."
+    },
+    {
+      "ts": 1797503025.6895554,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797503035.022663,
+      "task": 1,
+      "kind": "commit",
+      "msg": "bfd1c6b0 3 files changed, 53 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797503202.6867123,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797503204.0777028,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797504669.530665,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797504678.0238707,
+      "task": 2,
+      "kind": "commit",
+      "msg": "aaa656a2 6 files changed, 182 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797504931.0363598,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797504932.7077978,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797505296.8961108,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797505306.7381327,
+      "task": 3,
+      "kind": "commit",
+      "msg": "e34d7633 10 files changed, 154 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797505470.5160131,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797505476.1946452,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797505476.1975472,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797505588.177252,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797505592.0982296,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

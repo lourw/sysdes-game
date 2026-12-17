@@ -1,0 +1,90 @@
+class_name DotLayer
+extends MultiMeshInstance2D
+## Draws every traffic dot with ONE MultiMeshInstance2D (docs/04-tech-stack.md
+## §3): never a node per dot.  Dots per edge are proportional to the edge's
+## req/s; when the total would exceed MAX_DOTS everything scales down
+## together, and an edge with traffic keeps at least one dot.  Dot placement
+## is a visual phase only, never the sim's RNG.
+
+const MAX_DOTS := 3000
+const _SPEED := 0.4  # edge traversals per second, purely cosmetic
+
+var _edge_dots := PackedInt32Array()  # dots per edge, index-aligned with set_edges
+var _from := PackedVector2Array()
+var _to := PackedVector2Array()
+var _phase := PackedFloat32Array()  # start offset in [0, 1) per dot
+var _time := 0.0
+
+
+func _ready() -> void:
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(4.0, 4.0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.mesh = mesh
+	mm.instance_count = MAX_DOTS  # allocate once, never reallocated
+	mm.visible_instance_count = 0
+	multimesh = mm
+
+
+## edges: [{from: Vector2, to: Vector2, rate: float}, ...]
+func set_edges(edges: Array) -> void:
+	var rates := PackedFloat32Array()
+	var total := 0.0
+	var active := 0
+	for i in edges.size():
+		var e: Dictionary = edges[i]
+		var r: float = maxf(float(e.get("rate", 0.0)), 0.0)
+		rates.append(r)
+		total += r
+		if r > 0.0:
+			active += 1
+	_edge_dots.resize(edges.size())
+	_edge_dots.fill(0)
+	var scale := minf(1.0, float(MAX_DOTS) / total) if total > 0.0 else 0.0
+	var visible := 0
+	while scale > 0.0:
+		var sum := 0
+		for i in edges.size():
+			var n: int = int(round(rates[i] * scale))
+			if active <= MAX_DOTS and rates[i] > 0.0:
+				n = maxi(n, 1)  # traffic always shows at least one dot
+			_edge_dots[i] = n
+			sum += n
+		if sum <= MAX_DOTS:
+			visible = sum
+			break
+		scale *= float(MAX_DOTS) / float(sum) * 0.999
+	_from.resize(visible)
+	_to.resize(visible)
+	_phase.resize(visible)
+	var d := 0
+	for i in edges.size():
+		var e: Dictionary = edges[i]
+		for k in _edge_dots[i]:
+			_from[d] = e.get("from", Vector2.ZERO)
+			_to[d] = e.get("to", Vector2.ZERO)
+			_phase[d] = fmod(d * 0.618033988749895, 1.0)  # golden-ratio spread
+			d += 1
+	if multimesh != null:
+		multimesh.visible_instance_count = visible
+
+
+func dots_on_edge(index: int) -> int:
+	return _edge_dots[index] if index >= 0 and index < _edge_dots.size() else 0
+
+
+func _process(delta: float) -> void:
+	if multimesh == null or multimesh.visible_instance_count == 0:
+		return
+	_time += delta
+	for d in multimesh.visible_instance_count:
+		multimesh.set_instance_transform_2d(d, Transform2D(0.0, dot_position(d)))
+
+
+## Current on-screen position of dot i, flowing from its edge's start to end.
+func dot_position(index: int) -> Vector2:
+	if index < 0 or index >= _from.size():
+		return Vector2.INF
+	var t := fmod(_phase[index] + _time * _SPEED, 1.0)
+	return _from[index].lerp(_to[index], t)

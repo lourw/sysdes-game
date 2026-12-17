@@ -14,6 +14,7 @@ var comp_type: String = ""
 
 var _count: int = MIN_COUNT
 var _count_label: Label
+var _metrics_label: Label
 
 
 func setup(id: String, type: String) -> void:
@@ -30,6 +31,20 @@ func setup(id: String, type: String) -> void:
 	var has_in := type != "client"
 	var has_out := type != "db"
 	set_slot(0, has_in, 0, Color.GRAY, has_out, 0, Color.GRAY)
+
+
+## Run view: tint by Health.state and show utilization percent + backlog,
+## icon paired with the color so the signal isn't color-only.
+func show_metrics(metrics: Dictionary) -> void:
+	var rho := float(metrics.get("rho", 0.0))
+	var st: String = Health.state(rho, bool(metrics.get("healthy", true)))
+	self_modulate = Health.COLORS[st]
+	if _metrics_label == null:
+		_metrics_label = Label.new()
+		_metrics_label.name = "Metrics"
+		add_child(_metrics_label)
+	_metrics_label.text = "%s %d%% q%d" % [
+		Health.ICONS[st], roundi(100.0 * rho), int(metrics.get("backlog", 0.0))]
 
 
 func set_count(count: int) -> void:

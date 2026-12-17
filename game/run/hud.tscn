@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/run/hud.gd" id="1_hud"]
+
+[node name="Hud" type="Label"]
+layout_mode = 1
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 24.0
+text = "cash $0   p99 0 ms   err 0.0%   tick 0/0"
+script = ExtResource("1_hud")
