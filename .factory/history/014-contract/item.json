@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "id": 14,
+  "slug": "contract",
+  "title": "Run components through one shared contract",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "aba204d57b9fcb7ce41fe51d48df10b1d0724a1e",
+  "created": 1797483444.4559286,
+  "updated": 1797538543.713629,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Define ComponentSim and a type registry in sim/components/",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "04e10ac42f7ab0e0d7498f76f152297b3e9e9379",
+      "note": "ComponentSim + ComponentRegistry added with base defaults matching simulator.gd fallbacks; docs updated; focused test and full gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Port ClientSim and LbSim to ComponentSim subclasses",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "8cb947961836efc4afbe45e029c9da7be1d3dcc9",
+      "note": "ClientSim/LbSim ported and registered (preload form for const TYPES on Godot 4.7.2); tests fail-first then pass; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Replace the simulator loop with a ComponentSim forward pass",
+      "covers": "AC1",
+      "deps": "T5",
+      "status": "verified",
+      "sha": "87d0f1cf9b537414bcba884d7caaf5b87a523e5a",
+      "note": "Simulator loop now drives ComponentSims via registry (SINKS/_mu/_cost/_base deleted); all sim tests + gate PASS, behavior unchanged.",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Add the backward pass for response time and error rate",
+      "covers": "AC2",
+      "deps": "T3",
+      "status": "verified",
+      "sha": "0a7331c82584707dfdc62637a239a408bf61c85f",
+      "note": "Backward pass adds response_time/error_rate per node (weighted by real edge rates); 4 new tests pass, full gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 5,
+      "title": "Port AppSim and DbSim to ComponentSim (DB-unit amp, sink rule)",
+      "covers": "AC1",
+      "deps": "T2",
+      "status": "verified",
+      "sha": "577ed0ba1e9d16d03146a3342982616c1f3e775f",
+      "note": "AppSim/DbSim ported with amp + sink rule; 3 new hand-computed tests pass, gate PASS (lint, test), .uid files committed.",
+      "fixes": 0
+    },
+    {
+      "n": 6,
+      "title": "Recompute topological order only when the graph changes",
+      "covers": "AC3",
+      "deps": "T4",
+      "status": "verified",
+      "sha": "8b87044eb87b92261b1b7ccbb0c439ad127e4c7d",
+      "note": "Design.version bumps only on real graph changes; Simulator recomputes _order only when version differs (mid-run node additions get a defensive registry-created sim); gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 15,
+    "cost_usd": 0,
+    "secs": 9108.665572666,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.4572978,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.4650106,
+      "kind": "doc",
+      "msg": "imported plan (4 tasks)"
+    },
+    {
+      "ts": 1797483444.4678311,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797529433.3495476,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797530185.4732516,
+      "task": 5,
+      "kind": "task",
+      "msg": "added: Port AppSim and DbSim to ComponentSim (DB-unit amp, sink rule)"
+    },
+    {
+      "ts": 1797530814.4331152,
+      "task": 6,
+      "kind": "task",
+      "msg": "added: Recompute topological order only when the graph changes"
+    },
+    {
+      "ts": 1797530880.7791185,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797530923.3975122,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797530977.7874482,
+      "task": 5,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797531051.0177813,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797531132.6040022,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797531240.6126597,
+      "task": 6,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797531931.0042582,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797531937.9850247,
+      "task": 1,
+      "kind": "commit",
+      "msg": "04e10ac4 7 files changed, 76 insertions(+)"
+    },
+    {
+      "ts": 1797532243.0338693,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797532255.5773957,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797533181.026568,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797533188.2284837,
+      "task": 2,
+      "kind": "commit",
+      "msg": "8cb94796 6 files changed, 70 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797533503.8940666,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797533511.1203256,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797533808.4861822,
+      "task": 5,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797533827.5007575,
+      "task": 5,
+      "kind": "commit",
+      "msg": "577ed0ba 4 files changed, 94 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797534182.411162,
+      "task": 5,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797534188.536947,
+      "task": 5,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797534776.9589016,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797534782.6115212,
+      "task": 3,
+      "kind": "commit",
+      "msg": "87d0f1cf 2 files changed, 28 insertions(+), 48 deletions(-)"
+    },
+    {
+      "ts": 1797535432.3965647,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797535444.1155837,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797536509.0893004,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797536519.7356384,
+      "task": 4,
+      "kind": "commit",
+      "msg": "0a7331c8 4 files changed, 123 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797537042.4614031,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797537051.0078733,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797537051.0306818,
+      "task": 6,
+      "kind": "stale",
+      "msg": "auto-remapped `docs/03-simulation-model.md:174` → `docs/03-simulation-model.md:175`"
+    },
+    {
+      "ts": 1797537224.423033,
+      "task": 6,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797537850.76506,
+      "task": 6,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797537857.9738333,
+      "task": 6,
+      "kind": "commit",
+      "msg": "8b87044e 4 files changed, 60 insertions(+)"
+    },
+    {
+      "ts": 1797538278.3992913,
+      "task": 6,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797538282.41261,
+      "task": 6,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797538282.4151049,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797538534.600929,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797538543.7147813,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

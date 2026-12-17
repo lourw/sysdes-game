@@ -5,7 +5,8 @@ extends RefCounted
 ## headline numbers the UI and win checks read.
 
 var tick: int = 0
-var nodes: Dictionary = {}  # id -> NodeModel.step() dict plus "healthy"
+var nodes: Dictionary = {}  # id -> NodeModel.step() dict plus "healthy",
+                           # "response_time" and "error_rate" (backward pass)
 var edges: Dictionary = {}  # "from>to" -> req/s on the edge this tick
 var p99: float = 0.0        # seconds, slowest client path
 var error_rate: float = 0.0

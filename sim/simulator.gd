@@ -1,10 +1,9 @@
 class_name Simulator
 extends RefCounted
 ## Minimal tick loop (docs/03-simulation-model.md §5 order, §9 numbers):
-## clients emit the curve, every node splits its throughput evenly over its
-## downstream nodes, App→DB edges carry DB units. Rates in req/s, times in s.
+## one ComponentSim per node, driven over the topological order; each node
+## splits its throughput evenly over its downstream nodes. Rates in req/s.
 
-const SINKS := ["db", "replica"]  # types that complete a request
 const APP_BOOT_TICKS := 60  # provisioning time, docs/02-core-loop.md
 
 var action_log: Array = []  # [tick applied, action] (§1: log replays the run)
@@ -14,11 +13,12 @@ var _design: Design
 var _level: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _traffic: Traffic
-var _models: Dictionary = {}  # id -> NodeModel, one per node, keeps backlogs
+var _sims: Dictionary = {}  # id -> ComponentSim, one per node
 var _order: Array[String] = []
+var _order_version: int = -1  # design.version that _order was computed for
 var _tick: int = 0
 var _cash: float = 0.0
-var _monthly: float = 0.0  # Σ running_cost(node) * count, $/month (§9)
+var _monthly: float = 0.0  # Σ running costs, $/month (§9)
 
 
 func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
@@ -28,12 +28,12 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	_traffic = Traffic.new(level, rng_seed)
 	for id in design.nodes:
 		var n: Dictionary = design.nodes[id]
-		_models[id] = NodeModel.new(int(n.get("count", 1)),
-			_mu(str(n["type"]), str(n.get("size", "S"))))
-		_monthly += _cost(str(n["type"]), str(n.get("size", "S"))) \
+		_sims[id] = ComponentRegistry.create(str(n["type"]), n, _level)
+		_monthly += float(_sims[id].monthly_cost) \
 			* float(int(n.get("count", 1)))
 	_cash = float(level.get("starting_cash", 0.0))
 	_order = design.topo_order()
+	_order_version = design.version
 
 
 func queue_action(action: Dictionary) -> void:
@@ -47,10 +47,10 @@ func _apply_actions() -> void:
 		if str(action.get("kind", "")) != "add_app":
 			continue
 		var id: String = str(action.get("node", ""))
-		if not _models.has(id):
+		if not _sims.has(id):
 			continue
 		var n: Dictionary = _design.nodes[id]
-		_monthly += _cost(str(n["type"]), str(n.get("size", "S")))  # pays now
+		_monthly += float(_sims[id].monthly_cost)  # pays now
 		_boots.append({"node": id, "done": _tick + APP_BOOT_TICKS})
 	_pending.clear()
 
@@ -62,7 +62,7 @@ func _advance_boots() -> Dictionary:
 	for b in _boots:
 		var id: String = str(b["node"])
 		if int(b["done"]) <= _tick:
-			_models[id].servers += 1
+			_sims[id].model.servers += 1
 		else:
 			still.append(b)
 			var left: Array = boots.get(id, [])
@@ -74,39 +74,44 @@ func _advance_boots() -> Dictionary:
 
 func step() -> Snapshot:
 	_apply_actions()
+	if _design.version != _order_version:  # graph changed (docs/03:176)
+		_order = _design.topo_order()
+		_order_version = _design.version
+		for nid in _design.nodes:  # defensive: nodes added mid-run
+			if not _sims.has(nid):
+				var n: Dictionary = _design.nodes[nid]
+				_sims[nid] = ComponentRegistry.create(str(n["type"]), n, _level)
 	var boots: Dictionary = _advance_boots()
 	var snap := Snapshot.new()
 	snap.tick = _tick
 	_tick += 1
-	var share: float = float(_level.get("read_share", 1.0))
-	var amp: float = share + 3.0 * (1.0 - share)  # App→DB unit cost
 	var incoming: Dictionary = {}
 	var emitted: float = 0.0
 	for id in _design.nodes:
-		if str(_design.nodes[id]["type"]) == "client":
-			incoming[id] = _traffic.rate_at(snap.tick)
+		var src: ComponentSim = _sims[id]
+		if src.is_source():
+			incoming[id] = src.source_rate(snap.tick, _traffic)
 			emitted += incoming[id]
 	var errors: float = 0.0
 	for id in _order:
-		var type: String = str(_design.nodes[id]["type"])
-		var res: Dictionary = _models[id].step(float(incoming.get(id, 0.0)))
+		var sim: ComponentSim = _sims[id]
+		var res: Dictionary = sim.model.step(float(incoming.get(id, 0.0)))
 		res["healthy"] = true
 		res["booting"] = boots.get(id, [])
-		res["latency"] = _base(type) + float(res["wait"])
+		res["latency"] = sim.base_latency + float(res["wait"])
 		snap.nodes[id] = res
 		errors += float(res["dropped"])
 		var downs: Array[String] = _design.downstream(id)
 		if downs.is_empty():
-			if not SINKS.has(type):
+			if not sim.is_sink():
 				errors += float(res["throughput"])  # unroutable
 			continue
 		var split: float = float(res["throughput"]) / downs.size()
 		for d in downs:
-			var rate: float = split
-			if type == "app" and SINKS.has(str(_design.nodes[d]["type"])):
-				rate = split * amp
+			var rate: float = split * sim.edge_multiplier(_sims[d])
 			snap.edges["%s>%s" % [id, d]] = rate
 			incoming[d] = float(incoming.get(d, 0.0)) + rate
+	_backward_pass(snap)
 	snap.error_rate = errors / emitted if emitted > 0.0 else 0.0
 	snap.p99 = _p99(snap.nodes)
 	# §8 economy: successful requests earn, running costs burn every tick.
@@ -115,6 +120,40 @@ func step() -> Snapshot:
 		- _monthly / tpm
 	snap.cash = _cash
 	return snap
+
+
+func _backward_pass(snap: Snapshot) -> void:
+	# docs/03 §2: responses flow backward in reverse topological order. Each
+	# node's response time = own latency + traffic-weighted average downstream
+	# response time; error rate = (own errors + propagated downstream errors)
+	# over its own rate. Own errors = drops + unroutable throughput.
+	var resp: Dictionary = {}  # id -> response time this tick
+	var err: Dictionary = {}   # id -> error rate this tick
+	for i in range(_order.size() - 1, -1, -1):
+		var id: String = _order[i]
+		if not snap.nodes.has(id):
+			continue
+		var node: Dictionary = snap.nodes[id]
+		var downs: Array[String] = _design.downstream(id)
+		var wsum: float = 0.0
+		var w_resp: float = 0.0
+		var w_err: float = 0.0
+		for d in downs:
+			var w: float = float(snap.edges.get("%s>%s" % [id, d], 0.0))
+			wsum += w
+			w_resp += w * float(resp.get(d, 0.0))
+			w_err += w * float(err.get(d, 0.0))
+		var own_errors: float = float(node["dropped"])
+		if downs.is_empty() and not _sims[id].is_sink():
+			own_errors += float(node["throughput"])  # unroutable
+		var down_resp: float = w_resp / wsum if wsum > 0.0 else 0.0
+		var response_time: float = float(node["latency"]) + down_resp
+		var rate: float = float(node["rate"])
+		var error_rate: float = (own_errors + w_err) / rate if rate > 0.0 else 0.0
+		node["response_time"] = response_time
+		node["error_rate"] = error_rate
+		resp[id] = response_time
+		err[id] = error_rate
 
 
 func _p99(nodes: Dictionary) -> float:
@@ -128,32 +167,7 @@ func _p99(nodes: Dictionary) -> float:
 		var branch: float = 0.0
 		for d in _design.downstream(id):
 			branch = maxf(branch, float(best_at.get(d, 0.0)))
-		best_at[id] = _base(str(_design.nodes[id]["type"])) \
+		best_at[id] = float(_sims[id].base_latency) \
 			+ 4.6 * float(nodes[id]["wait"]) + branch
 		p99 = maxf(p99, best_at[id])
 	return p99
-
-
-static func _mu(type: String, size: String) -> float:
-	if type == "client":
-		return INF  # the source is never the bottleneck
-	if type == "lb":
-		return 50000.0
-	if type == "app":
-		return {"S": 300.0, "M": 700.0, "L": 1500.0}.get(size, 300.0)
-	return {"S": 500.0, "M": 1200.0, "L": 3000.0}.get(size, 1200.0)
-
-
-static func _cost(type: String, size: String) -> float:
-	# Monthly running costs, §9 table.
-	if type == "lb":
-		return 20.0
-	if type == "app":
-		return {"S": 50.0, "M": 100.0, "L": 200.0}.get(size, 50.0)
-	if type == "db":
-		return {"S": 150.0, "M": 300.0, "L": 600.0}.get(size, 300.0)
-	return 0.0
-
-
-static func _base(type: String) -> float:
-	return {"client": 0.0, "lb": 0.001, "app": 0.02}.get(type, 0.01)

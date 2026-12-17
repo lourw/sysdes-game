@@ -1,0 +1,35 @@
+class_name ComponentSim
+extends RefCounted
+## Shared contract, docs/03 §"How components interact", scalar subset:
+## one aggregated req/s rate, no request classes yet. The simulator loop
+## calls only these methods, never a type string.
+
+var model: NodeModel  # queueing math for this node
+var base_latency: float = 0.01  # s, added to wait to report "latency"
+var monthly_cost: float = 0.0  # $/month per instance
+
+
+func _init(node: Dictionary, _level: Dictionary) -> void:
+	model = NodeModel.new(int(node.get("count", 1)), _mu(node))
+
+
+func _mu(node: Dictionary) -> float:
+	# fallback = simulator.gd's db-like table for unknown types
+	return {"S": 500.0, "M": 1200.0, "L": 3000.0}.get(
+		str(node.get("size", "S")), 1200.0)
+
+
+func is_source() -> bool:
+	return false  # clients emit traffic
+
+
+func is_sink() -> bool:
+	return false  # sinks complete a request
+
+
+func source_rate(_tick: int, _traffic: Traffic) -> float:
+	return 0.0
+
+
+func edge_multiplier(_to: ComponentSim) -> float:
+	return 1.0  # App overrides to carry DB units

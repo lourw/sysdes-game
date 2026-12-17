@@ -6,6 +6,7 @@ extends RefCounted
 
 var nodes: Dictionary = {}  # id -> {type, size, count, config, position}
 var edges: Array = []       # [from_id, to_id], insertion order
+var version: int = 0  # bumped on every real graph change (docs/03:176)
 
 
 func add_node(id: String, type: String, props: Dictionary = {}) -> void:
@@ -13,6 +14,7 @@ func add_node(id: String, type: String, props: Dictionary = {}) -> void:
 		"config": {}, "position": [0.0, 0.0]}
 	node.merge(props, true)
 	nodes[id] = node
+	version += 1
 
 
 func remove_node(id: String) -> void:
@@ -20,6 +22,7 @@ func remove_node(id: String) -> void:
 	for i in range(edges.size() - 1, -1, -1):
 		if edges[i][0] == id or edges[i][1] == id:
 			edges.remove_at(i)
+	version += 1
 
 
 func add_edge(from_id: String, to_id: String) -> String:
@@ -38,6 +41,7 @@ func add_edge(from_id: String, to_id: String) -> String:
 	if topo_order().size() != nodes.size():
 		edges.pop_back()
 		return "Cycle"
+	version += 1
 	return ""
 
 
@@ -45,6 +49,7 @@ func remove_edge(from_id: String, to_id: String) -> void:
 	for i in edges.size():
 		if edges[i][0] == from_id and edges[i][1] == to_id:
 			edges.remove_at(i)
+			version += 1
 			return
 
 

@@ -182,6 +182,36 @@ func test_replayed_action_log_is_identical() -> void:
 	assert_eq(sim2.action_log, log)
 
 
+func test_simulator_has_no_type_checks() -> void:
+	# 014: the loop drives ComponentSims, so simulator.gd keeps no type
+	# strings and no fallback tables of its own (docs/03 contract).
+	var src: String = FileAccess.get_file_as_string("res://sim/simulator.gd")
+	for forbidden in ['"client"', '"lb"', '"app"', '"db"', "SINKS",
+			"_mu(", "_cost(", "_base("]:
+		assert_false(src.contains(forbidden),
+			"simulator.gd still mentions %s" % forbidden)
+
+
+func test_order_cache_in_sync_after_step() -> void:
+	var d := _one_app()
+	var sim := Simulator.new(d, LEVEL, 12345)
+	sim.step()
+	assert_eq(sim._order_version, sim._design.version,
+		"order cache tracks the design version")
+
+
+func test_mid_run_graph_change_recomputes_order() -> void:
+	var d := _one_app()
+	var sim := Simulator.new(d, LEVEL, 12345)
+	sim.step()
+	d.add_node("extra", "lb")
+	d.add_edge("client", "extra")
+	d.add_edge("extra", "db")
+	var s: Snapshot = sim.step()
+	assert_true(s.nodes.has("extra"), "node added mid-run is simulated")
+	assert_eq(sim._order_version, d.version, "cache refreshed to new version")
+
+
 func test_errors_earn_nothing() -> void:
 	# App has no downstream: all 100 req/s are unroutable errors, so
 	# revenue is 0 and cash only drops by the App S burn 50 / 600.

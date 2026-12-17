@@ -130,6 +130,8 @@ func local_latency() -> float                      # service + wait at this node
 func max_concurrency() -> int                      # in-flight requests it can hold (0 = unlimited)
 ```
 
+The current implementation in `sim/components/component_sim.gd` is the scalar-rate subset of this contract (`model`, `base_latency`, `monthly_cost`, `is_source`, `source_rate`, `is_sink`, `edge_multiplier`); `accepts`, `process` and `max_concurrency` arrive with request classes.
+
 Components interact through three channels:
 
 **1. Requests flow forward (rates).** The forward pass runs in topological order. Each node sends `process()` output along its edges. The split is decided by the node: a cache sends hits nowhere and misses to its downstream, an LB divides evenly, a queue limits its output to the consumer's capacity. *Upstream decides how much traffic goes where. Downstream decides how fast it gets handled.*

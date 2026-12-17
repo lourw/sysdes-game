@@ -31,6 +31,32 @@ func test_duplicate_and_unknown_edges_are_refused() -> void:
 	assert_eq(d.edges.size(), 2)
 
 
+func test_version_tracks_graph_changes() -> void:
+	var d := Design.new()
+	assert_eq(d.version, 0, "fresh design is version 0")
+	d.add_node("client", "client")
+	assert_eq(d.version, 1, "add_node bumps the version")
+	d.add_node("db", "db")
+	assert_eq(d.version, 2, "second add_node bumps again")
+	assert_eq(d.add_edge("client", "db"), "")
+	assert_eq(d.version, 3, "successful add_edge bumps the version")
+	d.remove_edge("client", "db")
+	assert_eq(d.version, 4, "remove_edge bumps the version")
+	d.remove_node("db")
+	assert_eq(d.version, 5, "remove_node bumps the version")
+
+
+func test_refused_ops_leave_version_unchanged() -> void:
+	var d := _linear()
+	var before: int = d.version
+	assert_ne(d.add_edge("client", "lb"), "", "duplicate edge refused")
+	assert_ne(d.add_edge("client", "client"), "", "self-loop refused")
+	assert_ne(d.add_edge("client", "ghost"), "", "unknown node refused")
+	assert_ne(d.add_edge("app", "client"), "", "cycle refused")
+	d.remove_edge("nope", "x")
+	assert_eq(d.version, before, "refused ops never bump the version")
+
+
 func test_topo_order_respects_edges() -> void:
 	var d := _linear()
 	d.add_node("db", "db")
