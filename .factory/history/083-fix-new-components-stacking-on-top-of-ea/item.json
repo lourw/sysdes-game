@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": 83,
+  "slug": "fix-new-components-stacking-on-top-of-ea",
+  "title": "Fix new components stacking on top of each other",
+  "kind": "fix",
+  "scope": "editor",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "9bed11783b54aaf0ffec7cf788ef851056442233",
+  "created": 1797524121.0812998,
+  "updated": 1797524802.7987366,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Place new components with position_offset and enough spacing",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "7bc1d959657b85eeccfb43a451b42a2d45ea3a4d",
+      "note": "add_component now sets position_offset with a 140px step; new overlap test fails before, passes after; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 580.880073765,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797524121.082557,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797524121.0960891,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797524121.0991466,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797524221.5842793,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797524458.521931,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797524464.410282,
+      "task": 1,
+      "kind": "commit",
+      "msg": "7bc1d959 2 files changed, 30 insertions(+), 2 deletions(-)"
+    },
+    {
+      "ts": 1797524676.8909209,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797524683.6945434,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797524683.697451,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797524798.0074441,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797524802.800141,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

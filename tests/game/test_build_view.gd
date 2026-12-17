@@ -88,3 +88,29 @@ func test_delete_removes_component() -> void:
 	await get_tree().process_frame
 	assert_false(view.design.nodes.has(id), "the design lost the node")
 	assert_eq(_canvas_ids(view), [], "the canvas lost the node")
+
+
+func test_new_components_do_not_overlap() -> void:
+	var view := _view()
+	var ids: Array[String] = []
+	var types: Array[String] = ["client", "lb", "app", "db"]
+	for type in types:
+		ids.append(view.add_component(type))
+	await wait_process_frames(3)
+	var nodes: Array[ComponentNode] = []
+	for id in ids:
+		var node := view.get_node("Layout/Graph/" + id) as ComponentNode
+		assert_not_null(node, "%s is on the canvas" % id)
+		nodes.append(node)
+	for i in nodes.size():
+		for j in range(i + 1, nodes.size()):
+			assert_false(
+				nodes[i].get_global_rect().intersects(nodes[j].get_global_rect()),
+				"%s and %s do not overlap" % [nodes[i].comp_id, nodes[j].comp_id]
+			)
+		var expected: Array = view.design.nodes[ids[i]]["position"]
+		assert_eq(
+			nodes[i].position_offset,
+			Vector2(float(expected[0]), float(expected[1])),
+			"%s sits at its design position" % ids[i]
+		)

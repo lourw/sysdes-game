@@ -48,11 +48,13 @@ func add_component(type: String) -> String:
 	if _locked:
 		return ""  # no edits while a run is live
 	var id := _next_id(type)
-	var pos := Vector2(60.0, 40.0 + 100.0 * float(design.nodes.size()))
+	# 140 px step: an app node is 111 px tall, so stacked nodes never overlap.
+	var pos := Vector2(60.0, 40.0 + 140.0 * float(design.nodes.size()))
 	design.add_node(id, type, {"position": [pos.x, pos.y]})
 	var node := ComponentNode.new()
 	node.setup(id, type)
-	node.position = pos
+	# GraphEdit positions GraphNode children from position_offset, not position.
+	node.position_offset = pos
 	node.delete_request.connect(_on_delete_request.bind(node))  # X button
 	node.count_changed.connect(_on_count_changed)
 	_graph.add_child(node)
