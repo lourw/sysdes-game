@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": 6,
+  "slug": "slicesim",
+  "title": "Simulate Client, LB, App and DB in a minimal tick loop",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "229801dfd74718377ac1b106a886c39ad4195cfd",
+  "created": 1797483444.17748,
+  "updated": 1797501753.802086,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Step rates through the graph in sim/simulator.gd",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "95aaaef8a5646110dfc3085493845c77a5d72a3f",
+      "note": "Simulator + Snapshot + TrafficCurve implemented; 3 hand-computed tests pass; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Track cash for the slice",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "ede416eefe8840dce7b4e9329333ad275920802e",
+      "note": "Per-tick economy in simulator.gd (revenue on successful requests, §9 monthly costs / ticks_per_month, cash may go negative); 2 hand-computed tests pass, gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Queue actions and add App servers with a boot delay",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "0ff2949251c3cedbfbe275c698e6f9879aea74e6",
+      "note": "Action log + add_app with 60-tick boot and immediate cost; all 8 simulator tests and the lint/test gate pass.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 7,
+    "cost_usd": 0,
+    "secs": 4405.04231198,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.17895,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.2221289,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.2249064,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797497347.9882934,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797498612.4924424,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797498626.5116675,
+      "task": 1,
+      "kind": "commit",
+      "msg": "95aaaef8 8 files changed, 238 insertions(+)"
+    },
+    {
+      "ts": 1797499512.1517978,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797499523.4325812,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797500015.3591647,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797500030.289665,
+      "task": 2,
+      "kind": "commit",
+      "msg": "ede416ee 2 files changed, 58 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797500593.8692243,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797500602.0549974,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797501139.284019,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797501154.509783,
+      "task": 3,
+      "kind": "commit",
+      "msg": "0ff29492 2 files changed, 106 insertions(+)"
+    },
+    {
+      "ts": 1797501646.7218354,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797501652.4898522,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797501652.4922724,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797501746.7833848,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797501753.8032343,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
