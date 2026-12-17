@@ -1,0 +1,22 @@
+class_name QueueSim
+extends ComponentSim
+## Queue tier (docs/03 §5 line 229, §9 line 335): acks the client in
+## ~2 ms, buffers the backlog (shown as "lag"), emits at most its
+## capacity downstream, and drops once the finite backlog is full.
+
+
+func _init(node: Dictionary, level: Dictionary) -> void:
+	super(node, level)
+	base_latency = 0.002  # the ack
+	monthly_cost = 30.0
+	# Rebuild with a finite backlog; the base model queues unbounded.
+	model = NodeModel.new(
+		int(node.get("count", 1)), _mu(node), float(node.get("max_backlog", 100000.0)))
+
+
+func _mu(node: Dictionary) -> float:
+	return 20000.0  # msg/s per instance; size is ignored, like lb
+
+
+func forward_classes() -> Array[String]:
+	return ["job"]  # the queue emits jobs downstream

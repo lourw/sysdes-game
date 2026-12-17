@@ -2,13 +2,13 @@ class_name Router
 extends RefCounted
 
 ## Per-class priority tiers in documented priority order (docs/03 §3).
-## Only the five existing type strings; tiers for cache/queue/worker/
-## cdn/shard router are added when those components exist.
+## Tiers for cache/cdn/shard router are added as those components land;
+## "job" routes to the queue first, then to any worker directly.
 const PRIORITY := {
 	"api": ["lb", "app"],
 	"read": ["replica", "db"],
 	"write": ["db"],
-	"job": [],
+	"job": ["queue", "worker"],
 	"static": ["app"],
 }
 
@@ -23,6 +23,8 @@ const ACCEPTS := {
 	"app": ["api", "read", "write", "job", "static"],
 	"db": ["read", "write"],
 	"replica": ["read"],
+	"queue": ["job"],
+	"worker": ["job"],
 }
 
 

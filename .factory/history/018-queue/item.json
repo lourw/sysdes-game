@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "id": 18,
+  "slug": "queue",
+  "title": "Simulate queues and worker pools",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "65bff338ef7489718f509fa4cce1c4adec609556",
+  "created": 1797483444.531737,
+  "updated": 1797547736.8295755,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add the queue's buffer, emit limit and drops in sim/components/queue.gd",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "2770db7a48f80027c50af6773c8ca4ef40100a69",
+      "note": "QueueSim added with 2ms ack, 20k msg/s capacity, 100k backlog + drops; registry/router wired; all 4 new tests pass, gate PASS; packet's drop-test input rates corrected to match NodeModel math (expectations unchanged).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add the worker pool running job work in sim/components/worker.gd",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "2e63bdd344041c014d3558b2cff84ba55c8077fa",
+      "note": "ACCEPTS[\"worker\"] corrected to [\"job\"] per docs/03:230; router test now pins PRIORITY and rank ordering; gate PASS.",
+      "fixes": 1
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 4794.736260701,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.5331113,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.5382664,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.5410428,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797542941.204377,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797543326.1250305,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797543377.9381166,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797544386.0631661,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797544403.2080088,
+      "task": 1,
+      "kind": "commit",
+      "msg": "2770db7a 6 files changed, 79 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797544925.4297705,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797544945.2869735,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797545629.408385,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797545659.5516486,
+      "task": 2,
+      "kind": "commit",
+      "msg": "712934f7 6 files changed, 72 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797546634.506625,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797546644.1620107,
+      "task": 2,
+      "kind": "task",
+      "msg": "failed: sim/router.gd:27 ACCEPTS[\"worker\"]=[\"write\"] contradicts docs/03:230 (worker accepts `job`): queue→worker is flagged unroutable every tick and the new PRIORITY[\"job\"] worker tier is dead code"
+    },
+    {
+      "ts": 1797547078.929031,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797547094.2025683,
+      "task": 2,
+      "kind": "commit",
+      "msg": "2e63bdd3 2 files changed, 16 insertions(+), 5 deletions(-)"
+    },
+    {
+      "ts": 1797547617.8697233,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797547624.324071,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797547624.3280284,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797547716.2125623,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797547730.7225084,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797547736.830965,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
