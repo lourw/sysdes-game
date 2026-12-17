@@ -21,6 +21,11 @@ func _ready() -> void:
 	$Controls/Speed1x.pressed.connect(_on_speed_pressed.bind(1.0))
 	$Controls/Speed4x.pressed.connect(_on_speed_pressed.bind(4.0))
 	set_process(false)
+	if PerfProbe.enabled():  # perf mode (item 010 AC2): 2,000 dots + frame log
+		_dots.force_dots = PerfProbe.PERF_DOTS
+		var probe := PerfProbe.new()
+		probe.layer = _dots
+		add_child(probe)
 
 
 func start(design: Design, level: Dictionary, rng_seed: int) -> void:

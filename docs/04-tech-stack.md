@@ -128,6 +128,20 @@ If that feels good to build and to look at, lock in Option A. If the diagram loo
 - [ ] Measure the spike in a browser: frame time with 2,000 dots, sim time per tick
 - [ ] Record the outcome here
 
+### How to measure in Chrome (perf mode)
+
+Turn perf mode on with `perf=1` in the URL query (web) or `--perf` in the
+user args (desktop). It forces 2,000 dots and every 5 seconds prints
+`perf: avg X ms, worst Y ms, dots N` to the console and shows the same
+line in a corner label (`game/run/perf_probe.gd`).
+
+1. `make web && make serve`, then open http://localhost:8060/?perf=1
+2. Build Client → LB → 2 × App → DB and press Launch.
+3. Read the corner label (or the DevTools console) every 5 s for avg and
+   worst frame time; DevTools → Performance records more detail.
+4. Sim time per tick comes from `tests/sim/test_perf.gd` (`make test`).
+5. Fill the numbers against the checklist above and tick it.
+
 ## Performance plan (Godot)
 
 **The question:** can Godot in a browser handle "millions of events"?

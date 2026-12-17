@@ -9,6 +9,10 @@ extends MultiMeshInstance2D
 const MAX_DOTS := 3000
 const _SPEED := 0.4  # edge traversals per second, purely cosmetic
 
+## Perf mode (item 010 AC2): when > 0, set_edges shows exactly this many
+## dots, split proportionally to rate, instead of the rate-scaled cap.
+var force_dots := 0
+
 var _edge_dots := PackedInt32Array()  # dots per edge, index-aligned with set_edges
 var _from := PackedVector2Array()
 var _to := PackedVector2Array()
@@ -41,20 +45,23 @@ func set_edges(edges: Array) -> void:
 			active += 1
 	_edge_dots.resize(edges.size())
 	_edge_dots.fill(0)
-	var scale := minf(1.0, float(MAX_DOTS) / total) if total > 0.0 else 0.0
 	var visible := 0
-	while scale > 0.0:
-		var sum := 0
-		for i in edges.size():
-			var n: int = int(round(rates[i] * scale))
-			if active <= MAX_DOTS and rates[i] > 0.0:
-				n = maxi(n, 1)  # traffic always shows at least one dot
-			_edge_dots[i] = n
-			sum += n
-		if sum <= MAX_DOTS:
-			visible = sum
-			break
-		scale *= float(MAX_DOTS) / float(sum) * 0.999
+	if force_dots > 0 and total > 0.0:
+		visible = _apportion(rates, total, force_dots)
+	else:
+		var scale := minf(1.0, float(MAX_DOTS) / total) if total > 0.0 else 0.0
+		while scale > 0.0:
+			var sum := 0
+			for i in edges.size():
+				var n: int = int(round(rates[i] * scale))
+				if active <= MAX_DOTS and rates[i] > 0.0:
+					n = maxi(n, 1)  # traffic always shows at least one dot
+				_edge_dots[i] = n
+				sum += n
+			if sum <= MAX_DOTS:
+				visible = sum
+				break
+			scale *= float(MAX_DOTS) / float(sum) * 0.999
 	_from.resize(visible)
 	_to.resize(visible)
 	_phase.resize(visible)
@@ -72,6 +79,31 @@ func set_edges(edges: Array) -> void:
 
 func dots_on_edge(index: int) -> int:
 	return _edge_dots[index] if index >= 0 and index < _edge_dots.size() else 0
+
+
+func visible_dots() -> int:
+	return multimesh.visible_instance_count if multimesh != null else 0
+
+
+## Largest-remainder apportionment: fills _edge_dots so the entries sum to
+## exactly target, split proportionally to rate (zero-rate edges get none).
+func _apportion(rates: PackedFloat32Array, total: float, target: int) -> int:
+	var left := target
+	for i in rates.size():
+		var n: int = int(rates[i] * float(target) / total)
+		_edge_dots[i] = n
+		left -= n
+	while left > 0:  # hand the rounding remainders to the largest fractions
+		var best := 0
+		var best_frac := -1.0
+		for i in rates.size():
+			var frac: float = rates[i] * float(target) / total - float(_edge_dots[i])
+			if frac > best_frac:
+				best_frac = frac
+				best = i
+		_edge_dots[best] += 1
+		left -= 1
+	return target
 
 
 func _process(delta: float) -> void:

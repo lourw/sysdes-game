@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": 10,
+  "slug": "sliceperf",
+  "title": "Measure frame rate and tick time in the slice",
+  "kind": "perf",
+  "scope": "game",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "bd2ff894455c720d0225ed66c37b9faef6e4534e",
+  "created": 1797483444.375311,
+  "updated": 1797510041.403549,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add a headless tick-time benchmark",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "1cf3259a49ecff9007704d28c452c568f423571d",
+      "note": "New perf test passes; mean slice tick 33.4 µs, well under the 1 ms budget; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add a perf mode with 2,000 dots and frame logging",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "1667198591e5560f50ff50d1423a0f287209ef96",
+      "note": "PerfProbe logs avg/worst frame time every 5 s in a corner label and perf mode forces exactly 2,000 dots; gate passes (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 1101.506367466,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.3765733,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.4001534,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.4028213,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797508939.3706834,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797509054.694555,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797509058.9053361,
+      "task": 1,
+      "kind": "commit",
+      "msg": "1cf3259a 2 files changed, 29 insertions(+)"
+    },
+    {
+      "ts": 1797509174.026047,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797509177.3154068,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797509717.44348,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797509728.5445564,
+      "task": 2,
+      "kind": "commit",
+      "msg": "16671985 7 files changed, 161 insertions(+), 13 deletions(-)"
+    },
+    {
+      "ts": 1797509936.2245674,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797509942.0314605,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797509942.0338547,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797510030.8421988,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797510041.4047272,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
