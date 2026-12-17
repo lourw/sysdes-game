@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": 4,
+  "slug": "node",
+  "title": "Model a server pool's queueing behavior",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "d91e4c4dfdbee6548eace3239e81337d7bff7cb9",
+  "created": 1797483444.109591,
+  "updated": 1797497340.2065825,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Compute stable latency in sim/node_model.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "93d8a54a4531cac8d4d2faac4e50eb0ca2fb7dd8",
+      "note": "NodeModel.step implements stable-pool wait/latency; 3 hand-computed tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add backlog, drain and drops to NodeModel",
+      "covers": "AC2,AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "321e797b3cf9c51c9c131b76006c189d9a9cfe75",
+      "note": "Backlog accumulation, drain, and max_queue overflow drops implemented in NodeModel; 3 new hand-computed tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 1498.678340475,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.1108441,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.1328273,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.1353881,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797495837.459507,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797496127.772017,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797496133.8696811,
+      "task": 1,
+      "kind": "commit",
+      "msg": "93d8a54a 4 files changed, 86 insertions(+)"
+    },
+    {
+      "ts": 1797496526.7039676,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797496533.4835298,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797496897.3659565,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797496908.2790608,
+      "task": 2,
+      "kind": "commit",
+      "msg": "321e797b 2 files changed, 61 insertions(+), 10 deletions(-)"
+    },
+    {
+      "ts": 1797497247.8409507,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797497251.8389528,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797497251.8417048,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797497334.9330323,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797497340.207731,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

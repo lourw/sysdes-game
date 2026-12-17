@@ -1,0 +1,63 @@
+class_name NodeModel
+extends RefCounted
+
+## A pool of `servers` identical servers, each with service rate `mu` (req/s).
+## Tracks a backlog of queued requests across ticks: overload grows it, a full
+## queue (past `max_queue`) drops requests, and it drains once rate < capacity.
+
+
+var servers: int
+var mu: float
+var max_queue: float
+var backlog: float = 0.0
+
+
+func _init(p_servers: int, p_mu: float, p_max_queue: float = INF) -> void:
+	servers = p_servers
+	mu = p_mu
+	max_queue = p_max_queue
+
+
+func step(rate: float, dt: float = 1.0) -> Dictionary:
+	var capacity: float = float(servers) * mu
+	if capacity <= 0.0:
+		return {
+			"rate": rate,
+			"rho": 0.0,
+			"backlog": 0.0,
+			"wait": 0.0,
+			"latency": 0.0,
+			"dropped": rate,
+			"throughput": 0.0,
+		}
+	var rho: float = rate / capacity
+	# Move requests through the queue: excess over capacity accumulates,
+	# shortfall drains what is waiting. Overflow past max_queue is dropped.
+	var raw: float = backlog + (rate - capacity) * dt
+	var overflow: float = maxf(raw - max_queue, 0.0)
+	var drained: float = clampf(backlog - raw, 0.0, backlog)
+	backlog = clampf(raw, 0.0, max_queue)
+	var dropped: float = 0.0
+	var drained_rate: float = 0.0
+	if dt > 0.0:
+		dropped = overflow / dt
+		drained_rate = drained / dt
+	var service: float = 1.0 / mu
+	var wait: float
+	if backlog > 0.0 or rho >= 1.0:
+		# Overloaded: wait is the time to drain the queue at full capacity.
+		wait = backlog / capacity
+	else:
+		# Sakasegawa approximation of M/M/c; rho clamped inside the formula only.
+		var rho_c: float = minf(rho, 0.99)
+		wait = service * pow(rho_c, sqrt(2.0 * float(servers + 1)) - 1.0) \
+			/ (float(servers) * (1.0 - rho_c))
+	return {
+		"rate": rate,
+		"rho": rho,
+		"backlog": backlog,
+		"wait": wait,
+		"latency": service + wait,
+		"dropped": dropped,
+		"throughput": minf(rate + drained_rate, capacity),
+	}
