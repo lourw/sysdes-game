@@ -13,6 +13,7 @@ var _boots: Array = []  # {"node": id, "done": tick}, servers join at "done"
 var _design: Design
 var _level: Dictionary
 var _rng := RandomNumberGenerator.new()
+var _traffic: Traffic
 var _models: Dictionary = {}  # id -> NodeModel, one per node, keeps backlogs
 var _order: Array[String] = []
 var _tick: int = 0
@@ -24,6 +25,7 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	_design = design
 	_level = level
 	_rng.seed = rng_seed
+	_traffic = Traffic.new(level, rng_seed)
 	for id in design.nodes:
 		var n: Dictionary = design.nodes[id]
 		_models[id] = NodeModel.new(int(n.get("count", 1)),
@@ -82,7 +84,7 @@ func step() -> Snapshot:
 	var emitted: float = 0.0
 	for id in _design.nodes:
 		if str(_design.nodes[id]["type"]) == "client":
-			incoming[id] = TrafficCurve.sample(_level.get("curve", []), snap.tick)
+			incoming[id] = _traffic.rate_at(snap.tick)
 			emitted += incoming[id]
 	var errors: float = 0.0
 	for id in _order:

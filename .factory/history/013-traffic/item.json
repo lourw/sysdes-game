@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "id": 13,
+  "slug": "traffic",
+  "title": "Generate client traffic from curves and endpoints",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "783d7df88e732d4d76f2aac46e9bb6dfc056ed3d",
+  "created": 1797483444.4367893,
+  "updated": 1797529429.6462762,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Sample keyframe curves in sim/traffic.gd, replacing the slice's inline curve",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "ad0177bfdb27b8f27f72af1b539417fd966a826e",
+      "note": "Traffic module added and wired into Simulator; new test + simulator regression + gate all PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Apply seeded gaussian noise to the curve in sim/traffic.gd",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "6d39d1c42bbd42775aa0b8bb67bcd6491962633e",
+      "note": "rate_at applies 1 + noise × seeded_gaussian via _rng.randfn; 4 new tests green, replay determinism intact, gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Expand endpoint work into read, write, job and static flows in sim/endpoints.gd",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "b8aeb0e5a2ed743488281ed92758e42d9ea3f2b0",
+      "note": "Endpoints.expand/expand_all fan out work ops into per-class req/s (AC3: 1000 req/s × 3 reads = 3000 reads/s); focused tests + gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 2375.216532423,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.438137,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.4443014,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.44752,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797527053.5419357,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797527649.486904,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797527713.79292,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797527763.8230646,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797528012.1770368,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797528019.1175907,
+      "task": 1,
+      "kind": "commit",
+      "msg": "ad0177bf 5 files changed, 50 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797528232.6391025,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797528239.0263147,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797528471.178491,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797528478.6531546,
+      "task": 2,
+      "kind": "commit",
+      "msg": "6d39d1c4 2 files changed, 38 insertions(+), 4 deletions(-)"
+    },
+    {
+      "ts": 1797528785.005276,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797528794.1142018,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797529036.048793,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797529042.7233267,
+      "task": 3,
+      "kind": "commit",
+      "msg": "b8aeb0e5 4 files changed, 85 insertions(+)"
+    },
+    {
+      "ts": 1797529260.8103952,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797529268.4602451,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797529268.4626656,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797529416.4167883,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797529429.6474314,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
