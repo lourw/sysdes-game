@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "id": 91,
+  "slug": "add-a-sql-database-that-allows-only-one",
+  "title": "Allow only one primary database to take writes",
+  "kind": "fix",
+  "scope": "db",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "f307846cbebd5d801c5d02fa661bdb989dfd48e8",
+  "created": 1797526002.7665658,
+  "updated": 1797535385.8322968,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Refuse a wire to a second primary in Design.add_edge",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "971ce59be6fd101989122ee77c4c18ae392b30c3",
+      "note": "add_edge now refuses a wire to a second db with \"Only one primary database can take writes\"; regression test went red→green, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Describe the single SQL primary in the docs",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "44cf498a2e01c98351745b72adf528c3c078cfe6",
+      "note": "Docs now state the MVP DB is SQL with a single write primary; NoSQL added to out-of-scope; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 993.85532682,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797526002.7677665,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797526002.7701278,
+      "kind": "doc",
+      "msg": "imported plan (0 tasks)"
+    },
+    {
+      "ts": 1797526033.3668926,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797526033.374533,
+      "task": 1,
+      "kind": "task",
+      "msg": "added: Refuse a wire to a second primary in Design.add_edge"
+    },
+    {
+      "ts": 1797526033.3914108,
+      "task": 2,
+      "kind": "task",
+      "msg": "added: Describe the single NoSQL primary in the docs"
+    },
+    {
+      "ts": 1797526033.4099712,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797526101.7632525,
+      "kind": "status",
+      "msg": "backlog (manual)"
+    },
+    {
+      "ts": 1797526101.8020418,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797526101.820788,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526101.8354778,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797534391.441891,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797534555.4163165,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797534561.536413,
+      "task": 1,
+      "kind": "commit",
+      "msg": "971ce59b 2 files changed, 28 insertions(+)"
+    },
+    {
+      "ts": 1797534834.8146827,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797534838.0455894,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797535117.3842418,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797535123.553858,
+      "task": 2,
+      "kind": "commit",
+      "msg": "44cf498a 3 files changed, 14 insertions(+), 4 deletions(-)"
+    },
+    {
+      "ts": 1797535261.320695,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797535268.689174,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797535268.6915824,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797535376.3222306,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797535385.8334563,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

@@ -71,3 +71,27 @@ func test_duplicate_is_independent() -> void:
 	assert_eq(d.edges.size(), 2, "original keeps its edges")
 	d.nodes["lb"]["count"] = 9
 	assert_eq(int(copy.nodes["lb"]["count"]), 1, "copy keeps its own counts")
+
+
+func test_second_primary_is_refused() -> void:
+	var d := _linear()
+	d.add_node("app2", "app")
+	d.add_node("db", "db")
+	d.add_node("db2", "db")
+	d.add_edge("lb", "app2")
+	# One primary, shared by two apps, is fine.
+	assert_eq(d.add_edge("app", "db"), "", "first db accepts a wire")
+	assert_eq(d.add_edge("app2", "db"), "", "another app can share the primary")
+	# A second primary is refused, from any app server.
+	var reason: String = d.add_edge("app", "db2")
+	assert_eq(reason, "Only one primary database can take writes")
+	reason = d.add_edge("app2", "db2")
+	assert_eq(reason, "Only one primary database can take writes")
+	assert_eq(d.edges.size(), 5, "refused wires must not be stored")
+	# After the primary is gone, another db can take writes.
+	d.remove_node("db")
+	assert_eq(d.add_edge("app", "db2"), "", "db2 becomes primary after db is deleted")
+	# And once unwired, a fresh db can be wired too.
+	d.remove_edge("app", "db2")
+	d.add_node("db3", "db")
+	assert_eq(d.add_edge("app", "db3"), "", "db3 can be wired once db2 is unwired")

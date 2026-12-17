@@ -23,7 +23,7 @@
 
 ### Out of scope (later)
 
-Sandbox mode, zones/regions, sharding, rate limiter/WAF, autoscaling, services split, SSR/SPA choice, retries/circuit breakers, storage growth, security breaches, compliance rules, SLA penalties, manual replica promotion, DB resize, API-platform business model, audio, leaderboards, share links, level editor, accessibility beyond colorblind states, mobile.
+Sandbox mode, zones/regions, sharding, NoSQL databases, rate limiter/WAF, autoscaling, services split, SSR/SPA choice, retries/circuit breakers, storage growth, security breaches, compliance rules, SLA penalties, manual replica promotion, DB resize, API-platform business model, audio, leaderboards, share links, level editor, accessibility beyond colorblind states, mobile.
 
 ## Milestones
 

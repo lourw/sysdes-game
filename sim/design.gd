@@ -30,6 +30,10 @@ func add_edge(from_id: String, to_id: String) -> String:
 	for e in edges:
 		if e[0] == from_id and e[1] == to_id:
 			return "Duplicate edge"
+	if nodes[to_id]["type"] == "db":
+		for e in edges:
+			if nodes[e[1]]["type"] == "db" and e[1] != to_id:
+				return "Only one primary database can take writes"
 	edges.append([from_id, to_id])
 	if topo_order().size() != nodes.size():
 		edges.pop_back()
