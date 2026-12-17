@@ -95,7 +95,8 @@ func step() -> Snapshot:
 	var errors: float = 0.0
 	for id in _order:
 		var sim: ComponentSim = _sims[id]
-		var res: Dictionary = sim.model.step(float(incoming.get(id, 0.0)))
+		var in_rate: float = float(incoming.get(id, 0.0))
+		var res: Dictionary = sim.model.step(in_rate)
 		res["healthy"] = true
 		res["booting"] = boots.get(id, [])
 		res["latency"] = sim.base_latency + float(res["wait"])
@@ -110,15 +111,20 @@ func step() -> Snapshot:
 			for d in downs:
 				downs_types[d] = str(_design.nodes[d]["type"])
 			res["unroutable"] = Router.unroutable(fwd, downs_types)
+		# Start-of-tick warmth: shares are read before this node warms.
+		var shares: Dictionary = sim.outbound_shares(downs, _sims)
 		if downs.is_empty():
 			if not sim.is_sink():
 				errors += float(res["throughput"])  # unroutable
-			continue
-		var split: float = float(res["throughput"]) / downs.size()
-		for d in downs:
-			var rate: float = split * sim.edge_multiplier(_sims[d])
-			snap.edges["%s>%s" % [id, d]] = rate
-			incoming[d] = float(incoming.get(d, 0.0)) + rate
+		else:
+			for d in downs:
+				var rate: float = float(res["throughput"]) * (
+					float(shares[d]) if shares.has(d)
+					else sim.edge_multiplier(_sims[d]) / downs.size()
+				)
+				snap.edges["%s>%s" % [id, d]] = rate
+				incoming[d] = float(incoming.get(d, 0.0)) + rate
+		sim.warm(in_rate)  # once per node, sinks included
 	_backward_pass(snap)
 	snap.error_rate = errors / emitted if emitted > 0.0 else 0.0
 	snap.p99 = _p99(snap.nodes)

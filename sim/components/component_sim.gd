@@ -37,3 +37,11 @@ func source_rate(_tick: int, _traffic: Traffic) -> float:
 
 func edge_multiplier(_to: ComponentSim) -> float:
 	return 1.0  # App overrides to carry DB units
+
+
+func warm(_in_rate: float) -> void:
+	pass  # only caches care (docs/03 §Cache row)
+
+
+func outbound_shares(_downs: Array[String], _sims: Dictionary) -> Dictionary:
+	return {}  # {} = default even split; App overrides for cache-aside

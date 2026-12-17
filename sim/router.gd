@@ -23,6 +23,7 @@ const ACCEPTS := {
 	"app": ["api", "read", "write", "job", "static"],
 	"db": ["read", "write"],
 	"replica": ["read"],
+	"cache": ["read"],
 	"queue": ["job"],
 	"worker": ["job"],
 }

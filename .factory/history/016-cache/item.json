@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "id": 16,
+  "slug": "cache",
+  "title": "Simulate a cache with warmth and two wiring patterns",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "14177ecf57e4eb5005b754f28d56ae831b4692bd",
+  "created": 1797483444.494328,
+  "updated": 1797549788.9593394,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add CacheSim with warmth and hit rate in sim/components/cache_sim.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "8953726c618d0f4247541a6fd8b9dc19f34d75c8",
+      "note": "CacheSim (warmth, mass×warmth hit rate, crash reset) + registry/router/docs done; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Split App reads by hit rate for cache-aside",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "b46ec76e3ae6f407e512074526600dcc53fc5f06",
+      "note": "Cache-aside split + fallback + warming implemented; test_cache.gd and test_simulator.gd pass, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Forward misses from the Cache to its own downstream for read-through",
+      "covers": "AC3",
+      "deps": "T1,T2",
+      "status": "verified",
+      "sha": "e36f1e1a8d7651a1dbf4488c7225ed4418fcac64",
+      "note": "Read-through cache forwards misses to its own downstream (outbound_shares = miss_fraction/n), unroutable without one; 2 new tests pass, gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Fail reads through a crashed read-through Cache",
+      "covers": "AC3",
+      "deps": "T3",
+      "status": "verified",
+      "sha": "681a241955bd5ffb40e1fc5c2fe8ce2b46f51c44",
+      "note": "crash() zeroes servers for read-through caches; reads fail (error_rate 1.0, cache\u003edb edge 0), cache-aside unaffected; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 11,
+    "cost_usd": 0,
+    "secs": 6960.53172918,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.495724,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.5029583,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.5060186,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797542921.5548253,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797544246.4547946,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797544333.745036,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797545055.2904263,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797545332.6659667,
+      "task": 4,
+      "kind": "task",
+      "msg": "added: Fail reads through a crashed read-through Cache"
+    },
+    {
+      "ts": 1797545636.9227989,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797545805.0771968,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797546394.166646,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797546404.5466573,
+      "task": 1,
+      "kind": "commit",
+      "msg": "8953726c 8 files changed, 126 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797546795.6843581,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797546800.5399363,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797547261.613371,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797547269.0227695,
+      "task": 2,
+      "kind": "commit",
+      "msg": "b46ec76e 4 files changed, 102 insertions(+), 9 deletions(-)"
+    },
+    {
+      "ts": 1797547982.3299353,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797547993.591122,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797548226.0544195,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797548234.380248,
+      "task": 3,
+      "kind": "commit",
+      "msg": "e36f1e1a 2 files changed, 87 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797548738.970377,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797548744.6859684,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797549007.9801571,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797549016.96685,
+      "task": 4,
+      "kind": "commit",
+      "msg": "681a2419 2 files changed, 37 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797549569.4077911,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797549582.1878386,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797549582.1902988,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797549768.8249772,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797549788.9607444,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ func test_accepts_membership() -> void:
 
 
 func test_accepts_unknown_type_is_false() -> void:
-	assert_false(Router.accepts("cache", "read"))
+	assert_false(Router.accepts("quantum", "read"))
 
 
 func test_targets_replica_outranks_db() -> void:

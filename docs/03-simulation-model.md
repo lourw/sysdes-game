@@ -337,6 +337,8 @@ These are first guesses to tune during playtesting. They only need to be *relati
 | CDN | effectively unlimited, 95% hit | 10 ms | $0.08 / GB |
 | Rate Limiter | 50,000 req/s | 1 ms | $25 |
 
+Cache warming placeholder: `fill_rate` defaults to 0.001 per missed req/s (level key `cache_fill_rate`); tune during playtesting.
+
 **Sanity check (Steady Growth, level 1):** a blog at 200 → 900 req/s, 90% reads. One App S (300 req/s) saturates at around t=60s. Adding an LB and a 3rd App S holds until ~900 req/s, but then the DB S (500 units) becomes the bottleneck. That's exactly the "find the next bottleneck" lesson. ✔︎
 
 ---
