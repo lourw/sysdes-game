@@ -36,8 +36,27 @@ func test_show_metrics_tints_by_state() -> void:
 	node.setup("app_1", "app")
 	node.show_metrics({"rho": 0.97, "backlog": 12.0, "healthy": true})
 	assert_eq(node.self_modulate, Health.COLORS["bad"], "hot node tinted bad")
-	assert_string_contains(node._metrics_label.text, "97", "utilization percent")
-	assert_string_contains(node._metrics_label.text, "✕", "bad icon pairs with the color")
+	assert_eq(node._metrics_label.text, "Full 97% · 12 waiting",
+		"word paired with color, percent, waiting backlog")
 	node.show_metrics({"rho": 0.3, "backlog": 0.0, "healthy": true})
 	assert_eq(node.self_modulate, Health.COLORS["ok"], "cool node tinted ok")
-	assert_string_contains(node._metrics_label.text, "✓", "ok icon pairs with the color")
+	assert_eq(node._metrics_label.text, "OK 30%",
+		"no queue mention when nothing is waiting")
+
+
+func test_metrics_use_only_drawable_characters() -> void:
+	# Regression (088): ✓ ⚠ ✕ are missing from the built-in font, so the
+	# status symbols rendered as blanks in the web build.
+	var node := ComponentNode.new()
+	add_child_autofree(node)
+	node.setup("app_1", "app")
+	var font: Font = ThemeDB.fallback_font
+	var rho_by_state := {"ok": 0.3, "warn": 0.8, "bad": 0.97}
+	for st: String in rho_by_state:
+		node.show_metrics({"rho": rho_by_state[st], "backlog": 12.0,
+			"healthy": true, "booting": [60]})
+		var text: String = node._metrics_label.text
+		for i: int in text.length():
+			var c: String = text[i]
+			assert_true(font.has_char(c.unicode_at(0)),
+				"%s state: '%s' exists in the built-in font" % [st, c])

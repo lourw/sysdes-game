@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": 88,
+  "slug": "fix-the-broken-status-symbol-and-unclear",
+  "title": "Fix the broken status symbol and unclear q label on components",
+  "kind": "fix",
+  "scope": "run",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "9e345d3303c480a85b077b4917b7cf2831b3ec67",
+  "created": 1797525664.454372,
+  "updated": 1797534387.7307665,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Replace the status symbols and q with words in show_metrics",
+      "covers": "AC1,AC2,AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "e9ac38b1f714f65bff606e296cb2fcbfbe967652",
+      "note": "Status now shows OK/Busy/Full words with color; queue reads \"N waiting\" only when non-zero; all label glyphs verified drawable in the built-in font; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 663.286801405,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797525664.455719,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797525664.4740891,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797525664.4767764,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797533724.1254592,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797534027.0693307,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797534043.2982264,
+      "task": 1,
+      "kind": "commit",
+      "msg": "e9ac38b1 4 files changed, 36 insertions(+), 13 deletions(-)"
+    },
+    {
+      "ts": 1797534276.632016,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797534281.0284724,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797534281.031486,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797534382.1066444,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797534387.7321773,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

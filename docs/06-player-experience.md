@@ -68,6 +68,6 @@ Reading metrics is a core skill the game teaches. It isn't a resource you buy.
 ## Presentation
 
 - **Visual style:** a clean whiteboard-style diagram plus **juice**: glowing traffic dots, nodes that pulse and shake under load, particle bursts on crashes.
-- **Accessibility (MVP):** **colorblind-safe health states**, using icons and patterns as well as color (✓ / ⚠ / ✕, hatching for degraded). Text scaling, reduced motion, etc. come later.
+- **Accessibility (MVP):** **colorblind-safe health states**, using words (OK / Busy / Full) as well as color (words for now because the built-in web font has no ✓ / ⚠ / ✕; hatching for degraded). Text scaling, reduced motion, etc. come later.
 - **Audio:** none for the MVP. Later: SFX (clicks, pager, alarms) and music that intensifies under load.
 - **Platform:** desktop browsers, mouse and keyboard.
