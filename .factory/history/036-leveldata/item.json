@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": 36,
+  "slug": "leveldata",
+  "title": "Load and validate levels from data files",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "aba204d57b9fcb7ce41fe51d48df10b1d0724a1e",
+  "created": 1797483444.866857,
+  "updated": 1797533720.4151618,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Parse level JSON into a typed Level in sim/level.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "e879c62aa35a481be0c2b5d1899b63c84fc3729d",
+      "note": "sim/level.gd parses level JSON into typed Level fields; tests/sim/test_level.gd passes; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Validate fields with readable errors in sim/level_validator.gd",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "2c07a84b7896bb25eac86718825422f3a691c135",
+      "note": "LevelValidator added with 6 passing tests; gate PASS (lint, test); sourdough_slice.json validates clean.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Validate every shipped level in tests/sim/test_levels_valid.gd and migrate the slice level",
+      "covers": "AC3",
+      "deps": "T2",
+      "status": "verified",
+      "sha": "a746376384fa386d805d9aa2e4e442cc27302cb1",
+      "note": "All data/levels JSON validates and loads typed; slice level migrated to full schema with existing keys untouched; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 2937.016681697,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.8682373,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.874495,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.8772287,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797530782.5157926,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797531486.4790034,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797531677.8886595,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797531791.9533033,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797531860.0438254,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797532037.8303275,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797532042.8141296,
+      "task": 1,
+      "kind": "commit",
+      "msg": "e879c62a 4 files changed, 82 insertions(+)"
+    },
+    {
+      "ts": 1797532287.2504697,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797532300.159368,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797532611.885723,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797532618.6446269,
+      "task": 2,
+      "kind": "commit",
+      "msg": "2c07a84b 4 files changed, 253 insertions(+)"
+    },
+    {
+      "ts": 1797532962.90803,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797532972.5330493,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797533337.5036736,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797533346.0725677,
+      "task": 3,
+      "kind": "commit",
+      "msg": "a7463763 3 files changed, 55 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797533618.3723252,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797533620.7303653,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797533620.7327478,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797533716.273542,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797533720.41632,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

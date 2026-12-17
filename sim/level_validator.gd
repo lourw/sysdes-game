@@ -1,0 +1,186 @@
+class_name LevelValidator
+extends RefCounted
+
+## Shape checks for a parsed level Dictionary, before the sim loads it.
+##
+## Pure function: the caller passes the file path only so each error can name
+## the file. Every error is "<path>: <field>: <problem>"; all problems are
+## collected, never just the first. Field set mirrors sim/level.gd
+## (docs/03-simulation-model.md §2); component types are the sim's
+## client|lb|app|db (sim/simulator.gd), forecast modes docs/03 §2.
+
+
+const COMPONENTS: Array[String] = ["client", "lb", "app", "db"]
+const FORECASTS: Array[String] = ["full", "fuzzy", "words", "none"]
+
+
+static func validate(data: Dictionary, path: String) -> Array[String]:
+	var errs: Array[String] = []
+
+	# Required fields.
+	_check_text(data, path, "id", errs)
+	_check_text(data, path, "name", errs)
+	_check_length(data, path, errs)
+	_check_curve(data, path, errs)
+	_check_targets(data, path, errs)
+
+	# Optional fields: validated only when present.
+	_check_number(data, path, "noise", 0.0, INF, errs)
+	_check_number(data, path, "read_share", 0.0, 1.0, errs)
+	_check_number(data, path, "starting_cash", 0.0, INF, errs)
+	_check_number(data, path, "revenue_per_request", 0.0, INF, errs)
+	_check_number(data, path, "ticks_per_month", 0.0, INF, errs, true)
+	_check_dict(data, path, "client", errs)
+	_check_string(data, path, "business_model", errs)
+	if data.has("forecast"):
+		var fcast: Variant = data["forecast"]
+		if not (fcast is String) or not (fcast in FORECASTS):
+			errs.append(_err(path, "forecast",
+				"expected one of %s, got %s" % [", ".join(FORECASTS), _kind(fcast)]))
+	if data.has("palette"):
+		_check_array(data, path, "palette", errs)
+		if data["palette"] is Array:
+			var raw: Array = data["palette"]
+			for i in range(raw.size()):
+				if not (raw[i] in COMPONENTS):
+					errs.append(_err(path, "palette",
+						"unknown component %s" % str(raw[i])))
+	if data.has("endpoints"):
+		_check_array(data, path, "endpoints", errs)
+		if data["endpoints"] is Array:
+			_check_endpoints(data["endpoints"], path, errs)
+	_check_array(data, path, "events", errs)
+	_check_array(data, path, "releases", errs)
+	return errs
+
+
+static func _check_length(data: Dictionary, path: String, errs: Array[String]) -> void:
+	if not data.has("length"):
+		errs.append(_err(path, "length", "missing"))
+		return
+	var v: Variant = data["length"]
+	if not _is_num(v):
+		errs.append(_err(path, "length", "expected int, got %s" % _kind(v)))
+	elif floorf(float(v)) != float(v):
+		errs.append(_err(path, "length", "expected int, got %s" % _kind(v)))
+	elif int(v) < 1:
+		errs.append(_err(path, "length", "expected >= 1, got %d" % int(v)))
+
+
+static func _check_curve(data: Dictionary, path: String, errs: Array[String]) -> void:
+	if not data.has("curve"):
+		errs.append(_err(path, "curve", "missing"))
+		return
+	if not (data["curve"] is Array):
+		errs.append(_err(path, "curve", "expected Array, got %s" % _kind(data["curve"])))
+		return
+	var curve: Array = data["curve"]
+	if curve.is_empty():
+		errs.append(_err(path, "curve", "expected a non-empty Array"))
+		return
+	for i in range(curve.size()):
+		var kf: Variant = curve[i]
+		if not (kf is Array) or (kf as Array).size() != 2 \
+				or not _is_num((kf as Array)[0]) or not _is_num((kf as Array)[1]):
+			errs.append(_err(path, "curve[%d]" % i,
+				"expected a 2-element Array of numbers"))
+
+
+static func _check_targets(data: Dictionary, path: String, errs: Array[String]) -> void:
+	if not data.has("targets"):
+		errs.append(_err(path, "targets", "missing"))
+		return
+	if not (data["targets"] is Dictionary):
+		errs.append(_err(path, "targets", "expected Dictionary, got %s"
+			% _kind(data["targets"])))
+		return
+	_check_field(data["targets"], path, "targets.p99_ms", 0.0, INF, errs)
+	_check_field(data["targets"], path, "targets.error_rate", 0.0, 1.0, errs)
+
+
+static func _check_endpoints(eps: Array, path: String, errs: Array[String]) -> void:
+	for i in range(eps.size()):
+		var field := "endpoints[%d]" % i
+		if not (eps[i] is Dictionary):
+			errs.append(_err(path, field, "expected Dictionary, got %s" % _kind(eps[i])))
+			continue
+		var ep: Dictionary = eps[i]
+		if not ep.has("name"):
+			errs.append(_err(path, field, "missing name"))
+		elif not (ep["name"] is String) or str(ep["name"]) == "":
+			errs.append(_err(path, field, "name: expected a non-empty String"))
+		if not ep.has("share"):
+			errs.append(_err(path, field, "missing share"))
+		elif not _is_num(ep["share"]) or float(ep["share"]) < 0.0 or float(ep["share"]) > 1.0:
+			errs.append(_err(path, field, "share: expected a number in 0..1, got %s"
+				% str(ep["share"])))
+
+
+static func _check_text(data: Dictionary, path: String, field: String,
+		errs: Array[String]) -> void:
+	if not data.has(field):
+		errs.append(_err(path, field, "missing"))
+	elif not (data[field] is String) or str(data[field]) == "":
+		errs.append(_err(path, field, "expected a non-empty String, got %s"
+			% _kind(data[field])))
+
+
+static func _check_string(data: Dictionary, path: String, field: String,
+		errs: Array[String]) -> void:
+	if data.has(field) and not (data[field] is String):
+		errs.append(_err(path, field, "expected String, got %s" % _kind(data[field])))
+
+
+static func _check_dict(data: Dictionary, path: String, field: String,
+		errs: Array[String]) -> void:
+	if data.has(field) and not (data[field] is Dictionary):
+		errs.append(_err(path, field, "expected Dictionary, got %s" % _kind(data[field])))
+
+
+static func _check_array(data: Dictionary, path: String, field: String,
+		errs: Array[String]) -> void:
+	if data.has(field) and not (data[field] is Array):
+		errs.append(_err(path, field, "expected Array, got %s" % _kind(data[field])))
+
+
+static func _check_number(data: Dictionary, path: String, field: String,
+		lo: float, hi: float, errs: Array[String], exclusive_lo: bool = false) -> void:
+	if not data.has(field):
+		return
+	var v: Variant = data[field]
+	if not _is_num(v):
+		errs.append(_err(path, field, "expected a number, got %s" % _kind(v)))
+	elif float(v) < lo or (exclusive_lo and float(v) == lo) or float(v) > hi:
+		var bound := "0" if lo == 0.0 else str(lo)
+		var op := "> %s" % bound if exclusive_lo else ">= %s" % bound
+		errs.append(_err(path, field, "expected %s and <= %s, got %s"
+			% [op, str(hi), str(v)]))
+
+
+# Checks one key of a child Dictionary (field is the dotted path).
+static func _check_field(dict: Dictionary, path: String, field: String,
+		lo: float, hi: float, errs: Array[String]) -> void:
+	var key: String = field.get_slice(".", 1)
+	if not dict.has(key):
+		errs.append(_err(path, field, "missing"))
+	elif not _is_num(dict[key]):
+		errs.append(_err(path, field, "expected a number, got %s" % _kind(dict[key])))
+	elif float(dict[key]) < lo or float(dict[key]) > hi:
+		errs.append(_err(path, field, "expected a number in %s..%s, got %s"
+			% [str(lo), str(hi), str(dict[key])]))
+
+
+static func _is_num(v: Variant) -> bool:
+	return v is int or v is float
+
+
+static func _kind(v: Variant) -> String:
+	if v == null:
+		return "null"
+	if v is Array or v is Dictionary:
+		return type_string(typeof(v))
+	return type_string(typeof(v)) + " (%s)" % str(v)
+
+
+static func _err(path: String, field: String, problem: String) -> String:
+	return "%s: %s: %s" % [path, field, problem]

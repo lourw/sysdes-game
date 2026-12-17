@@ -7,5 +7,15 @@
 	"starting_cash": 100.0,
 	"revenue_per_request": 0.002,
 	"ticks_per_month": 600,
-	"targets": {"p99_ms": 150, "error_rate": 0.01}
+	"targets": {"p99_ms": 150, "error_rate": 0.01},
+	"client": {"name": "Sourdough Subscription"},
+	"business_model": "subscription",
+	"forecast": "full",
+	"palette": ["client", "lb", "app", "db"],
+	"endpoints": [
+		{"name": "GET /feed", "share": 0.9, "work": [{"op": "read", "entity": "posts", "count": 1}]},
+		{"name": "POST /sub", "share": 0.1, "work": [{"op": "write", "entity": "subs", "count": 1}]}
+	],
+	"events": [],
+	"releases": []
 }
