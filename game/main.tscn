@@ -1,4 +1,8 @@
-[gd_scene format=3]
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://game/build/build_view.tscn" id="2_build"]
+[ext_resource type="PackedScene" path="res://game/run/run_view.tscn" id="3_run"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -7,14 +11,50 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_main")
 
-[node name="Title" type="Label" parent="."]
+[node name="BuildView" parent="." instance=ExtResource("2_build")]
+
+[node name="RunView" parent="." instance=ExtResource("3_run")]
+
+[node name="Launch" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -140.0
+offset_top = 36.0
+offset_right = -8.0
+offset_bottom = 64.0
+grow_horizontal = 0
+text = "Launch"
+
+[node name="Result" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "sysdes-game"
-horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Panel" type="PanelContainer" parent="Result"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Result/Panel"]
+layout_mode = 2
+
+[node name="Verdict" type="Label" parent="Result/Panel/Box"]
+layout_mode = 2
+text = "Pass"
+
+[node name="Reason" type="Label" parent="Result/Panel/Box"]
+layout_mode = 2
+text = ""
+
+[node name="Cash" type="Label" parent="Result/Panel/Box"]
+layout_mode = 2
+text = ""
+
+[node name="Retry" type="Button" parent="Result/Panel/Box"]
+layout_mode = 2
+text = "Retry"

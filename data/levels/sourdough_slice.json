@@ -1,0 +1,11 @@
+{
+	"id": "sourdough_slice",
+	"name": "Sourdough Subscription",
+	"length": 600,
+	"curve": [[0, 200.0], [600, 800.0]],
+	"read_share": 0.9,
+	"starting_cash": 100.0,
+	"revenue_per_request": 0.002,
+	"ticks_per_month": 600,
+	"targets": {"p99_ms": 150, "error_rate": 0.01}
+}

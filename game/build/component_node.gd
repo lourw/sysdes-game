@@ -5,6 +5,7 @@ extends GraphNode
 
 
 signal count_changed(id: String, count: int)
+signal add_server_pressed(id: String)
 
 const MIN_COUNT := 1
 const MAX_COUNT := 20
@@ -15,6 +16,7 @@ var comp_type: String = ""
 var _count: int = MIN_COUNT
 var _count_label: Label
 var _metrics_label: Label
+var _add_server: Button
 
 
 func setup(id: String, type: String) -> void:
@@ -34,7 +36,8 @@ func setup(id: String, type: String) -> void:
 
 
 ## Run view: tint by Health.state and show utilization percent + backlog,
-## icon paired with the color so the signal isn't color-only.
+## icon paired with the color so the signal isn't color-only.  While any
+## servers are booting, also shows the countdown from the snapshot's list.
 func show_metrics(metrics: Dictionary) -> void:
 	var rho := float(metrics.get("rho", 0.0))
 	var st: String = Health.state(rho, bool(metrics.get("healthy", true)))
@@ -45,6 +48,23 @@ func show_metrics(metrics: Dictionary) -> void:
 		add_child(_metrics_label)
 	_metrics_label.text = "%s %d%% q%d" % [
 		Health.ICONS[st], roundi(100.0 * rho), int(metrics.get("backlog", 0.0))]
+	var booting: Array = metrics.get("booting", [])
+	if not booting.is_empty():
+		_metrics_label.text += " booting %ds" % int(booting[0])
+
+
+## Run view: app nodes offer "+ server" during a run (docs/02-core-loop.md);
+## the canvas in build mode never shows it.
+func set_running(running: bool) -> void:
+	if comp_type != "app":
+		return
+	if _add_server == null:
+		_add_server = Button.new()
+		_add_server.name = "AddServer"
+		_add_server.text = "+ server"
+		_add_server.pressed.connect(func() -> void: add_server_pressed.emit(comp_id))
+		add_child(_add_server)
+	_add_server.visible = running
 
 
 func set_count(count: int) -> void:

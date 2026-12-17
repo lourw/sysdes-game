@@ -1,0 +1,150 @@
+extends GutTest
+## Main flow: Launch stays disabled until the design has a Client→DB path,
+## a finished run lands on the result panel (verdict, reason, cash), and
+## Retry empties the canvas and returns to the build screen.
+
+
+func _main() -> Main:
+	var scene := load("res://game/main.tscn") as PackedScene
+	var m := scene.instantiate() as Main
+	add_child_autofree(m)
+	return m
+
+
+func _graph(m: Main) -> GraphEdit:
+	return m.get_node("BuildView/Layout/Graph") as GraphEdit
+
+
+func _launch(m: Main) -> Button:
+	return m.get_node("Launch") as Button
+
+
+func _result(m: Main) -> Control:
+	return m.get_node("Result") as Control
+
+
+func _box(m: Main, name: String) -> Control:
+	return m.get_node("Result/Panel/Box/" + name) as Control
+
+
+## Client (placed at start) -> db, wired like the GraphEdit would.
+func _wire_client_to_db(m: Main) -> void:
+	m._build.add_component("db")
+	_graph(m).connection_request.emit(&"client_1", 0, &"db_1", 0, 0)
+
+
+## Shorten the level and launch; 4x so the pump finishes in a few frames.
+func _start_run(m: Main) -> void:
+	m.level["length"] = 3
+	_launch(m).pressed.emit()
+	(m._run.get_node("Controls/Speed4x") as Button).pressed.emit()
+
+
+func test_launch_needs_a_complete_path() -> void:
+	var m := _main()
+	assert_eq(m.state, "build", "the game opens on the build screen")
+	assert_eq(m._build.design.nodes.size(), 1, "a client is placed from the start")
+	assert_eq(str(m._build.design.nodes["client_1"]["type"]), "client")
+	assert_true(_launch(m).disabled, "Launch is disabled with a lone client")
+	m._build.add_component("db")
+	assert_true(_launch(m).disabled, "an unconnected db is not a path")
+	m._build.add_component("app")
+	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0, 0)
+	assert_true(_launch(m).disabled, "client -> app without a db is not a path")
+	_wire_client_to_db(m)
+	assert_false(_launch(m).disabled, "a Client->DB path opens Launch")
+
+
+## The path check looks at every client and every db, not just the first
+## of each type: wiring the second db (or from the second client) opens too.
+func test_launch_checks_every_client_and_db() -> void:
+	var m := _main()
+	m._build.add_component("db")  # db_1 stays unconnected
+	m._build.add_component("db")  # db_2 is the one we wire
+	_graph(m).connection_request.emit(&"client_1", 0, &"db_2", 0, 0)
+	assert_false(_launch(m).disabled, "a path to the second db opens Launch")
+	_graph(m).disconnection_request.emit(&"client_1", 0, &"db_2", 0)
+	assert_true(_launch(m).disabled, "cutting the only path closes Launch again")
+	m._build.add_component("client")  # client_2; client_1 stays unwired
+	_graph(m).connection_request.emit(&"client_2", 0, &"db_1", 0, 0)
+	assert_false(_launch(m).disabled, "a path from the second client opens Launch")
+
+
+func test_run_ends_in_result() -> void:
+	var m := _main()
+	m._build.add_component("app")
+	m._build.add_component("db")
+	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0, 0)
+	_graph(m).connection_request.emit(&"app_1", 0, &"db_1", 0, 0)
+	assert_false(_launch(m).disabled)
+	_start_run(m)
+	assert_eq(m.state, "run", "Launch switches to the run screen")
+	assert_false(m._build.visible, "the build screen is gone during the run")
+	assert_eq(m._run._node_widgets.size(), 3, "the run shows the player's design")
+	for id in m._build.design.nodes:
+		assert_true(m._run._node_widgets.has(str(id)),
+			"the run screen draws %s from the design" % str(id))
+	for i in 50:
+		if m.state == "result":
+			break
+		await get_tree().process_frame
+	assert_eq(m.state, "result", "the finished run lands on the result screen")
+	assert_true(_result(m).visible, "the result panel shows")
+	assert_true((_box(m, "Verdict") as Label).text in ["Pass", "Fail"],
+		"the panel shows pass or fail")
+	assert_ne((_box(m, "Reason") as Label).text, "", "the panel shows the reason")
+	assert_string_contains((_box(m, "Cash") as Label).text, "$")
+
+
+## During a run, the app node offers "+ server"; clicking it queues add_app
+## on the simulator and the node shows the boot countdown from the snapshot.
+func test_add_server_queues_action_and_shows_countdown() -> void:
+	var m := _main()
+	m._build.add_component("app")
+	m._build.add_component("db")
+	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0, 0)
+	_graph(m).connection_request.emit(&"app_1", 0, &"db_1", 0, 0)
+	_start_run(m)
+	assert_eq(m.state, "run")
+	_graph(m).connection_request.emit(&"client_1", 0, &"db_1", 0, 0)
+	assert_eq(m._build.design.edges.size(), 2,
+		"the graph is not editable while the run is live")
+	var w: ComponentNode = m._run._node_widgets["app_1"]
+	var btn: Button = w.get_node("AddServer") as Button
+	assert_not_null(btn, "the app node offers + server during a run")
+	btn.pressed.emit()
+	var log: Array = m._run._sim.action_log
+	for i in 50:
+		if not log.is_empty():
+			break
+		await get_tree().process_frame
+	assert_eq(log.size(), 1, "the click queued exactly one action")
+	assert_eq(str(log[0][1]["kind"]), "add_app", "the queued action is add_app")
+	assert_eq(str(log[0][1]["node"]), "app_1", "it names the app node")
+	var label: Label = w.get_node("Metrics") as Label
+	assert_not_null(label, "the node shows its run metrics")
+	assert_string_contains(label.text, "booting ",
+		"the node shows the boot countdown")
+	assert_gt(label.text.length(), ("booting " as String).length(),
+		"the countdown shows the remaining seconds")
+
+
+func test_retry_resets_the_canvas() -> void:
+	var m := _main()
+	_wire_client_to_db(m)
+	_start_run(m)
+	for i in 50:
+		if m.state == "result":
+			break
+		await get_tree().process_frame
+	assert_eq(m.state, "result")
+	(_box(m, "Retry") as Button).pressed.emit()
+	assert_eq(m.state, "build", "Retry returns to the build screen")
+	assert_eq(m._build.design.nodes.size(), 0, "the canvas is empty")
+	assert_eq(m._build.design.edges.size(), 0, "the wires are gone")
+	await get_tree().process_frame
+	assert_eq(_graph(m).get_children().filter(
+		func(c: Node) -> bool: return c is ComponentNode).size(), 0,
+		"no component nodes are drawn")
+	assert_true(_launch(m).disabled, "Launch closes again on the empty canvas")
+	assert_false(_result(m).visible, "the result panel is hidden")

@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "id": 9,
+  "slug": "sliceplay",
+  "title": "Make the Sourdough slice playable end to end",
+  "kind": "feat",
+  "scope": "game",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "cfb0ac265969c05310993e0b980d2e90389e6216",
+  "created": 1797483444.324448,
+  "updated": 1797508935.6717517,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add the slice level data and its pass check",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "4e02fb3acf4c117ad82b8bb2ac29d84f523b2d91",
+      "note": "Slice level JSON + SliceResult.evaluate added; one App fails p99, three Apps and in-time scaling pass; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Connect build, run and result screens in game/main",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "22d4384a68a2f0cdf79497d321268f35c98bc7da",
+      "note": "_has_path now checks every client/db (red→green test added); run-uses-player-design asserted; stale comment and cash-index guard fixed; gate PASS.",
+      "fixes": 1
+    },
+    {
+      "n": 3,
+      "title": "Add a server during a run",
+      "covers": "AC3",
+      "deps": "T2",
+      "status": "verified",
+      "sha": "5119e93afb0710088a42575dbc80cf6a11e9d3a2",
+      "note": "Add-server button queues add_app and shows the boot countdown; graph editing locked during runs; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 9,
+    "cost_usd": 0,
+    "secs": 3338.987174473,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.3257494,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.3653717,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.368042,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797505595.700636,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797506297.8273802,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797506307.5524054,
+      "task": 1,
+      "kind": "commit",
+      "msg": "4e02fb3a 5 files changed, 114 insertions(+)"
+    },
+    {
+      "ts": 1797506544.838516,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797506546.2545397,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797507163.5322986,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797507167.8814178,
+      "task": 2,
+      "kind": "commit",
+      "msg": "fd9cb5e0 7 files changed, 269 insertions(+), 5 deletions(-)"
+    },
+    {
+      "ts": 1797507481.378398,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797507488.421938,
+      "task": 2,
+      "kind": "task",
+      "msg": "failed: game/main.gd:90-93 — _has_path pins start/goal to the first node of each type, so a valid path to a second db (e.g. client→db_2 with a stray db_1) leaves Launch permanently disabled, violating the packet's launch gating."
+    },
+    {
+      "ts": 1797507778.8526313,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797507786.2951312,
+      "task": 2,
+      "kind": "commit",
+      "msg": "22d4384a 3 files changed, 37 insertions(+), 18 deletions(-)"
+    },
+    {
+      "ts": 1797507990.0968506,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797507993.8923285,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797508591.2832553,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797508596.6069,
+      "task": 3,
+      "kind": "commit",
+      "msg": "5119e93a 5 files changed, 82 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797508827.4510264,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797508833.7804947,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797508833.782864,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797508922.4914932,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797508931.02209,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797508935.672913,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

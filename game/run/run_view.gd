@@ -51,6 +51,10 @@ func _process(delta: float) -> void:
 		snapshot_ready.emit(snap)
 
 
+func finished() -> bool:
+	return _done  # main polls this to move build -> run -> result
+
+
 func _on_speed_pressed(value: float) -> void:
 	_clock.speed = value
 
@@ -83,10 +87,19 @@ func _spawn_nodes(design: Design) -> void:
 	for id in design.nodes:
 		var w := ComponentNode.new()
 		w.setup(str(id), str(design.nodes[id]["type"]))
+		w.add_server_pressed.connect(_on_add_server_pressed)
+		w.set_running(true)  # app nodes offer "+ server" while the run lives
 		var pos: Array = design.nodes[id]["position"]
 		w.position = Vector2(float(pos[0]), float(pos[1]))
 		$Nodes.add_child(w)
 		_node_widgets[str(id)] = w
+
+
+## Live operation (§1): the click is queued, the simulator applies and logs
+## it at the start of the next step so the action log replays the run.
+func _on_add_server_pressed(id: String) -> void:
+	if _sim != null:
+		_sim.queue_action({"kind": "add_app", "node": id})
 
 
 func _update_nodes(snap: Snapshot) -> void:

@@ -5,6 +5,8 @@ extends Control
 ## the palette only mirror it.
 
 
+signal design_changed  # main listens to re-check whether Launch may open
+
 const TYPES: Array[String] = ["client", "lb", "app", "db"]
 
 var design: Design = Design.new()
@@ -13,6 +15,7 @@ var _graph: GraphEdit
 var _selected: ComponentNode
 var _status: Label
 var _status_timer: Timer
+var _locked: bool = false  # true during a run: the Design must not change
 
 
 func _ready() -> void:
@@ -42,6 +45,8 @@ func _ready() -> void:
 
 
 func add_component(type: String) -> String:
+	if _locked:
+		return ""  # no edits while a run is live
 	var id := _next_id(type)
 	var pos := Vector2(60.0, 40.0 + 100.0 * float(design.nodes.size()))
 	design.add_node(id, type, {"position": [pos.x, pos.y]})
@@ -51,7 +56,28 @@ func add_component(type: String) -> String:
 	node.delete_request.connect(_on_delete_request.bind(node))  # X button
 	node.count_changed.connect(_on_count_changed)
 	_graph.add_child(node)
+	design_changed.emit()
 	return id
+
+
+## Empty the canvas for a new design (Retry leaves it empty, no client).
+func reset_canvas() -> void:
+	_selected = null
+	design.nodes.clear()
+	design.edges.clear()
+	for child in _graph.get_children():
+		if child is ComponentNode:
+			(child as ComponentNode).queue_free()
+	design_changed.emit()
+
+
+## Editing the graph is build-only: main locks it for the whole run.
+## (GraphEdit.editable is read-only in this engine, so the lock drops the
+## graph's mouse input and guards the handlers that mutate the Design.)
+func set_locked(locked: bool) -> void:
+	_locked = locked
+	_graph.mouse_filter = Control.MOUSE_FILTER_IGNORE if locked \
+		else Control.MOUSE_FILTER_STOP
 
 
 func _next_id(type: String) -> String:
@@ -62,9 +88,12 @@ func _next_id(type: String) -> String:
 
 
 func _delete(node: ComponentNode) -> void:
+	if _locked:
+		return
 	_selected = null
 	design.remove_node(node.comp_id)
 	node.queue_free()
+	design_changed.emit()
 
 
 func _on_palette_pressed(type: String) -> void:
@@ -95,15 +124,21 @@ func _on_count_changed(id: String, count: int) -> void:
 
 
 func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int, _type: int) -> void:
+	if _locked:
+		return
 	var reason := design.add_edge(str(from_node), str(to_node))
 	if reason == "":
 		_graph.connect_node(str(from_node), from_port, str(to_node), to_port)
+		design_changed.emit()
 	_show_status(reason)
 
 
 func _on_disconnection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
+	if _locked:
+		return
 	design.remove_edge(str(from_node), str(to_node))
 	_graph.disconnect_node(str(from_node), from_port, str(to_node), to_port)
+	design_changed.emit()
 
 
 func _show_status(message: String) -> void:
