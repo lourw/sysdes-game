@@ -125,7 +125,7 @@ func _on_count_changed(id: String, count: int) -> void:
 		design.nodes[id]["count"] = count
 
 
-func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int, _type: int) -> void:
+func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	if _locked:
 		return
 	var reason := design.add_edge(str(from_node), str(to_node))

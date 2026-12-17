@@ -39,8 +39,54 @@ func test_wiring_adds_edge() -> void:
 	var from_id := view.add_component("client")
 	var to_id := view.add_component("lb")
 	var graph := _canvas(view)
-	graph.connection_request.emit(&"client_1", 0, &"lb_1", 0, 0)
+	graph.connection_request.emit(&"client_1", 0, &"lb_1", 0)
 	assert_eq(view.design.edges, [[from_id, to_id]], "the design gained the edge")
+	assert_eq(graph.get_connection_list().size(), 1, "the wire is drawn")
+
+
+## Dragging from a client's output port to an lb's input port with real
+## mouse events must produce the edge and the wire: Godot sends the
+## connection_request itself, with its own 4 arguments.
+func test_dragging_between_ports_draws_a_wire() -> void:
+	var view := _view()
+	var from_id := view.add_component("client")
+	var to_id := view.add_component("lb")
+	var graph := _canvas(view)
+	var client := graph.get_node("client_1") as ComponentNode
+	var lb := graph.get_node("lb_1") as ComponentNode
+	client.position_offset = Vector2(100, 150)
+	lb.position_offset = Vector2(400, 150)
+	await wait_process_frames(3)
+	var start := client.global_position + client.get_output_port_position(0)
+	var end := lb.global_position + lb.get_input_port_position(0)
+
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = start
+	press.global_position = start
+	get_viewport().push_input(press, true)
+
+	var steps := 10
+	var last := start
+	for i in range(1, steps + 1):
+		var motion := InputEventMouseMotion.new()
+		motion.position = start.lerp(end, float(i) / float(steps))
+		motion.global_position = motion.position
+		motion.relative = motion.position - last
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		get_viewport().push_input(motion, true)
+		last = motion.position
+
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = end
+	release.global_position = end
+	get_viewport().push_input(release, true)
+
+	await wait_process_frames(2)
+	assert_eq(view.design.edges, [[from_id, to_id]], "the drag added the edge")
 	assert_eq(graph.get_connection_list().size(), 1, "the wire is drawn")
 
 
@@ -49,8 +95,8 @@ func test_cycle_shows_reason_and_draws_no_wire() -> void:
 	view.add_component("app")
 	view.add_component("app")
 	var graph := _canvas(view)
-	graph.connection_request.emit(&"app_1", 0, &"app_2", 0, 0)
-	graph.connection_request.emit(&"app_2", 0, &"app_1", 0, 0)
+	graph.connection_request.emit(&"app_1", 0, &"app_2", 0)
+	graph.connection_request.emit(&"app_2", 0, &"app_1", 0)
 	assert_eq(view.design.edges.size(), 1, "the cycle was refused")
 	assert_eq(graph.get_connection_list().size(), 1, "no wire drawn for the refused edge")
 	var status := view.get_node("Status") as Label

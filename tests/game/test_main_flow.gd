@@ -30,7 +30,7 @@ func _box(m: Main, name: String) -> Control:
 ## Client (placed at start) -> db, wired like the GraphEdit would.
 func _wire_client_to_db(m: Main) -> void:
 	m._build.add_component("db")
-	_graph(m).connection_request.emit(&"client_1", 0, &"db_1", 0, 0)
+	_graph(m).connection_request.emit(&"client_1", 0, &"db_1", 0)
 
 
 ## Shorten the level and launch; 4x so the pump finishes in a few frames.
@@ -49,7 +49,7 @@ func test_launch_needs_a_complete_path() -> void:
 	m._build.add_component("db")
 	assert_true(_launch(m).disabled, "an unconnected db is not a path")
 	m._build.add_component("app")
-	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0, 0)
+	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0)
 	assert_true(_launch(m).disabled, "client -> app without a db is not a path")
 	_wire_client_to_db(m)
 	assert_false(_launch(m).disabled, "a Client->DB path opens Launch")
@@ -61,12 +61,12 @@ func test_launch_checks_every_client_and_db() -> void:
 	var m := _main()
 	m._build.add_component("db")  # db_1 stays unconnected
 	m._build.add_component("db")  # db_2 is the one we wire
-	_graph(m).connection_request.emit(&"client_1", 0, &"db_2", 0, 0)
+	_graph(m).connection_request.emit(&"client_1", 0, &"db_2", 0)
 	assert_false(_launch(m).disabled, "a path to the second db opens Launch")
 	_graph(m).disconnection_request.emit(&"client_1", 0, &"db_2", 0)
 	assert_true(_launch(m).disabled, "cutting the only path closes Launch again")
 	m._build.add_component("client")  # client_2; client_1 stays unwired
-	_graph(m).connection_request.emit(&"client_2", 0, &"db_1", 0, 0)
+	_graph(m).connection_request.emit(&"client_2", 0, &"db_1", 0)
 	assert_false(_launch(m).disabled, "a path from the second client opens Launch")
 
 
@@ -74,8 +74,8 @@ func test_run_ends_in_result() -> void:
 	var m := _main()
 	m._build.add_component("app")
 	m._build.add_component("db")
-	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0, 0)
-	_graph(m).connection_request.emit(&"app_1", 0, &"db_1", 0, 0)
+	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0)
+	_graph(m).connection_request.emit(&"app_1", 0, &"db_1", 0)
 	assert_false(_launch(m).disabled)
 	_start_run(m)
 	assert_eq(m.state, "run", "Launch switches to the run screen")
@@ -102,11 +102,11 @@ func test_add_server_queues_action_and_shows_countdown() -> void:
 	var m := _main()
 	m._build.add_component("app")
 	m._build.add_component("db")
-	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0, 0)
-	_graph(m).connection_request.emit(&"app_1", 0, &"db_1", 0, 0)
+	_graph(m).connection_request.emit(&"client_1", 0, &"app_1", 0)
+	_graph(m).connection_request.emit(&"app_1", 0, &"db_1", 0)
 	_start_run(m)
 	assert_eq(m.state, "run")
-	_graph(m).connection_request.emit(&"client_1", 0, &"db_1", 0, 0)
+	_graph(m).connection_request.emit(&"client_1", 0, &"db_1", 0)
 	assert_eq(m._build.design.edges.size(), 2,
 		"the graph is not editable while the run is live")
 	var w: ComponentNode = m._run._node_widgets["app_1"]

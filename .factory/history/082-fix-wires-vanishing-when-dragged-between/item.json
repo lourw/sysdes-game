@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": 82,
+  "slug": "fix-wires-vanishing-when-dragged-between",
+  "title": "Fix wires vanishing when dragged between components",
+  "kind": "fix",
+  "scope": "editor",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "9bed11783b54aaf0ffec7cf788ef851056442233",
+  "created": 1797524121.0562196,
+  "updated": 1797525203.7971494,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Match the connection_request handler to Godot's 4 arguments",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "80a70d02ec4aa0a1e6d34bdb1a2804385fa64b02",
+      "note": "Dropped the bogus 5th `_type` param from `_on_connection_request`; new real-mouse-drag regression test and 12 fixed emits in 2 test files; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 981.888487764,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797524121.0576327,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797524121.0725942,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797524121.0752869,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797524217.9543424,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797524734.2697086,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797524739.9985769,
+      "task": 1,
+      "kind": "commit",
+      "msg": "80a70d02 3 files changed, 59 insertions(+), 13 deletions(-)"
+    },
+    {
+      "ts": 1797524998.4864767,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797525008.2133524,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797525008.2164156,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797525196.5980752,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797525203.7985547,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
