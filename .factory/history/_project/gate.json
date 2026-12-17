@@ -1,0 +1,26 @@
+[
+  {
+    "name": "setup",
+    "cmd": "if [ -f Makefile ]; then make setup; fi",
+    "ord": 0,
+    "known_failing": false
+  },
+  {
+    "name": "lint",
+    "cmd": "make lint",
+    "ord": 2,
+    "known_failing": false
+  },
+  {
+    "name": "test",
+    "cmd": "make test",
+    "ord": 4,
+    "known_failing": false
+  },
+  {
+    "name": "test_focused",
+    "cmd": "make test-file FILE={}",
+    "ord": 5,
+    "known_failing": false
+  }
+]

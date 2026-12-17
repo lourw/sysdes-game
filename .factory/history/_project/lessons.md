@@ -1,0 +1,6 @@
+- The docs are the source of truth. If behavior must differ from them, update the doc in the same task.
+- All randomness in `sim/` comes from a RandomNumberGenerator derived from the run seed. Global `randf()`/`randi()` break replays.
+- New `class_name` scripts are only visible after `godot --headless --import`. The make targets do this; a bare godot call does not.
+- Never create one node per traffic dot. All dots go through one MultiMeshInstance2D.
+- Anything on the "Out of scope (later)" list in docs/05-mvp-scope.md needs an owner decision. Don't add it.
+- Godot writes a `.uid` file next to each new script. Commit it with the script.

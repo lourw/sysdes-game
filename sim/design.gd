@@ -1,0 +1,108 @@
+class_name Design
+extends RefCounted
+## Directed acyclic graph of components; edges point the way requests travel
+## (docs/03-simulation-model.md §3). Types: client, lb, app, cache, db,
+## replica, queue, worker, cdn.
+
+var nodes: Dictionary = {}  # id -> {type, size, count, config, position}
+var edges: Array = []       # [from_id, to_id], insertion order
+
+
+func add_node(id: String, type: String, props: Dictionary = {}) -> void:
+	var node: Dictionary = {"type": type, "size": "S", "count": 1,
+		"config": {}, "position": [0.0, 0.0]}
+	node.merge(props, true)
+	nodes[id] = node
+
+
+func remove_node(id: String) -> void:
+	nodes.erase(id)
+	for i in range(edges.size() - 1, -1, -1):
+		if edges[i][0] == id or edges[i][1] == id:
+			edges.remove_at(i)
+
+
+func add_edge(from_id: String, to_id: String) -> String:
+	if not nodes.has(from_id) or not nodes.has(to_id):
+		return "Unknown node"
+	if from_id == to_id:
+		return "Self loop"
+	for e in edges:
+		if e[0] == from_id and e[1] == to_id:
+			return "Duplicate edge"
+	edges.append([from_id, to_id])
+	if topo_order().size() != nodes.size():
+		edges.pop_back()
+		return "Cycle"
+	return ""
+
+
+func remove_edge(from_id: String, to_id: String) -> void:
+	for i in edges.size():
+		if edges[i][0] == from_id and edges[i][1] == to_id:
+			edges.remove_at(i)
+			return
+
+
+func downstream(id: String) -> Array[String]:
+	return _neighbors(id, 0)
+
+
+func upstream(id: String) -> Array[String]:
+	return _neighbors(id, 1)
+
+
+func topo_order() -> Array[String]:
+	# Kahn's algorithm; ties broken by node insertion order (Dictionary order).
+	var indeg: Dictionary = {}
+	for id in nodes:
+		indeg[id] = 0
+	for e in edges:
+		indeg[e[1]] = int(indeg[e[1]]) + 1
+	var order: Array[String] = []
+	var done: Dictionary = {}
+	while order.size() < nodes.size():
+		var found := false
+		for id in nodes:
+			if done.has(id) or int(indeg[id]) > 0:
+				continue
+			order.append(id)
+			done[id] = true
+			for e in edges:
+				if e[0] == id:
+					indeg[e[1]] = int(indeg[e[1]]) - 1
+			found = true
+			break
+		if not found:
+			break  # cycle: no zero-indegree source left
+	return order
+
+
+func to_dict() -> Dictionary:
+	return {"version": 1, "nodes": nodes.duplicate(true),
+		"edges": edges.duplicate(true)}
+
+
+static func from_dict(d: Dictionary) -> Design:
+	var des := Design.new()
+	var raw_nodes: Dictionary = d.get("nodes", {})
+	for id in raw_nodes:
+		var raw: Dictionary = raw_nodes[id]
+		var props: Dictionary = raw.duplicate(true)
+		props["count"] = int(props.get("count", 1))  # JSON turns ints into floats
+		des.add_node(str(id), str(raw.get("type", "")), props)
+	for e in d.get("edges", []):
+		des.edges.append([str(e[0]), str(e[1])])
+	return des
+
+
+func duplicate_design() -> Design:
+	return Design.from_dict(to_dict())
+
+
+func _neighbors(id: String, idx: int) -> Array[String]:
+	var found: Array[String] = []
+	for e in edges:
+		if e[idx] == id and not (e[1 - idx] in found):
+			found.append(e[1 - idx])
+	return found

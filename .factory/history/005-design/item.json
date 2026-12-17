@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": 5,
+  "slug": "design",
+  "title": "Represent a design as a typed, serializable graph",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "d91e4c4dfdbee6548eace3239e81337d7bff7cb9",
+  "created": 1797483444.1425998,
+  "updated": 1797497087.1088724,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add Design nodes, edges and topological order in sim/design.gd",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "ab85e13a2bbd2c4c594bb3e9fd2c768561c77d9a",
+      "note": "Design graph + topo order implemented; tests/sim/test_design.gd green, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Serialize Design to and from a dictionary",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "67a38a807af9a001194c2dfa6671ae4687e3355a",
+      "note": "to_dict/from_dict/duplicate_design added to sim/design.gd; JSON round-trip and independence tests pass; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 1245.595071079,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.1439457,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.167004,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.1697128,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797495840.9891217,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797496162.1287556,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797496175.5634837,
+      "task": 1,
+      "kind": "commit",
+      "msg": "ab85e13a 4 files changed, 136 insertions(+)"
+    },
+    {
+      "ts": 1797496490.9264781,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797496499.6999354,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797496727.9261312,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797496735.5023844,
+      "task": 2,
+      "kind": "commit",
+      "msg": "67a38a80 2 files changed, 47 insertions(+)"
+    },
+    {
+      "ts": 1797497005.6077898,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797497008.4157732,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797497008.4188242,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797497081.649191,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797497087.1100008,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

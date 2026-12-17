@@ -1,0 +1,73 @@
+extends GutTest
+
+
+func _linear() -> Design:
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("lb", "lb")
+	d.add_node("app", "app")
+	d.add_edge("client", "lb")
+	d.add_edge("lb", "app")
+	return d
+
+
+func test_cycle_is_refused() -> void:
+	var d := _linear()
+	var reason: String = d.add_edge("app", "client")
+	assert_ne(reason, "", "closing a cycle must be refused")
+	assert_eq(d.edges.size(), 2, "refused edge must not be stored")
+	# A diamond is fine, its closing reverse edge is not.
+	d.add_node("db", "db")
+	assert_eq(d.add_edge("app", "db"), "")
+	assert_ne(d.add_edge("db", "lb"), "")
+
+
+func test_duplicate_and_unknown_edges_are_refused() -> void:
+	var d := _linear()
+	assert_ne(d.add_edge("client", "lb"), "", "duplicate edge refused")
+	assert_ne(d.add_edge("client", "ghost"), "", "unknown target refused")
+	assert_ne(d.add_edge("ghost", "client"), "", "unknown source refused")
+	assert_ne(d.add_edge("client", "client"), "", "self-loop refused")
+	assert_eq(d.edges.size(), 2)
+
+
+func test_topo_order_respects_edges() -> void:
+	var d := _linear()
+	d.add_node("db", "db")
+	d.add_edge("app", "db")
+	d.add_edge("lb", "db")
+	var order: Array[String] = d.topo_order()
+	assert_eq(order.size(), 4)
+	var pos := {}
+	for i in order.size():
+		pos[order[i]] = i
+	assert_lt(int(pos["client"]), int(pos["lb"]))
+	assert_lt(int(pos["lb"]), int(pos["app"]))
+	assert_lt(int(pos["app"]), int(pos["db"]))
+	assert_eq(order, d.topo_order(), "topo_order is the same on every call")
+	assert_eq(order, ["client", "lb", "app", "db"], "ties broken by insertion order")
+
+
+func test_json_round_trip() -> void:
+	var d := _linear()
+	d.add_node("db", "db", {"size": "M", "count": 3,
+		"config": {"engine": "pg"}, "position": [1.0, 2.0]})
+	d.add_edge("app", "db")
+	var parsed: Variant = JSON.parse_string(JSON.stringify(d.to_dict()))
+	var d2 := Design.from_dict(parsed)
+	assert_eq(d2.to_dict(), d.to_dict(), "design survives JSON round trip")
+	assert_true(typeof(d2.nodes["db"]["count"]) == TYPE_INT, "count cast back to int")
+	assert_eq(int(d2.to_dict()["version"]), 1)
+
+
+func test_duplicate_is_independent() -> void:
+	var d := _linear()
+	var copy := d.duplicate_design()
+	copy.add_node("db", "db")
+	copy.nodes["app"]["count"] = 5
+	copy.edges.append(["app", "db"])
+	assert_eq(d.nodes.size(), 3, "original keeps its nodes")
+	assert_eq(int(d.nodes["app"]["count"]), 1, "original keeps its counts")
+	assert_eq(d.edges.size(), 2, "original keeps its edges")
+	d.nodes["lb"]["count"] = 9
+	assert_eq(int(copy.nodes["lb"]["count"]), 1, "copy keeps its own counts")
