@@ -4,3 +4,4 @@
 - Never create one node per traffic dot. All dots go through one MultiMeshInstance2D.
 - Anything on the "Out of scope (later)" list in docs/05-mvp-scope.md needs an owner decision. Don't add it.
 - Godot writes a `.uid` file next to each new script. Commit it with the script.
+- Never test a player action by emitting its signal or calling its handler, and never write a packet that asks for it. Perform it with real mouse or key events (`tests/helpers/player_input.gd` once item 095 merges, `push_input` before that) and check the result. The wire bug (082) passed because the test emitted `connection_request` with the same wrong arguments the handler expected. Every new player action needs such a test. Verifiers: fail a task that breaks this rule, even if its packet allows it.

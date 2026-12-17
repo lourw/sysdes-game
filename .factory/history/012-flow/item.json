@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "id": 12,
+  "slug": "flow",
+  "title": "Represent traffic as per-class, per-bucket flows",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "f4b4c53b05aff249bcfd289e8ca8445ae671a0d6",
+  "created": 1797483444.420827,
+  "updated": 1797527044.8813097,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add Flow with add, scale, split, filter and sum in sim/flow.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "f579e058fb75b20e1b9f9ed5e8764bd94b2cc1f2",
+      "note": "Flow type + conservation tests pass; gate PASS (lint, test); Dictionary-packed-array aliasing handled via duplicate().",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add Zipf bucket weights in sim/key_buckets.gd",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "86607f43b4789aeaa6491572158a4a4a2b439c94",
+      "note": "sim/key_buckets.gd adds KeyBuckets.weights(skew) (Zipf, K=16, sums to 1); 4 hand-computed tests pass; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 6,
+    "cost_usd": 0,
+    "secs": 2232.679803924,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.4221478,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.427262,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.4298234,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797524811.5521255,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797525259.161369,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797525360.2896063,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797525834.4988482,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797525843.2236664,
+      "task": 1,
+      "kind": "commit",
+      "msg": "f579e058 4 files changed, 132 insertions(+)"
+    },
+    {
+      "ts": 1797526216.968093,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797526223.600693,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797526481.4644666,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797526486.8620036,
+      "task": 2,
+      "kind": "commit",
+      "msg": "86607f43 4 files changed, 58 insertions(+)"
+    },
+    {
+      "ts": 1797526944.7891972,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797526952.8370955,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797526952.8400779,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797527040.996442,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797527044.8837276,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
