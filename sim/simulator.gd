@@ -102,6 +102,14 @@ func step() -> Snapshot:
 		snap.nodes[id] = res
 		errors += float(res["dropped"])
 		var downs: Array[String] = _design.downstream(id)
+		var fwd: Array[String] = sim.forward_classes()
+		if not fwd.is_empty():
+			# Per-class feedback: which classes have no accepting
+			# downstream this tick (docs/03 §3).
+			var downs_types: Dictionary = {}
+			for d in downs:
+				downs_types[d] = str(_design.nodes[d]["type"])
+			res["unroutable"] = Router.unroutable(fwd, downs_types)
 		if downs.is_empty():
 			if not sim.is_sink():
 				errors += float(res["throughput"])  # unroutable

@@ -27,6 +27,10 @@ func is_sink() -> bool:
 	return false  # sinks complete a request
 
 
+func forward_classes() -> Array[String]:
+	return []  # sinks forward nothing
+
+
 func source_rate(_tick: int, _traffic: Traffic) -> float:
 	return 0.0
 

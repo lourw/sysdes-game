@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "id": 15,
+  "slug": "routing",
+  "title": "Route each request class by the priority rules",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "afafb107912ecd038b4e4a312dd0b0f6fb9ecfad",
+  "created": 1797483444.4760277,
+  "updated": 1797542911.3785057,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Pick downstream targets by class and priority in sim/router.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "341edaddae62b9c876f83d854c2c1d29c751df82",
+      "note": "Router with PRIORITY/ACCEPTS tables + accepts()/targets() per docs §3; 9 tests pass, gate PASS (lint, test); used assert_eq since vendored GUT lacks assert_array_eq.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Split evenly across healthy nodes of the same type in sim/router.gd",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "cf209a0038c6d458c97a068e623d76a057bb0ba9",
+      "note": "split()/route() added to sim/router.gd with even 1/n shares over healthy ids; 5 new tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Record unroutable errors by class in the snapshot",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "d4e373a221db8dcfab6c9210edb940deb6c77a5b",
+      "note": "Per-class `unroutable` recorded on snapshot nodes via Router.unroutable + forward_classes overrides; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 4358.009815838,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.4773974,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.4836476,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.486382,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797538552.4935734,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797539824.2677238,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797539872.517448,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797539935.5765212,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797540789.802088,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797540798.3177161,
+      "task": 1,
+      "kind": "commit",
+      "msg": "341edadd 5 files changed, 108 insertions(+)"
+    },
+    {
+      "ts": 1797541039.6640518,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797541048.228705,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797541178.1221313,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797541185.32154,
+      "task": 2,
+      "kind": "commit",
+      "msg": "cf209a00 2 files changed, 59 insertions(+)"
+    },
+    {
+      "ts": 1797541439.337507,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797541443.0437636,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797542271.8764324,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797542281.1993823,
+      "task": 3,
+      "kind": "commit",
+      "msg": "d4e373a2 8 files changed, 77 insertions(+)"
+    },
+    {
+      "ts": 1797542620.9599693,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797542627.7127805,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797542627.7158136,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797542906.5636873,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797542911.3796153,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

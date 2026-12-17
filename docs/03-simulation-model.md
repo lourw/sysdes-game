@@ -118,6 +118,8 @@ A node forwards each class only to downstream nodes that **accept** that class. 
 
 If a class has no accepting downstream, its requests become **errors** (`unroutable`). That gives clear feedback like "your writes have nowhere to go."
 
+Implemented in `sim/router.gd`: the highest-priority tier present takes all the traffic (classes are never split across different types), and an "accepts all" type not named in the class's chain (e.g. App for `read`) is used only when no chain type is present, so `lb -> app` forwarding keeps working.
+
 ### How components interact
 
 Every component implements the same small contract, so the simulator never needs special cases for pairs like "App + Cache":

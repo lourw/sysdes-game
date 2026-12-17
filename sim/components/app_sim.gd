@@ -24,3 +24,9 @@ func _mu(node: Dictionary) -> float:
 
 func edge_multiplier(to: ComponentSim) -> float:
 	return _amp if to.is_sink() else 1.0
+
+
+func forward_classes() -> Array[String]:
+	# "static" is absent: the App serves it itself if there's no CDN
+	# (docs/03:222), so it is absorbed, not routed.
+	return ["api", "read", "write", "job"]

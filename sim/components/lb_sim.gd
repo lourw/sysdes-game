@@ -12,3 +12,7 @@ func _init(node: Dictionary, level: Dictionary) -> void:
 
 func _mu(_node: Dictionary) -> float:
 	return 50000.0  # size is ignored
+
+
+func forward_classes() -> Array[String]:
+	return Router.CLASSES  # an LB forwards whatever it receives

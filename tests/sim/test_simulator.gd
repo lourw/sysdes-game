@@ -226,3 +226,32 @@ func test_errors_earn_nothing() -> void:
 	var s: Snapshot = sim.step()
 	assert_almost_eq(s.error_rate, 1.0, 0.0001)
 	assert_almost_eq(s.cash, 100.0 - 50.0 / 600.0, 0.0001)
+
+
+func test_unroutable_classes_recorded_on_nodes() -> void:
+	# AC3: app -> replica only, so "read" is the single class with an
+	# accepting target; api/write/job have nowhere to go. The client's api
+	# reaches the App, and the sink records nothing.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("rep0", "replica", {"size": "S"})
+	d.add_edge("client", "app")
+	d.add_edge("app", "rep0")
+	var sim := Simulator.new(d, LEVEL, 12345)
+	var s: Snapshot = sim.step()
+	assert_eq(s.nodes["app"]["unroutable"], ["api", "write", "job"])
+	assert_eq(s.nodes["client"]["unroutable"], [])
+	assert_false(s.nodes["rep0"].has("unroutable"))
+
+
+func test_lb_without_downstream_is_all_unroutable() -> void:
+	# LB has no downstream at all: every class is unroutable, in order.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("lb", "lb")
+	d.add_edge("client", "lb")
+	var sim := Simulator.new(d, LEVEL, 12345)
+	var s: Snapshot = sim.step()
+	assert_eq(s.nodes["lb"]["unroutable"],
+		["api", "read", "write", "job", "static"])

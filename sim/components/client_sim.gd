@@ -18,5 +18,9 @@ func is_source() -> bool:
 	return true
 
 
+func forward_classes() -> Array[String]:
+	return ["api"]  # class fan-out happens at the App (endpoints.gd:4-7)
+
+
 func source_rate(tick: int, traffic: Traffic) -> float:
 	return traffic.rate_at(tick)
