@@ -197,6 +197,7 @@ Components have **typed ports**, so you can only draw connections that make sens
   - **Cache-aside** (the default, and how Redis is usually used): the App connects to both the Cache and the DB. A cache crash means more DB load, not errors.
   - **Read-through**: App → Cache → DB, with the cache in the path. Simpler to draw, but a cache crash breaks reads unless you rewire.
   - A level teaches the difference.
+- **Read replicas:** the App connects to the primary for writes and to each replica for reads. Replication itself is automatic (a dashed line on the canvas), never a wire you draw.
 - **Backend:** early levels use one **App Server (monolith)**. A later chapter lets you **split it into services** (Auth, Feed, Payments…), each scaled and deployed separately, with service-to-service calls.
 - **Frontend:** page loads include **static assets**. Without a CDN, your App servers waste capacity serving files. In later levels, the client's app is **SSR or SPA**, and that changes the traffic shape:
   - **SSR** (server-side rendering): heavy App work per page view.

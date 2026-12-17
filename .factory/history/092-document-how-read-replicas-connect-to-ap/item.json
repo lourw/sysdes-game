@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": 92,
+  "slug": "document-how-read-replicas-connect-to-ap",
+  "title": "Document how read replicas connect to apps and the primary",
+  "kind": "docs",
+  "scope": "sim-model",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "7aaaaf98159d2933bd55a5aba5ef8bfd6fa12ba3",
+  "created": 1797526359.3489738,
+  "updated": 1797536111.890367,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add the replica wiring rules to the docs",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "3f9943c40e7713397fbf4784226363c9d0013022",
+      "note": "Replica wiring documented in 03-simulation-model.md and 02-core-loop.md; new docs test fails before, passes after; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 4,
+    "cost_usd": 0,
+    "secs": 721.92251291,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797526359.3504908,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797526359.3658419,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797526359.3684764,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797535389.5397322,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797535534.795228,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797535724.7922153,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797535735.0450554,
+      "task": 1,
+      "kind": "commit",
+      "msg": "3f9943c4 3 files changed, 14 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797535998.8207662,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797536001.1768734,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797536001.1792195,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797536105.9427955,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797536111.8915074,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

@@ -15,3 +15,14 @@ func test_sql_single_primary_documented() -> void:
 	assert_string_contains(sim, "all writes")
 	var scope := FileAccess.get_file_as_string("res://docs/05-mvp-scope.md")
 	assert_string_contains(scope, "NoSQL")
+
+
+func test_replica_wiring_is_documented() -> void:
+	var sim := FileAccess.get_file_as_string("res://docs/03-simulation-model.md")
+	var row := ""
+	for line: String in sim.split("\n"):
+		if line.begins_with("| **Read Replica**"):
+			row = line
+	assert_gt(row.length(), 0)
+	assert_string_contains(row, "wired")
+	assert_string_contains(sim, "dashed line")

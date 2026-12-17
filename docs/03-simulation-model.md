@@ -99,6 +99,7 @@ The rate is linearly interpolated between keyframes, then multiplied by `1 + noi
 
 - The design is a **directed acyclic graph** of components. Edges point in the direction requests travel. Responses are implicit, because latency gets summed back along the path.
 - Build mode rejects cycles and shows a warning for unreachable nodes. Only one DB Primary can be wired: it is the single write primary, and a wire to a second primary is refused.
+- Replication from the one primary to every replica is **automatic**. It isn't an edge in the design, so it carries no requests and can't be wired by hand. The canvas shows it as a dashed line.
 - Each tick processes nodes in **topological order**: each node receives the sum of its inbound flows, processes them, and emits outbound flows.
 
 ### Routing rules
@@ -219,7 +220,7 @@ Base numbers for the MVP are in [§9](#9-starting-numbers).
 | **App Server** | all | Pool of instances (size S/M/L sets `μ`). Forwards by the routing rules. Serves `static` itself if there's no CDN, which is slow and costly. |
 | **Cache** | `read` | Setting: **cache-aside** (default) or **read-through** (see routing rules in §3). Has a **size** in key buckets it can hold. **Hit rate** = popularity mass of the cached buckets × `warmth`. Hits return with ~1ms. Misses are forwarded downstream. Starts **cold** (`warmth = 0`) and warms as misses fill it (`warmth += fill_rate × misses`). A cache crash resets warmth to 0, which causes a **thundering herd** on the DB. With read-through, a *crashed* cache also blocks reads until it's rewired or restored. With cache-aside, the App falls back to the DB. |
 | **DB Primary** | `read`, `write` | A **SQL** database that takes **all writes**, so write capacity grows only with a bigger size. Writes cost **3×** a read in capacity units. Has **storage** (GB) that grows with writes (later chapters). At 100% full, writes fail. A single point of failure unless a standby is configured. |
-| **Read Replica** | `read` | Same as the DB, but reads only. Shows replication lag in the UI (cosmetic in MVP). |
+| **Read Replica** | `read` | Same as the DB, but reads only. Apps must be wired to each replica they read from; with no app wired to it, a replica serves nothing but still costs money. Shows replication lag in the UI (cosmetic in MVP). |
 | **Shard Router** | `read`, `write` | Routes bucket `i` to shard `i mod n`. Under high skew, the shard holding bucket 0 saturates while the others idle. This is the hot-key lesson. |
 | **Queue** | `job` | Acks immediately (~2ms to the client), then buffers. Emits up to the **consumer capacity** downstream. Backlog shows as "lag". If it's full, it drops. |
 | **Worker Pool** | `job` | Consumes from a Queue and runs the job's `work` (usually DB writes). It's just a node pool. |
