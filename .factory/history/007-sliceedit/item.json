@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": 7,
+  "slug": "sliceedit",
+  "title": "Build a small graph editor with four component types",
+  "kind": "feat",
+  "scope": "editor",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "4243129bd82f8affae1ee60d8a2743f5798549c1",
+  "created": 1797483444.2316813,
+  "updated": 1797501528.947421,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add the GraphEdit canvas and palette in game/build/",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "f996dda316fb247cd2325aae579c30bb665248c9",
+      "note": "BuildView + ComponentNode + palette add/delete wired to Design; 2/2 tests pass, gate PASS (lint, test); .gitignore build/ anchored to root.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Wire nodes and reject invalid edges",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "3a68fce9b135f3b767e80bd82c650706f0c5f67d",
+      "note": "Wiring mirrors Design via add_edge; refused edges (e.g. \"Cycle\") show in a 3s status label and draw no wire; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Change App instance count on the node",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "b2a1d0a145ef336e4c8146533a17916b761d0e62",
+      "note": "App nodes show - N +, count_changed wired to design.nodes[id][\"count\"], clamped 1..20; packet test passes, gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 7,
+    "cost_usd": 0,
+    "secs": 4437.48576167,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.233005,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.2678442,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.2705863,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797497090.7036572,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797499012.837788,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797499022.8179226,
+      "task": 1,
+      "kind": "commit",
+      "msg": "f996dda3 8 files changed, 175 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797499687.600783,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797499693.5451608,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797500396.1400895,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797500410.355228,
+      "task": 2,
+      "kind": "commit",
+      "msg": "3a68fce9 2 files changed, 60 insertions(+)"
+    },
+    {
+      "ts": 1797500791.4042642,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797500797.8865492,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797501208.131698,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797501219.0995486,
+      "task": 3,
+      "kind": "commit",
+      "msg": "b2a1d0a1 3 files changed, 70 insertions(+)"
+    },
+    {
+      "ts": 1797501426.662648,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797501432.0145013,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797501432.016904,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797501516.6748726,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797501528.9485722,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
