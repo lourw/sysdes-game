@@ -1,4 +1,4 @@
-.PHONY: setup test test-file lint test-runner test-lint
+.PHONY: setup test test-file lint web serve test-runner test-lint
 
 setup:
 	godot --headless --path . --import
@@ -13,6 +13,13 @@ test-file:
 
 lint:
 	@scripts/lint.sh
+
+web:
+	@scripts/web.sh
+
+# Then open http://localhost:8060
+serve:
+	python3 -m http.server 8060 --bind 127.0.0.1 -d build/web
 
 # Checks of the checks: run these after changing scripts/
 test-runner:
