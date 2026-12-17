@@ -126,7 +126,15 @@ If that feels good to build and to look at, lock in Option A. If the diagram loo
 - [x] Choose a stack: **C (Godot)**
 - [ ] Weekend spike in Godot: Client → LB → 2 × App → DB in `GraphEdit`, a tick sim, dots on edges, nodes colored by utilization
 - [ ] Measure the spike in a browser: frame time with 2,000 dots, sim time per tick
-- [ ] Record the outcome here
+- [x] Record the outcome here
+
+### Outcome of playtest 1 (2026-12-17)
+
+**Go on Godot and `GraphEdit`.** Owner's verdict on the web build:
+
+- **Performance:** "seems fine". This is an impression: no frame time with 2,000 dots was written down, so that box stays open. Item 078 holds the 60fps target.
+- **Graph editor:** good. Keep `GraphEdit`, no custom graph control.
+- **Fun:** looks fun once components can be connected. A bug made every dragged wire vanish (item 082), so no full run was played in this playtest.
 
 ### How to measure in Chrome (perf mode)
 
