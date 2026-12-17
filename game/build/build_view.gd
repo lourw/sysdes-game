@@ -115,7 +115,9 @@ func _on_delete_request(node: ComponentNode) -> void:
 	_delete(node)
 
 
-func _on_delete_nodes_request() -> void:
+## Godot 4.7 emits the names of the selected nodes; the editor tracks one
+## selection, so delete it. The default keeps bare emits working.
+func _on_delete_nodes_request(_nodes: Array = []) -> void:
 	if _selected != null:
 		_delete(_selected)
 

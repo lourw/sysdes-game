@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "id": 95,
+  "slug": "test-every-player-action-with-real-mouse",
+  "title": "Test every player action with real mouse and keyboard input",
+  "kind": "test",
+  "scope": "game",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "bfd5d1ff7258d40f7276db2c00dd5b9a8f51ec0e",
+  "created": 1797526563.177258,
+  "updated": 1797541675.980103,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add a real-input test helper in tests/helpers/player_input.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "54c95218ce7ebc143386fb8fbc2213bb4f26223e",
+      "note": "Added tests/helpers/player_input.gd (click/click_control/drag/press_key via push_input), new helper tests pass, wire drag test refactored to use it, gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Test build actions with real input",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "3bb9fe86bc28a118e18b97e39e20dc48079126d1",
+      "note": "4 real-input build-action tests added; fixed delete_nodes_request handler for Godot 4.7's node-names argument (3 lines); gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Test run actions with real input",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "85d870d257f674430f48be158dc7142895976841",
+      "note": "Added tests/game/test_run_input.gd with Launch/4x/1x/+server/Retry all driven by real clicks and drags; hid GUT's input-eating overlay panel in the test; gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Require real-input tests in CLAUDE.md",
+      "covers": "AC4",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "d39b87791a3d31e8c44537fc02e36f06ec27c2ed",
+      "note": "CLAUDE.md now requires a real-input test (via tests/helpers/player_input.gd) for every new player action; docs test updated to enforce it; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 9,
+    "cost_usd": 0,
+    "secs": 5559.390854653,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797526563.1784768,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797526563.228032,
+      "kind": "doc",
+      "msg": "imported plan (4 tasks)"
+    },
+    {
+      "ts": 1797526563.230679,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797526618.0233448,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526618.046929,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526618.0536869,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797536115.5996647,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797536365.4101462,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797536370.1622987,
+      "task": 1,
+      "kind": "commit",
+      "msg": "54c95218 5 files changed, 120 insertions(+), 24 deletions(-)"
+    },
+    {
+      "ts": 1797536678.4119182,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797536680.5099168,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797537761.872114,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797537773.7966213,
+      "task": 2,
+      "kind": "commit",
+      "msg": "3bb9fe86 2 files changed, 75 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797538381.0931535,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797538392.977747,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797540387.9470115,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797540409.5299776,
+      "task": 3,
+      "kind": "commit",
+      "msg": "85d870d2 2 files changed, 119 insertions(+)"
+    },
+    {
+      "ts": 1797541183.9472024,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797541213.7231605,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797541223.4784462,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797541338.0613508,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797541344.8752832,
+      "task": 4,
+      "kind": "commit",
+      "msg": "d39b8779 2 files changed, 2 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797541515.2764344,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797541520.5277205,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797541520.5300732,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797541672.2206247,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797541675.9812512,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

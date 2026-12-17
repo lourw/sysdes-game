@@ -2,6 +2,8 @@ extends GutTest
 ## Build view: a palette button puts a component on the canvas and in the
 ## Design, and deleting the selected node takes it out of both again.
 
+const PlayerInput := preload("res://tests/helpers/player_input.gd")
+
 
 func _view() -> BuildView:
 	var scene := load("res://game/build/build_view.tscn") as PackedScene
@@ -60,30 +62,7 @@ func test_dragging_between_ports_draws_a_wire() -> void:
 	var start := client.global_position + client.get_output_port_position(0)
 	var end := lb.global_position + lb.get_input_port_position(0)
 
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	press.position = start
-	press.global_position = start
-	get_viewport().push_input(press, true)
-
-	var steps := 10
-	var last := start
-	for i in range(1, steps + 1):
-		var motion := InputEventMouseMotion.new()
-		motion.position = start.lerp(end, float(i) / float(steps))
-		motion.global_position = motion.position
-		motion.relative = motion.position - last
-		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-		get_viewport().push_input(motion, true)
-		last = motion.position
-
-	var release := InputEventMouseButton.new()
-	release.button_index = MOUSE_BUTTON_LEFT
-	release.pressed = false
-	release.position = end
-	release.global_position = end
-	get_viewport().push_input(release, true)
+	PlayerInput.drag(get_viewport(), start, end)
 
 	await wait_process_frames(2)
 	assert_eq(view.design.edges, [[from_id, to_id]], "the drag added the edge")

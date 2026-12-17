@@ -34,6 +34,7 @@ A browser game about designing systems and running them under load. Godot 4, GDS
 - **The sim is deterministic.** All randomness comes from a generator seeded by the run's seed, never from global `randf()` or `randi()`.
 - **Use static types everywhere**, e.g. `var rate: float`.
 - **Every new sim behavior has a test** with hand-computed numbers.
+- **Every new player action has a real-input test** that performs it through `tests/helpers/player_input.gd` and checks the result. Emitting the signal by hand doesn't count.
 - **Levels are data.** A new level should not need new code.
 - **Never create one node per traffic dot.** Use one `MultiMeshInstance2D`.
 - `make test` and `make lint` must pass before a commit.
