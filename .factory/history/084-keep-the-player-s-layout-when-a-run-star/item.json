@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "id": 84,
+  "slug": "keep-the-player-s-layout-when-a-run-star",
+  "title": "Keep the player's layout when a run starts",
+  "kind": "fix",
+  "scope": "run",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "0cb6efde36ee965f1b0fa857f346ce0408465ba4",
+  "created": 1797524424.215462,
+  "updated": 1797542930.934793,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Fit the layout to the run view",
+      "covers": "AC2",
+      "deps": "",
+      "status": "dropped",
+      "note": "Superseded by 089: the run stays on the build canvas, so there is no second view to fit",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Save a component's position when it moves",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "fa475eb5aec43a172510c8001801f6b6ee0208f7",
+      "note": "Connected position_offset_changed → _on_node_moved in build_view.gd so dragged components write their canvas position back to the design; new drag test fails before, passes after; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 4,
+    "cost_usd": 0,
+    "secs": 1244.337090898,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797524424.2169962,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797524424.24756,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797524424.2501705,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797525589.5528076,
+      "task": 2,
+      "kind": "stale",
+      "msg": "auto-remapped `game/build/build_view.gd:121-124` → `game/build/build_view.gd:123-126`"
+    },
+    {
+      "ts": 1797525698.96349,
+      "kind": "status",
+      "msg": "backlog (manual)"
+    },
+    {
+      "ts": 1797525708.8293974,
+      "task": 1,
+      "kind": "task",
+      "msg": "dropped: Superseded by 089: the run stays on the build canvas, so there is no second view to fit"
+    },
+    {
+      "ts": 1797525708.8765755,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797525708.894711,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797525708.939991,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797526617.8014226,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797541686.1566887,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797541686.1810877,
+      "task": 2,
+      "kind": "stale",
+      "msg": "auto-remapped `game/build/build_view.gd:123-126` → `game/build/build_view.gd:125-128`"
+    },
+    {
+      "ts": 1797541909.5357041,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797542170.5878632,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797542176.1509721,
+      "task": 2,
+      "kind": "commit",
+      "msg": "fa475eb5 2 files changed, 31 insertions(+)"
+    },
+    {
+      "ts": 1797542553.985962,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797542560.9489374,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797542560.9513645,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797542918.6329563,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797542930.9359643,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

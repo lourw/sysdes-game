@@ -102,6 +102,27 @@ func test_instance_count_updates_design_and_stops_at_one() -> void:
 	assert_eq(view.design.nodes[id]["count"], 20, "the count never exceeds 20")
 
 
+func test_moving_a_component_updates_the_design() -> void:
+	var view := _view()
+	var id := view.add_component("db")
+	await wait_process_frames(3)
+	var node := view.get_node("Layout/Graph/" + id) as ComponentNode
+	assert_not_null(node, "the db node is on the canvas")
+	var before := node.position_offset
+	# Grab the title bar and drag the node across the canvas.
+	var grab := node.global_position + Vector2(30.0, 10.0)
+	PlayerInput.drag(get_viewport(), grab, grab + Vector2(300.0, 100.0))
+	await wait_process_frames(2)
+
+	assert_ne(node.position_offset, before, "the drag moved the node")
+	var expected: Array = view.design.nodes[id]["position"]
+	assert_eq(
+		Vector2(float(expected[0]), float(expected[1])),
+		node.position_offset,
+		"the design holds the node's current position"
+	)
+
+
 func test_delete_removes_component() -> void:
 	var view := _view()
 	var id := view.add_component("app")

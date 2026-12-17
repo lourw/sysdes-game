@@ -57,6 +57,7 @@ func add_component(type: String) -> String:
 	node.position_offset = pos
 	node.delete_request.connect(_on_delete_request.bind(node))  # X button
 	node.count_changed.connect(_on_count_changed)
+	node.position_offset_changed.connect(_on_node_moved.bind(node))
 	_graph.add_child(node)
 	design_changed.emit()
 	return id
@@ -125,6 +126,15 @@ func _on_delete_nodes_request(_nodes: Array = []) -> void:
 func _on_count_changed(id: String, count: int) -> void:
 	if design.nodes.has(id):
 		design.nodes[id]["count"] = count
+
+
+## The run view draws components from the design, so a drag must write the
+## node's new canvas position back to it. No design_changed emit: the run
+## layout reads the design when it starts.
+func _on_node_moved(node: ComponentNode) -> void:
+	if design.nodes.has(node.comp_id):
+		design.nodes[node.comp_id]["position"] = \
+			[node.position_offset.x, node.position_offset.y]
 
 
 func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
