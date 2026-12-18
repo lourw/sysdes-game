@@ -16,7 +16,7 @@
 | **Sim** | Flow model, M/M/c node math, backlog, backpressure (Little's Law), tracers for p99, crash/degrade events |
 | **Live ops** | Provision/remove, Rolling, Blue-green, Canary, config deploys (rewiring), automatic DB failover, scripted bad releases, security patch with a deadline |
 | **Economy** | Business models: subscription, ads, e-commerce, marketplace. Conversion loss from latency, debt rules, stars. |
-| **UI** | Graph editor (typed ports, undo/redo, copy/paste, templates, auto-layout), right-click quick actions, inspector, HUD, forecast timeline, speeds (pause-inspect / 0.5× / 1× / 2× / 4× / fast-forward), alerts |
+| **UI** | Graph editor (typed ports, undo/redo, copy/paste, templates, auto-layout), right-click quick actions, inspector, HUD, forecast timeline, speeds (pause-inspect / 0.5× / 1× / 2× / 4× / fast-forward), alerts, autosave of the current design |
 | **Story & teaching** | Boss + coworker + client chat popups, coworker intros, codex (MVP entries), hint mode, debrief with cause chain + replay, reference solution after passing, 2–3 achievements per level |
 | **Presentation** | Clean diagram + juice, colorblind-safe health states |
 | **Numbers** | AWS-calibrated (from [07](./07-aws-calibration.md)) |

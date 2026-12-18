@@ -10,6 +10,11 @@ const DEFAULT_SEED := 7
 var state: String = "build"
 var level: Dictionary = {}
 
+## Where the design is autosaved; "" turns saving off. Headless runs (tests)
+## never touch a player's save. Settable before the node enters the tree.
+var save_path: String = "" if DisplayServer.get_name() == "headless" \
+	else "user://design_%s.json" % LEVEL_PATH.get_file().get_basename()
+
 var _build: BuildView
 var _run: RunView
 var _launch: Button
@@ -18,6 +23,8 @@ var _verdict: Label
 var _reason: Label
 var _cash: Label
 var _snapshots: Array = []
+var _save_timer: Timer
+var _last_saved: String = ""  # last text written to save_path, to skip no-op saves
 
 
 func _ready() -> void:
@@ -34,9 +41,33 @@ func _ready() -> void:
 	_launch.pressed.connect(_on_launch_pressed)
 	$Result/Panel/Box/Retry.pressed.connect(_on_retry_pressed)
 	_build.design_changed.connect(_on_design_changed)
-	_build.add_component("client")  # every design starts with its client
+	var saved: Design = DesignStore.read(save_path) if save_path != "" else null
+	if saved != null and not saved.nodes.is_empty():
+		_build.show_design(saved)  # page refresh: the canvas comes back as it was
+		_last_saved = DesignStore.encode(saved)  # restoring must not rewrite the file
+	else:
+		_build.add_component("client")  # every design starts with its client
 	_run.snapshot_ready.connect(func(s: Snapshot) -> void: _snapshots.append(s))
 	_on_design_changed()
+	# Autosave tick: polls the encoded design, so moves and count changes
+	# (which emit no signal) are saved too.
+	_save_timer = Timer.new()
+	_save_timer.wait_time = 0.5
+	_save_timer.autostart = true
+	_save_timer.timeout.connect(_save_design)
+	add_child(_save_timer)
+
+
+## Write the design when it changed since the last write. Silent while a
+## run is live or when save_path is empty (saving off).
+func _save_design() -> void:
+	if save_path == "" or state != "build":
+		return
+	var text: String = DesignStore.encode(_build.design)
+	if text == _last_saved:
+		return
+	if DesignStore.write(save_path, text):
+		_last_saved = text
 
 
 func _process(_delta: float) -> void:
@@ -47,6 +78,7 @@ func _process(_delta: float) -> void:
 func _on_launch_pressed() -> void:
 	if _launch.disabled:
 		return
+	_save_design()  # keep the design that earned this run
 	_snapshots.clear()
 	_set_state("run")
 	_run.start(_build.design, level, DEFAULT_SEED)

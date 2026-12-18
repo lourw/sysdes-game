@@ -116,7 +116,7 @@ If that feels good to build and to look at, lock in Option A. If the diagram loo
 | Run mode | `MultiMeshInstance2D` for packet dots, `GPUParticles2D` for effects |
 | Sim engine | Pure `RefCounted` classes, seeded `RandomNumberGenerator`, tick-based |
 | Tests | **GUT**, run headless from the CLI. Mostly on the sim engine. |
-| Save / progress | `user://` storage (IndexedDB on web) |
+| Save / progress | `user://` storage (IndexedDB on web); the design is autosaved per level, runs in progress are not saved |
 | Share links | Later: design + action log → compressed → URL hash (via `JavaScriptBridge` on web) |
 | Hosting | **Local only for now.** Probably itch.io (private) once friends playtest. |
 | Devices | **Desktop browsers only** (mouse + keyboard) |

@@ -46,6 +46,29 @@ func test_wiring_adds_edge() -> void:
 	assert_eq(graph.get_connection_list().size(), 1, "the wire is drawn")
 
 
+## Restoring a saved Design (page refresh): the canvas shows its nodes at
+## their positions and counts, its wires are drawn, and ids keep counting on
+## top of the restored design.
+func test_show_design_draws_nodes_counts_and_wires() -> void:
+	var view := _view()
+	var saved := Design.new()
+	saved.add_node("client_1", "client", {"position": [60.0, 40.0]})
+	saved.add_node("app_1", "app", {"count": 3, "position": [310.0, 90.0]})
+	saved.add_edge("client_1", "app_1")
+	watch_signals(view)
+
+	view.show_design(saved)
+
+	assert_eq(_canvas_ids(view), ["client_1", "app_1"], "the canvas shows the saved nodes")
+	var app := view.get_node("Layout/Graph/app_1") as ComponentNode
+	assert_not_null(app, "the saved app is on the canvas")
+	assert_eq(app.position_offset, Vector2(310.0, 90.0), "the app sits at its saved position")
+	assert_eq((app.get_node("CountRow/Count") as Label).text, "3", "the app shows its saved count")
+	assert_eq(_canvas(view).get_connection_list().size(), 1, "the saved wire is drawn")
+	assert_signal_emit_count(view, "design_changed", 1, "main hears about the restored design once")
+	assert_eq(view.add_component("app"), "app_2", "new ids continue after the restored design")
+
+
 ## Dragging from a client's output port to an lb's input port with real
 ## mouse events must produce the edge and the wire: Godot sends the
 ## connection_request itself, with its own 4 arguments.

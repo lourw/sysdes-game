@@ -78,16 +78,36 @@ func add_component(type: String) -> String:
 	# 140 px step: an app node is 111 px tall, so stacked nodes never overlap.
 	var pos := Vector2(60.0, 40.0 + 140.0 * float(design.nodes.size()))
 	design.add_node(id, type, {"position": [pos.x, pos.y]})
+	_draw_component(id)
+	design_changed.emit()
+	return id
+
+
+## Mirror design.nodes[id] onto the canvas: the ComponentNode carries the
+## saved type, position and count, and its signals keep the Design in sync.
+func _draw_component(id: String) -> void:
+	var entry: Dictionary = design.nodes[id]
 	var node := ComponentNode.new()
-	node.setup(id, type)
+	node.setup(id, str(entry["type"]))
+	node.set_count(int(entry["count"]))  # after setup: app nodes own the label
 	# GraphEdit positions GraphNode children from position_offset, not position.
-	node.position_offset = pos
+	var stored: Array = entry["position"]
+	node.position_offset = Vector2(float(stored[0]), float(stored[1]))
 	node.delete_request.connect(_on_delete_request.bind(node))  # X button
 	node.count_changed.connect(_on_count_changed)
 	node.position_offset_changed.connect(_on_node_moved.bind(node))
 	_graph.add_child(node)
+
+
+## Show an existing Design on an empty canvas (restore after a page refresh):
+## every node and wire is drawn and main is told once that the design changed.
+func show_design(saved: Design) -> void:
+	design = saved
+	for id: String in design.nodes:
+		_draw_component(id)
+	for edge: Array in design.edges:
+		_graph.connect_node(str(edge[0]), 0, str(edge[1]), 0)
 	design_changed.emit()
-	return id
 
 
 ## Empty the canvas for a new design (Retry leaves it empty, no client).

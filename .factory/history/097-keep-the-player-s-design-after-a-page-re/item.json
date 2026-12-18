@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": 97,
+  "slug": "keep-the-player-s-design-after-a-page-re",
+  "title": "Keep the player's design after a page refresh",
+  "kind": "feat",
+  "scope": "editor",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "cf3e1b1d313d8cd37f205b5d78944319402b0a8e",
+  "created": 1797529374.8300781,
+  "updated": 1797558275.346095,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add a design file store in game/design_store.gd",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "f3ef4d506560cc3c00b4f505e5419fd68cc600da",
+      "note": "Added game/design_store.gd (encode/write/read with validation, null on anything unusable) + tests/game/test_design_store.gd; focused test and full gate (lint, test) pass.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Draw a saved design on the canvas in BuildView",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "2f43df837f2fe94fe5765b2a17e871e905e3c5f3",
+      "note": "show_design draws saved nodes/counts/positions/wires and emits design_changed once; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Autosave and restore the design in Main",
+      "covers": "AC1,AC2,AC3",
+      "deps": "T1,T2",
+      "status": "verified",
+      "sha": "e88c8104ec09e7bb273832ed2acfde5b8bd75837",
+      "note": "Autosave wired into Main (read+show_design on start, 0.5s timer + launch save, headless-off default); all 3 new tests, test_main_flow, and the full gate pass.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 4411.184657801,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797529374.8313274,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797529374.8796558,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797529374.88223,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797553863.2684276,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797554339.0518277,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797554344.400931,
+      "task": 1,
+      "kind": "commit",
+      "msg": "f3ef4d50 4 files changed, 142 insertions(+)"
+    },
+    {
+      "ts": 1797554800.7685275,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797554810.3829343,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797555145.500449,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797555152.7328918,
+      "task": 2,
+      "kind": "commit",
+      "msg": "2f43df83 2 files changed, 46 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797555523.3111672,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797555535.390867,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797556066.9691894,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797557389.2791677,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797557396.1701248,
+      "task": 3,
+      "kind": "commit",
+      "msg": "e88c8104 5 files changed, 162 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797558044.9643798,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797558058.5449743,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797558058.5473273,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797558258.4094603,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797558275.3472557,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
