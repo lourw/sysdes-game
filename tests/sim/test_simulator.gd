@@ -104,12 +104,15 @@ func test_snapshot_has_all_metrics() -> void:
 
 
 func test_cash_after_one_tick() -> void:
-	# Stable 100 req/s: revenue 100 * $0.01 = $1.00, burn
+	# Stable 100 req/s, all on the tagged ad_view endpoint: ads at $0.01
+	# per view earn 100 * $0.01 = $1.00, burn
 	# (LB 20 + App S 50 + DB M 300) / 600 = $0.616667.
 	# Cash after tick 0: 1000 + 1.00 - 0.616667 = 1000.383333.
 	var level := {"curve": [[0, 100.0], [300, 100.0]], "read_share": 0.9,
-		"starting_cash": 1000.0, "revenue_per_request": 0.01,
-		"ticks_per_month": 600.0}
+		"starting_cash": 1000.0, "ticks_per_month": 600.0,
+		"business_model": "ads", "client": {"revenue_per_view": 0.01},
+		"endpoints": [{"name": "GET /feed", "share": 1.0, "action": "ad_view",
+			"work": [{"op": "read", "entity": "posts", "count": 1}]}]}
 	var d := Design.new()
 	d.add_node("client", "client")
 	d.add_node("lb", "lb")
@@ -122,6 +125,34 @@ func test_cash_after_one_tick() -> void:
 	var s: Snapshot = sim.step()
 	assert_almost_eq(s.error_rate, 0.0, 0.0001)
 	assert_almost_eq(s.cash, 1000.0 + 1.0 - 370.0 / 600.0, 0.0001)
+
+
+func test_revenue_only_from_tagged_endpoints() -> void:
+	# AC1: ads earn from the ad_view endpoint only. 100 req/s split by
+	# share 0.8/0.2 with no errors → 80 ad views * $0.01 = $0.80; the
+	# untagged static endpoint earns nothing. Burn (LB 20 + App S 50 +
+	# DB M 300) / 600 = $0.616667.
+	var level := {"curve": [[0, 100.0], [300, 100.0]], "read_share": 0.9,
+		"starting_cash": 1000.0, "ticks_per_month": 600.0,
+		"business_model": "ads", "client": {"revenue_per_view": 0.01},
+		"endpoints": [
+			{"name": "GET /feed", "share": 0.8, "action": "ad_view",
+				"work": [{"op": "read", "entity": "posts", "count": 1}]},
+			{"name": "GET /static", "share": 0.2,
+				"work": [{"op": "read", "entity": "posts", "count": 1}]},
+		]}
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("lb", "lb")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "lb")
+	d.add_edge("lb", "app")
+	d.add_edge("app", "db")
+	var sim := Simulator.new(d, level, 12345)
+	var s: Snapshot = sim.step()
+	assert_almost_eq(s.error_rate, 0.0, 0.0001)
+	assert_almost_eq(s.cash, 1000.0 + 0.8 - 370.0 / 600.0, 0.0001)
 
 
 func test_new_app_serves_after_65_ticks() -> void:
@@ -225,11 +256,14 @@ func test_mid_run_graph_change_recomputes_order() -> void:
 
 
 func test_errors_earn_nothing() -> void:
-	# App has no downstream: all 100 req/s are unroutable errors, so
-	# revenue is 0 and cash only drops by the App S burn 50 / 600.
+	# App has no downstream: all 100 req/s are unroutable errors, so the
+	# ads model sees no successful ad views and cash only drops by the
+	# App S burn 50 / 600.
 	var level := {"curve": [[0, 100.0], [300, 100.0]], "read_share": 0.9,
-		"starting_cash": 100.0, "revenue_per_request": 0.01,
-		"ticks_per_month": 600.0}
+		"starting_cash": 100.0, "ticks_per_month": 600.0,
+		"business_model": "ads", "client": {"revenue_per_view": 0.01},
+		"endpoints": [{"name": "GET /feed", "share": 1.0, "action": "ad_view",
+			"work": [{"op": "read", "entity": "posts", "count": 1}]}]}
 	var d := Design.new()
 	d.add_node("client", "client")
 	d.add_node("app", "app", {"size": "S"})

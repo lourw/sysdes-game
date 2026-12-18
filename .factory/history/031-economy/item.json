@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "id": 31,
+  "slug": "economy",
+  "title": "Settle revenue and costs for four business models",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "needs you: planner left tasks without packets: T3",
+  "base": "97f1837b5ebd7596b8be00450bb93a8305718043",
+  "created": 1797483444.7758071,
+  "updated": 1797620461.6519814,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Charge running and usage costs in sim/economy.gd, replacing the slice's cash code",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "188f22619acc4c7c94753e173cdd889e361a5b3e",
+      "note": "Added pure `Economy` (cash/monthly/settle + `usage_charge` for CDN GB \u0026 queue msgs), metered queue msgs, rewired simulator settle; focused test and full gate (lint, test) pass.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add ads, e-commerce and marketplace in sim/business_models.gd",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "766c0d4ddc78b86b188eec855dc248edf8f533fb",
+      "note": "BusinessModel + ads/e_commerce/marketplace tagged-endpoint earning in sim/business_models.gd; 4 hand-computed tests green, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Add subscription with interval payouts",
+      "covers": "AC2",
+      "deps": "T2",
+      "status": "verified",
+      "sha": "71338a7a1571360ecd1b4fc1c7dfd001bfc6ac68",
+      "note": "SubscriptionModel pays only at billing intervals; 4 hand-computed tests green, slice JSON keeps revenue_per_request for T4; gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Wire business models into Simulator revenue",
+      "covers": "AC1",
+      "deps": "T3",
+      "status": "verified",
+      "sha": "d46a12fac7523b44212103e3062dcd4d3ea8ab00",
+      "note": "Simulator wires BusinessModel.earn() with per-endpoint successful actions; slice switched to subscription payouts; focused tests + full gate (lint, test) pass.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 13,
+    "cost_usd": 0,
+    "secs": 10862.995364904,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.7771628,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.7833705,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.7860196,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797578294.2451324,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797579662.5966957,
+      "task": 4,
+      "kind": "task",
+      "msg": "added: Wire business models into Simulator revenue"
+    },
+    {
+      "ts": 1797579747.1051679,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797579827.3342726,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797579897.0751731,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797580315.7286248,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797581462.6874003,
+      "kind": "status",
+      "msg": "backlog (needs you: planner left tasks without packets: T3)"
+    },
+    {
+      "ts": 1797610183.7239242,
+      "task": 1,
+      "kind": "stale",
+      "msg": "auto-remapped `docs/03-simulation-model.md:311-316` → `docs/03-simulation-model.md:321-326`"
+    },
+    {
+      "ts": 1797610183.7413414,
+      "task": 2,
+      "kind": "stale",
+      "msg": "auto-remapped `docs/03-simulation-model.md:311-324` → `docs/03-simulation-model.md:321-334`"
+    },
+    {
+      "ts": 1797610369.7391455,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797610369.7662153,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797610369.799048,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797610383.080678,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797613457.4222388,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797614312.6391878,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797614317.1939833,
+      "task": 1,
+      "kind": "commit",
+      "msg": "188f2261 6 files changed, 131 insertions(+), 10 deletions(-)"
+    },
+    {
+      "ts": 1797614842.2619882,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797614859.8490298,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797615272.4523873,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797615280.3116555,
+      "task": 2,
+      "kind": "commit",
+      "msg": "766c0d4d 4 files changed, 151 insertions(+)"
+    },
+    {
+      "ts": 1797615840.6070492,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797615847.7559707,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797616850.8564763,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797616864.8208945,
+      "task": 4,
+      "kind": "task",
+      "msg": "blocked: builder blocked: Code complete and focused tests green; full gate red on 2 slice-level cash tests that only T3 (subscription payouts, out of scope) or a data/ change (forbidden) can fix — packet should order T3 before T4."
+    },
+    {
+      "ts": 1797617957.1801233,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797618024.43957,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797618031.1446223,
+      "task": 4,
+      "kind": "task",
+      "msg": "todo"
+    },
+    {
+      "ts": 1797618092.6601555,
+      "kind": "item",
+      "msg": "rescoped: T4's wiring bankrupted the slice's pass tests because subscription (T3) paid nothing yet depended on T4; reordered to T2→T3→T4, kept revenue_per_request until T4 deletes it, and moved the billing-tick test into T4."
+    },
+    {
+      "ts": 1797618487.0901,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797618495.3264709,
+      "task": 3,
+      "kind": "commit",
+      "msg": "71338a7a 4 files changed, 104 insertions(+), 8 deletions(-)"
+    },
+    {
+      "ts": 1797618752.996836,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797618788.2988915,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797619801.407961,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797619808.3819268,
+      "task": 4,
+      "kind": "commit",
+      "msg": "d46a12fa 4 files changed, 91 insertions(+), 12 deletions(-)"
+    },
+    {
+      "ts": 1797620282.3068438,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797620292.3074985,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797620292.309919,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797620456.6835415,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797620461.6531546,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

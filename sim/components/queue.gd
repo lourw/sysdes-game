@@ -4,6 +4,10 @@ extends ComponentSim
 ## ~2 ms, buffers the backlog (shown as "lag"), emits at most its
 ## capacity downstream, and drops once the finite backlog is full.
 
+const PRICE_PER_M_MSGS := 0.40  # docs/03 §9 cost table: $0.40 per million
+
+var msgs_served: float = 0.0  # last tick's billing meter (AC3)
+
 
 func _init(node: Dictionary, level: Dictionary) -> void:
 	super(node, level)
@@ -12,6 +16,12 @@ func _init(node: Dictionary, level: Dictionary) -> void:
 	# Rebuild with a finite backlog; the base model queues unbounded.
 	model = NodeModel.new(
 		int(node.get("count", 1)), _mu(node), float(node.get("max_backlog", 100000.0)))
+
+
+## AC3: meter messages served per tick for billing, mirroring CdnSim.
+func report(metrics: Dictionary) -> Dictionary:
+	msgs_served = float(metrics.get("throughput", 0.0))
+	return {"msgs_served": msgs_served}
 
 
 func _mu(node: Dictionary) -> float:

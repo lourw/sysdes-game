@@ -64,3 +64,17 @@ func test_scaled_in_time_passes() -> void:
 	sim.queue_action({"kind": "add_app", "node": "app"})
 	var res: Dictionary = SliceResult.evaluate(_snaps(sim, lv), lv)
 	assert_true(bool(res["passed"]), str(res["reason"]))
+
+
+func test_subscription_pays_on_billing_tick() -> void:
+	# AC2 end to end: 120 subs x $5 x 100/600 = $100 lands at tick 99.
+	# Running costs burn the same on ticks 97-99, so they cancel out of
+	# the second difference of cash.
+	var lv := _level()
+	var sim := Simulator.new(_design(3), lv, 12345)
+	var snaps: Array = _snaps(sim, lv)
+	var s97: Snapshot = snaps[97]
+	var s98: Snapshot = snaps[98]
+	var s99: Snapshot = snaps[99]
+	var second_diff: float = (s99.cash - s98.cash) - (s98.cash - s97.cash)
+	assert_almost_eq(second_diff, 100.0, 0.0001)

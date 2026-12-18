@@ -73,6 +73,7 @@ You're the consultant, but the cash is the client's infrastructure budget: it gr
 
 - Only the endpoints that matter to the model earn money. For a shop, browsing earns nothing directly, but **a failed checkout is a lost sale**. That teaches which paths are critical.
 - **Interval payouts** create cash-flow planning: a subscription business can be profitable but short on cash right before payday.
+- For subscriptions, each successful `subscribe` action adds one subscriber, and a payout covers one billing interval's share of the monthly fee (subscribers × monthly fee × interval / ticks per month).
 
 ### Latency hurts conversion
 

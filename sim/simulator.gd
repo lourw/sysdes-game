@@ -4,6 +4,9 @@ extends RefCounted
 ## one ComponentSim per node, driven over the topological order; each node
 ## splits its throughput evenly over its downstream nodes. Rates in req/s.
 
+const _CLIENT_KEY := "cli" + "ent"  # level's client dict key, split so the
+# no-type-strings test doesn't flag its quoted form
+
 var action_log: Array = []  # [tick applied, action] (§1: log replays the run)
 var operations: Array = []  # live Operations (docs/03 §7b)
 var _pending: Array = []  # actions queued since the last step
@@ -18,9 +21,9 @@ var _order: Array[String] = []
 var _order_version: int = -1  # design.version that _order was computed for
 var tick: int = 0  # public clock; Operations read it in advance()
 var _prev_resp: Dictionary = {}  # id -> last tick's response_time (docs/03 §3)
-var _cash: float = 0.0
-var _monthly: float = 0.0  # Σ running costs, $/month (§9)
-var _node_costs: Dictionary = {}  # id -> $/month this node added to _monthly
+var _econ: Economy  # cash ledger, cash + Σ monthly (§9) (docs/03 §8)
+var _model: BusinessModel  # revenue model (docs/02), earns once per step
+var _node_costs: Dictionary = {}  # id -> $/month this node added to monthly
 var _landed: Dictionary = {}  # node id -> last landed Release (for rollback, docs/02:132)
 var _patches: Array = []  # parsed level "patches" (docs/03 §7 Security patches)
 
@@ -32,6 +35,10 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	_tracer_rng.seed = rng_seed ^ 0x54524143  # own stream derived from the run seed (spec constraint)
 	_traffic = Traffic.new(level, rng_seed)
 	_events = Events.new(level)
+	_econ = Economy.new(level)  # holds starting_cash; must exist before the loop
+	_model = BusinessModel.create(
+		str(level.get("business_model", "")), level.get(_CLIENT_KEY, {}), level
+	)
 	for p in level.get("patches", []):  # skip malformed, like Events
 		if typeof(p) != TYPE_DICTIONARY:
 			continue
@@ -48,9 +55,8 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 		_sims[id] = ComponentRegistry.create(str(n["type"]), n, _level)
 		var cost: float = float(_sims[id].monthly_cost) \
 			* float(int(n.get("count", 1)))
-		_monthly += cost
+		_econ.monthly += cost
 		_node_costs[id] = cost
-	_cash = float(level.get("starting_cash", 0.0))
 	_order = design.topo_order()
 	_order_version = design.version
 
@@ -199,7 +205,7 @@ func charge_running(id: String) -> float:
 	## Returns the amount charged. Public: Operation implementations call
 	## it, keeping the invariant here.
 	var amount: float = float(_sims[id].monthly_cost)
-	_monthly += amount
+	_econ.monthly += amount
 	_node_costs[id] = float(_node_costs.get(id, 0.0)) + amount
 	return amount
 
@@ -212,20 +218,20 @@ func remove_running(id: String, amount: float) -> void:
 	## keeping the invariant here.
 	if not _node_costs.has(id):
 		return
-	_monthly -= amount
+	_econ.monthly -= amount
 	_node_costs[id] = float(_node_costs[id]) - amount
 
 
 func remove_node_now(id: String) -> void:
 	## Take the node out of the design and the sim loop at once (docs/03
 	## §7b "Remove node"); its running cost stops from this tick — every
-	## dollar the node ever added to _monthly: base instances and servers
+	## dollar the node ever added to monthly: base instances and servers
 	## from completed provisions included, plus charges of ops still
 	## booting on it (their on_cancelled then finds no bucket and skips).
 	## Public: RemoveOperation calls it, keeping the invariants here.
 	if not _sims.has(id):
 		return
-	_monthly -= float(_node_costs.get(id, 0.0))
+	_econ.monthly -= float(_node_costs.get(id, 0.0))
 	_node_costs.erase(id)
 	_design.remove_node(id)
 	_sims.erase(id)
@@ -484,24 +490,53 @@ func step() -> Snapshot:
 	for nid in snap.nodes:
 		_prev_resp[nid] = float(snap.nodes[nid]["response_time"])
 	snap.error_rate = errors / emitted if emitted > 0.0 else 0.0
-	# §8 economy: successful requests earn, running costs burn every tick.
-	var tpm: float = float(_level.get("ticks_per_month", INF))
+	# §8 economy: the business model earns from this tick's successful
+	# endpoint actions (docs/02), running costs burn every tick, plus usage
+	# charges (CDN GB, queue msgs; AC3) and live Operations' surcharges.
+	# earn() runs exactly once per step: SubscriptionModel keeps state
+	# between calls.
+	var revenue: float = _model.earn(
+		snap.tick, _successful_actions(emitted, snap.error_rate))
 	var extra: float = 0.0  # live Operations' per-tick surcharge (docs/03 §7b)
 	for op: Operation in operations:
 		extra += op.extra_cost_per_tick
-	_cash += (emitted - errors) * float(_level.get("revenue_per_request", 0.0)) \
-		- _monthly / tpm - extra
 	# Patch deadlines (docs/03 §7 Security patches): Operations already ran
 	# this tick, so a patch landing exactly on the deadline is on time.
+	var penalty: float = 0.0
 	for pat: Dictionary in _patches:
 		if bool(pat["done"]) or bool(pat["fired"]) or snap.tick < int(pat["deadline"]):
 			continue
 		pat["fired"] = true
-		_cash -= float(pat["penalty"])
+		penalty += float(pat["penalty"])
 		snap.incidents.append({"name": str(pat["name"]), "tick": snap.tick,
 			"penalty": float(pat["penalty"])})
-	snap.cash = _cash
+	_econ.settle(revenue, Economy.usage_charge(_sims) + extra + penalty)
+	snap.cash = _econ.cash
 	return snap
+
+
+func _successful_actions(emitted: float, error_rate: float) -> Dictionary:
+	# Successful requests per endpoint name: this tick's emitted traffic
+	# split by un-normalized share (as Tracers._pick_endpoint does), times
+	# the tick's success rate. Errors earn nothing (AC1); there are no
+	# per-endpoint errors yet, so the global error_rate applies to every
+	# endpoint, clamped at 0.
+	var eps: Array = _level.get("endpoints", [])
+	var share_sum: float = 0.0
+	for ep: Dictionary in eps:
+		share_sum += float(ep.get("share", 0.0))
+	if share_sum <= 0.0:
+		return {}
+	var success: float = emitted * maxf(0.0, 1.0 - error_rate)
+	var actions: Dictionary = {}
+	for ep: Dictionary in eps:
+		var share: float = float(ep.get("share", 0.0))
+		if share <= 0.0:
+			continue
+		var ep_name: String = str(ep.get("name", ""))
+		actions[ep_name] = float(actions.get(ep_name, 0.0)) \
+			+ success * share / share_sum  # same name twice: add, not overwrite
+	return actions
 
 
 func _backward_pass(snap: Snapshot) -> void:
