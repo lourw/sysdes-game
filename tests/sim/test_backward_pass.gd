@@ -58,6 +58,27 @@ func test_weighted_average_of_downstreams() -> void:
 	assert_almost_eq(float(s.nodes["app"]["response_time"]), expected, 0.0001)
 
 
+func test_cdn_hits_skip_the_origin() -> void:
+	# Absorbed requests (CDN edge hits, docs/03 §3 Cache row) never touch
+	# downstream, so they count as zero downstream time: the client must
+	# see only the 5% of the CDN's throughput that pays the origin.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("cdn", "cdn")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "S"})
+	d.add_edge("client", "cdn")
+	d.add_edge("cdn", "app")
+	d.add_edge("app", "db")
+	var sim := Simulator.new(d, LEVEL_100, 12345)
+	var s: Snapshot = sim.step()
+	# cdn>app carries 5 of the CDN's 100 req/s; app>db carries DB units,
+	# so the App's own average is unchanged (wsum still wins there).
+	var app_resp: float = float(s.nodes["app"]["response_time"])
+	var expected: float = float(s.nodes["cdn"]["latency"]) + 0.05 * app_resp
+	assert_almost_eq(float(s.nodes["client"]["response_time"]), expected, 0.0001)
+
+
 func test_unroutable_traffic_is_error() -> void:
 	var d := Design.new()
 	d.add_node("client", "client")

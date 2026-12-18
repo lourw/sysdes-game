@@ -12,9 +12,9 @@ const EDGE_LATENCY := 0.001  # s, within-region edge, docs/03:243
 ## Returns {"totals": Array, "endpoints": Array, "visits": Dictionary}:
 ## totals[j] = tracer j's end-to-end seconds, endpoints[j] = its endpoint
 ## index (-1 untagged), visits[id] = how many tracers entered node id.
-## `nodes` maps id -> NodeModel.step dict ("rate", "wait"); `weights` maps
-## "from>to" -> req/s (the flow split). Draw order: tracers in index order,
-## hops in downstream() order.
+## `nodes` maps id -> NodeModel.step dict ("rate", "wait", "throughput");
+## `weights` maps "from>to" -> req/s (the flow split). Draw order: tracers
+## in index order, hops in downstream() order.
 static func sample(
 	design: Design, sims: Dictionary, nodes: Dictionary, weights: Dictionary,
 	endpoints: Array, rng: RandomNumberGenerator
@@ -26,7 +26,7 @@ static func sample(
 	var base: Dictionary = {}  # id -> base latency (s)
 	var waits: Dictionary = {}  # id -> mean exponential wait (s)
 	var dests: Dictionary = {}  # id -> Array[String], branches kept
-	var cums: Dictionary = {}  # id -> PackedFloat64Array of cumulative weights
+	var cums: Dictionary = {}  # id -> cumulative weights, +absorption band
 	for id in design.nodes:
 		base[id] = float(sims[id].base_latency)
 		waits[id] = float(nodes.get(id, {}).get("wait", 0.0))
@@ -38,7 +38,15 @@ static func sample(
 		for d in downs:
 			acc += float(weights.get("%s>%s" % [id, d], 0.0))
 			cum.append(acc)
-		if acc > 0.0:  # zero-weight fan-out is a dead end
+		# Work the node absorbs instead of forwarding (CDN/cache hits) still
+		# counts against its throughput, so the gap to throughput is the
+		# absorbed share: append it as one more band the walk can draw.
+		var thr: float = float(nodes.get(id, {}).get("throughput", 0.0))
+		if thr > acc * (1.0 + 1e-6):
+			cum.append(thr)
+		if acc > 0.0 and not sims[id].decouples_callers():
+			# zero-weight fan-out is a dead end; a decoupling node (Queue)
+			# ends tracers at its ack, nothing downstream adds to rt
 			dests[id] = downs
 			cums[id] = cum
 	var totals: Array = []
@@ -107,7 +115,10 @@ static func _starts(sims: Dictionary, nodes: Dictionary) -> Array[String]:
 ## One tracer from `start` to a dead end: service + exponential wait per
 ## node, EDGE_LATENCY per hop, branch picked against the cumulative-weight
 ## table. Acyclic graph, so this always terminates. Draw order per hop is
-## unchanged: wait draw, then branch draw.
+## unchanged: wait draw, then branch draw. An absorbing node (CDN/cache hit
+## share) appends one extra band to its table; drawing it ends the tracer
+## here, and a decoupling node (Queue) has no table at all — its ack is
+## the response.
 static func _walk(
 	rng: RandomNumberGenerator, start: String,
 	base: Dictionary, waits: Dictionary, dests: Dictionary, cums: Dictionary,
@@ -122,12 +133,14 @@ static func _walk(
 		if m > 0.0:
 			total += -m * log(1.0 - rng.randf())  # exponential, mean m
 		if not dests.has(id):
-			return total  # dead end or zero-weight fan-out
+			return total  # dead end, absorbed-only, or a decoupling node
 		var cum: PackedFloat64Array = cums[id]
 		var dd: Array[String] = dests[id]
 		var u: float = rng.randf() * cum[cum.size() - 1]
+		if u >= cum[dd.size() - 1]:
+			return total  # absorbed here: no edge latency, no further hops
 		var pick: String = dd[dd.size() - 1]
-		for i in cum.size():
+		for i in dd.size():
 			if u < cum[i]:
 				pick = dd[i]
 				break

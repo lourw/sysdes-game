@@ -138,7 +138,7 @@ Components interact through three channels:
 
 **1. Requests flow forward (rates).** The forward pass runs in topological order. Each node sends `process()` output along its edges. The split is decided by the node: a cache sends hits nowhere and misses to its downstream, an LB divides evenly, a queue limits its output to the consumer's capacity. *Upstream decides how much traffic goes where. Downstream decides how fast it gets handled.*
 
-**2. Latency flows backward (responses).** The backward pass runs in reverse topological order. Each node's **response time** = its own latency + the traffic-weighted average response time of what it called downstream. The client then sees the full sum. Tracers ([§6](#6-latency-p99-and-tracers)) sample the same paths for p99.
+**2. Latency flows backward (responses).** The backward pass runs in reverse topological order. Each node's **response time** = its own latency + the traffic-weighted average response time of what it called downstream. Requests the node absorbs itself (cache and CDN hits) never reach a downstream, so they count as zero downstream time. The client then sees the full sum. Tracers ([§6](#6-latency-p99-and-tracers)) sample the same paths for p99.
 
 **3. Backpressure couples them (concurrency).** This is the interaction that makes failures *cascade*, and it's the most important lesson in the game. In real systems, an app server that waits on a slow DB keeps a thread or connection busy the whole time. By **Little's Law**, the number of requests in flight at a node = `λ × response_time`. So:
 
@@ -239,6 +239,7 @@ Base numbers for the MVP are in [§9](#9-starting-numbers).
 Mean latency per node is computed by the flow model. For **p99** and visuals, we use **tracers**:
 
 - On each tick, sample **200 tracer requests** from the clients. Each one walks the graph by picking branches *in proportion to the flow split* (cache hit or miss, LB target, etc.).
+- A tracer **ends where its request does**: at a CDN or read-through cache with that tick's hit probability (the share of the node's throughput that no edge carries), or at a Queue, whose ack is the response. Work behind those nodes is cost and lag, not response time.
 - At each node, the tracer's time = `service + random wait`. The wait is drawn from an exponential distribution with the node's mean `wait` (the standard M/M/c shape).
 - Add the network latency of each edge: **1ms** within a region, **80–150ms** across regions (Global levels).
 - p50, p95 and p99 per tick come from the 200 tracer totals. Tracers over the timeout count as timeouts.

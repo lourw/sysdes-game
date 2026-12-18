@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "id": 103,
+  "slug": "stop-latency-counting-work-that-never-re",
+  "title": "Stop latency counting work that never reached downstream",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "d151ab679fe9cc05f78e1eeb5a2b0b1e0d2f7963",
+  "created": 1797613493.4794788,
+  "updated": 1797630956.000647,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Weight downstream response time by forwarded share",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "ddbe34a6917a499c998b46e739ce741adec02e59",
+      "note": "Backward pass now weights downstream time by max(edge weights, own throughput); CDN-hit regression test added, docs updated, gate green.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "End tracers where requests are absorbed or acknowledged",
+      "covers": "AC2,AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "d2df296122b51ef245ab2236e3340e71c5cd5a5e",
+      "note": "Tracers now end at CDN/cache hits (throughput-gap band) and at Queue acks; gate PASS (lint, test), perf guard stable.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 3249.070642053,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.4806726,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.513423,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797613504.776199,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613505.0178277,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797627706.3422022,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797628312.6878223,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797628329.9954963,
+      "task": 1,
+      "kind": "commit",
+      "msg": "ddbe34a6 3 files changed, 28 insertions(+), 2 deletions(-)"
+    },
+    {
+      "ts": 1797628690.5044699,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797628692.9592016,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797629911.5539253,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797629932.4020133,
+      "task": 2,
+      "kind": "commit",
+      "msg": "d2df2961 3 files changed, 77 insertions(+), 8 deletions(-)"
+    },
+    {
+      "ts": 1797630755.2171016,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797630762.693708,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797630762.696185,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797630948.6738045,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797630956.001743,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

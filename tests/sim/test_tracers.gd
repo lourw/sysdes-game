@@ -77,6 +77,36 @@ func test_times_match_hand_math() -> void:
 	assert_between(sum / totals.size(), 0.115, 0.175)
 
 
+## Absorption (AC2): a CDN with 95% hit rate ends tracers at the edge —
+## only the miss share walks on to the origin.
+func test_cdn_hits_end_at_the_edge() -> void:
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("cdn", "cdn")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "cdn")
+	d.add_edge("cdn", "app")
+	d.add_edge("app", "db")
+	var sims: Dictionary = {}
+	for id in d.nodes:
+		sims[id] = ComponentRegistry.create(str(d.nodes[id]["type"]), d.nodes[id], {})
+	# Steady 100 req/s: CDN absorbs 95 (hit_rate 0.95), forwards 5.
+	var nodes := {
+		"client": {"rate": 100.0, "wait": 0.0, "throughput": 100.0},
+		"cdn": {"rate": 100.0, "wait": 0.0, "throughput": 100.0},
+		"app": {"rate": 5.0, "wait": 0.0, "throughput": 5.0},
+		"db": {"rate": 5.0, "wait": 0.0, "throughput": 5.0},
+	}
+	var weights := {"client>cdn": 100.0, "cdn>app": 5.0, "app>db": 5.0}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var visits: Dictionary = Tracers.sample(d, sims, nodes, weights, [], rng)["visits"]
+	assert_eq(int(visits["cdn"]), 200)  # every tracer passes the CDN
+	# 200 draws at p=0.05 → mean 10; P(0) ≈ 4e-5, P(>30) ≈ 1e-6.
+	assert_between(int(visits.get("app", 0)), 1, 30)
+
+
 func test_deterministic() -> void:
 	var a: Array = _sample(7)["totals"]
 	assert_eq(a, _sample(7)["totals"])
@@ -112,6 +142,31 @@ func test_sim_samples_200_tracers() -> void:
 	assert_eq(a0 + a1, 200)  # LB splits 200/200 → every tracer hits one app
 	assert_between(a0, 75, 125)
 	assert_between(a1, 75, 125)
+
+
+## Decoupling (AC3): a Queue acks, so tracers end there; the worker pool
+## behind it never enters a tracer's response time. 800 req/s over 20 steps:
+## every tracer stops at client + edge + queue ack + queue wait ≈ 0.003 s,
+## so p99 stays well under 0.1 s (without the stop it would ride the worker
+## and DB too). Workers boot at tick 45, but the stop is structural: the
+## weight to the worker stays 0 and the Queue never gets dests.
+func test_tracers_end_at_a_queue() -> void:
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("queue", "queue")
+	d.add_node("worker", "worker")
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "queue")
+	d.add_edge("queue", "worker")
+	d.add_edge("worker", "db")
+	var level := {"curve": [[0, 800.0], [300, 800.0]]}
+	var sim := Simulator.new(d, level, 4242)
+	var s: Snapshot = null
+	for i in range(20):
+		s = sim.step()
+	assert_almost_eq(float(s.nodes["queue"]["throughput"]), 800.0, 0.0001)
+	assert_eq(int(s.tracer_visits.get("worker", 0)), 0)  # no tracer crosses the ack
+	assert_lt(s.p99, 0.1)
 
 
 func test_tracer_stream_deterministic() -> void:

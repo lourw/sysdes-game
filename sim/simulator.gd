@@ -660,7 +660,12 @@ func _backward_pass(snap: Snapshot) -> void:
 		var own_errors: float = float(node["dropped"]) + float(node["errored"])
 		if downs.is_empty() and not _sims[id].is_sink():
 			own_errors += float(node["throughput"])  # unroutable
-		var down_resp: float = w_resp / wsum if wsum > 0.0 else 0.0
+		# Absorbed requests (CDN/cache hits) never went downstream: divide by
+		# the larger of the edge weights and the node's own throughput, so
+		# they count as zero downstream time. App edges carry DB units that
+		# can exceed its throughput, so wsum still wins there.
+		var denom: float = maxf(wsum, float(node["throughput"]))
+		var down_resp: float = w_resp / denom if denom > 0.0 else 0.0
 		var response_time: float = float(node["latency"]) + down_resp
 		var rate: float = float(node["rate"])
 		var error_rate: float = (own_errors + w_err) / rate if rate > 0.0 else 0.0
