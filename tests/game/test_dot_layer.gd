@@ -58,3 +58,24 @@ func test_dots_move_along_edges() -> void:
 	assert_ne(before, after, "dots advance along the edge each frame")
 	assert_true(after.x >= 0.0 and after.x <= 100.0 and after.y == 0.0,
 		"dots stay on the segment between the edge endpoints")
+
+
+func test_dots_follow_a_bent_path_at_even_speed() -> void:
+	var layer := _layer()
+	layer.set_edges([{
+		"from": Vector2.ZERO,
+		"to": Vector2(100.0, 300.0),
+		"rate": 1.0,
+		"path": PackedVector2Array(
+			[Vector2(0.0, 0.0), Vector2(100.0, 0.0), Vector2(100.0, 300.0)]),
+	}])
+	assert_eq(layer.dots_on_edge(0), 1, "the busy edge shows one dot")
+	layer._time = 0.0
+	assert_almost_eq(layer.dot_position(0), Vector2(0.0, 0.0), Vector2(0.1, 0.1),
+		"at time 0 the dot sits at the path start")
+	layer._time = 0.25 / DotLayer._SPEED  # 100 of the 400 total length
+	assert_almost_eq(layer.dot_position(0), Vector2(100.0, 0.0), Vector2(0.1, 0.1),
+		"a quarter of the length lands exactly on the corner")
+	layer._time = 0.5 / DotLayer._SPEED  # 200 of the 400 total length
+	assert_almost_eq(layer.dot_position(0), Vector2(100.0, 100.0), Vector2(0.1, 0.1),
+		"half the length lands 100 along the second leg, not on the chord")

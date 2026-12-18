@@ -26,7 +26,7 @@ static func enabled() -> bool:
 
 
 func _ready() -> void:
-	position = Vector2(12.0, 12.0)
+	position = Vector2(156.0, 56.0)  # clear of the palette and canvas toolbar
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_color_override("font_color", Color.WHITE)
 

@@ -44,6 +44,16 @@ func test_show_metrics_tints_by_state() -> void:
 		"no queue mention when nothing is waiting")
 
 
+func test_app_count_shows_live_servers() -> void:
+	# AC5: the count on an app node follows the servers live in the pool.
+	var node := ComponentNode.new()
+	add_child_autofree(node)
+	node.setup("app_1", "app")
+	node.show_metrics({"servers": 3, "healthy": true})
+	assert_eq(node.get_node("CountRow/Count").text, "3",
+		"count label shows the live server count")
+
+
 func test_metrics_use_only_drawable_characters() -> void:
 	# Regression (088): ✓ ⚠ ✕ are missing from the built-in font, so the
 	# status symbols rendered as blanks in the web build.

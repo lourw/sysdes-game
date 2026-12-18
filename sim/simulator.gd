@@ -410,6 +410,7 @@ func step() -> Snapshot:
 		var res: Dictionary = sim.model.step(in_rate, 1.0, cap)
 		res["effective_capacity"] = cap
 		res["healthy"] = true
+		res["servers"] = sim.model.servers  # live pool (docs/03:212)
 		res["booting"] = boots.get(id, [])
 		res["latency"] = sim.base_latency + float(res["wait"])
 		snap.nodes[id] = res

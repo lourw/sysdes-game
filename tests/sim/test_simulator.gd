@@ -138,6 +138,7 @@ func test_new_app_serves_after_65_ticks() -> void:
 	assert_eq(s.nodes["app"]["booting"], [7])
 	s = sim.step()  # tick 59
 	assert_eq(s.nodes["app"]["booting"], [6])
+	assert_eq(int(s.nodes["app"]["servers"]), 1, "live count, not queued")
 	for i in range(60, 64):  # ticks 60..63: health check, still 1 server
 		s = sim.step()
 	s = sim.step()  # tick 64: last tick on one server, backlog +100 * 65
@@ -145,6 +146,7 @@ func test_new_app_serves_after_65_ticks() -> void:
 	assert_almost_eq(float(s.nodes["app"]["backlog"]), 6500.0, 0.0001)
 	s = sim.step()  # tick 65: 2 servers, capacity 600
 	assert_eq(s.nodes["app"]["booting"], [])
+	assert_eq(int(s.nodes["app"]["servers"]), 2, "count joins with the pool")
 	assert_almost_eq(float(s.nodes["app"]["rho"]), 400.0 / 600.0, 0.0001)
 	assert_almost_eq(float(s.nodes["app"]["backlog"]), 6300.0, 0.0001)  # 6500 - 200
 

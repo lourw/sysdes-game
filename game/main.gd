@@ -89,7 +89,7 @@ func _on_launch_pressed() -> void:
 	_save_design()  # keep the design that earned this run
 	_snapshots.clear()
 	_set_state("run")
-	_run.start(_build.design, level, DEFAULT_SEED)
+	_run.start(_build, level, DEFAULT_SEED)
 
 
 func _finish() -> void:
@@ -121,9 +121,8 @@ func _on_design_changed() -> void:
 
 func _set_state(next: String) -> void:
 	state = next
-	_build.visible = next == "build"
 	_build.set_locked(next != "build")  # the graph is frozen during a run
-	_run.visible = next == "run"
+	_run.visible = next != "build"  # the run and result stay on the canvas
 	_launch.visible = next == "build"
 	_on_design_changed()
 

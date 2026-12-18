@@ -91,16 +91,20 @@ func test_run_ends_in_result() -> void:
 	assert_false(_launch(m).disabled)
 	_start_run(m)
 	assert_eq(m.state, "run", "Launch switches to the run screen")
-	assert_false(m._build.visible, "the build screen is gone during the run")
-	assert_eq(m._run._node_widgets.size(), 3, "the run shows the player's design")
+	assert_true(m._build.visible, "the canvas stays visible during the run")
 	for id in m._build.design.nodes:
-		assert_true(m._run._node_widgets.has(str(id)),
-			"the run screen draws %s from the design" % str(id))
+		assert_not_null(m._build.component(str(id)),
+			"the canvas still shows %s from the design" % str(id))
 	for i in 50:
 		if m.state == "result":
 			break
 		await get_tree().process_frame
 	assert_eq(m.state, "result", "the finished run lands on the result screen")
+	assert_true(m._build.visible, "the canvas stays visible in the result")
+	for id in m._build.design.nodes:
+		assert_not_null(
+			m._build.component(str(id)).get_node_or_null("Metrics") as Label,
+			"%s shows its metrics on the canvas at the end" % str(id))
 	assert_true(_result(m).visible, "the result panel shows")
 	assert_true((_box(m, "Verdict") as Label).text in ["Pass", "Fail"],
 		"the panel shows pass or fail")
@@ -121,8 +125,8 @@ func test_add_server_queues_action_and_shows_countdown() -> void:
 	_graph(m).connection_request.emit(&"client_1", 0, &"db_1", 0)
 	assert_eq(m._build.design.edges.size(), 2,
 		"the graph is not editable while the run is live")
-	var w: ComponentNode = m._run._node_widgets["app_1"]
-	var btn: Button = w.get_node("AddServer") as Button
+	var w: ComponentNode = m._build.component("app_1")
+	var btn: Button = w.get_node("CountRow/AddServer") as Button
 	assert_not_null(btn, "the app node offers + server during a run")
 	btn.pressed.emit()
 	var log: Array = m._run._sim.action_log
@@ -183,3 +187,64 @@ func test_launch_sits_in_the_canvas_toolbar() -> void:
 	PlayerInput.click_control(m._launch)
 	assert_eq(m.state, "run", "a real click on Launch starts the run")
 	assert_false(m._launch.is_visible_in_tree(), "Launch hides during a run")
+
+
+## Dots ride the drawn, curved wires even after the player pans, zooms or
+## moves a node, and no run UI overlaps: the HUD clears the canvas toolbar
+## and the speed buttons, and app_1 and db_1 stacked by the palette stay
+## clear of each other while showing metrics.
+func test_run_follows_the_canvas() -> void:
+	var m := _main()
+	_hide_gut_panel()
+	await wait_process_frames(2)
+	var graph := _graph(m)
+	m._build.add_component("app")
+	m._build.add_component("db")
+	await wait_process_frames(2)
+	var client := graph.get_node("client_1") as ComponentNode
+	var app := graph.get_node("app_1") as ComponentNode
+	var db := graph.get_node("db_1") as ComponentNode
+	PlayerInput.drag(get_viewport(),
+		client.global_position + client.get_output_port_position(0),
+		app.global_position + app.get_input_port_position(0))
+	await wait_process_frames(2)
+	PlayerInput.drag(get_viewport(),
+		app.global_position + app.get_output_port_position(0),
+		db.global_position + db.get_input_port_position(0))
+	await wait_process_frames(2)
+	assert_eq(graph.get_connection_list().size(), 2, "the drags wired the path")
+	m.level["length"] = 1000
+	PlayerInput.click_control(m._launch)
+	assert_eq(m.state, "run", "a real click on Launch starts the run")
+	await wait_seconds(0.5)
+	var app_metrics := app.get_node_or_null("Metrics") as Label
+	var db_metrics := db.get_node_or_null("Metrics") as Label
+	assert_true(app_metrics != null and app_metrics.visible,
+		"app_1 shows its metrics")
+	assert_true(db_metrics != null and db_metrics.visible,
+		"db_1 shows its metrics")
+	assert_false(app.get_global_rect().intersects(db.get_global_rect()),
+		"app_1 and db_1 do not cover each other while showing metrics")
+	# The player moves a node, then pans and zooms; the dots keep riding.
+	app.position_offset = Vector2(500, 120)
+	graph.zoom = 1.5
+	graph.scroll_offset = Vector2(40, 30)
+	await wait_process_frames(3)
+	var dots: DotLayer = m._run.get_node_or_null("Clip/Dots") as DotLayer
+	assert_not_null(dots, "the dots ride inside the canvas clip")
+	var n: int = mini(dots.visible_dots(), 20)
+	assert_gt(n, 0, "the running design shows traffic dots")
+	for i in n:
+		var nearest: Dictionary = graph.get_closest_connection_at_point(
+			dots.dot_position(i), 6.0)
+		assert_false(nearest.is_empty(),
+			"dot %d lies on a drawn wire after pan, zoom and node move" % i)
+	var hud: Control = m._run.get_node("Hud") as Control
+	assert_false(
+		hud.get_global_rect().intersects(
+			graph.get_menu_hbox().get_global_rect()),
+		"the HUD clears the canvas toolbar")
+	assert_false(
+		hud.get_global_rect().intersects(
+			(m._run.get_node("Controls") as Control).get_global_rect()),
+		"the HUD clears the speed buttons")

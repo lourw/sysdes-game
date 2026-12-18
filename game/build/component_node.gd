@@ -17,6 +17,8 @@ var _count: int = MIN_COUNT
 var _count_label: Label
 var _metrics_label: Label
 var _add_server: Button
+var _minus: Button
+var _plus: Button
 
 
 func setup(id: String, type: String) -> void:
@@ -54,10 +56,16 @@ func show_metrics(metrics: Dictionary) -> void:
 	var booting: Array = metrics.get("booting", [])
 	if not booting.is_empty():
 		_metrics_label.text += " · booting %ds" % int(booting[0])
+	# The CountRow label follows the live pool (AC5). Not set_count(): it
+	# clamps to 20 and would overwrite the build-mode count.
+	if _count_label != null and metrics.has("servers"):
+		_count_label.text = str(int(metrics["servers"]))
 
 
 ## Run view: app nodes offer "+ server" during a run (docs/02-core-loop.md);
-## the canvas in build mode never shows it.
+## the canvas in build mode never shows it. It joins CountRow and the - / +
+## step back while running, so the node grows no taller and never covers the
+## node placed 140 px below it.
 func set_running(running: bool) -> void:
 	if comp_type != "app":
 		return
@@ -66,8 +74,19 @@ func set_running(running: bool) -> void:
 		_add_server.name = "AddServer"
 		_add_server.text = "+ server"
 		_add_server.pressed.connect(func() -> void: add_server_pressed.emit(comp_id))
-		add_child(_add_server)
+		get_node("CountRow").add_child(_add_server)
 	_add_server.visible = running
+	_minus.visible = not running
+	_plus.visible = not running
+
+
+## Run lock: - / + only exist on app nodes; they stop working while a run is
+## live. Other node types have nothing to disable.
+func set_locked(locked: bool) -> void:
+	if comp_type != "app":
+		return
+	_minus.disabled = locked
+	_plus.disabled = locked
 
 
 func set_count(count: int) -> void:
@@ -79,20 +98,20 @@ func set_count(count: int) -> void:
 func _add_count_row() -> void:
 	var row := HBoxContainer.new()
 	row.name = "CountRow"
-	var minus := Button.new()
-	minus.name = "Minus"
-	minus.text = "-"
-	minus.pressed.connect(_on_step.bind(-1))
+	_minus = Button.new()
+	_minus.name = "Minus"
+	_minus.text = "-"
+	_minus.pressed.connect(_on_step.bind(-1))
 	_count_label = Label.new()
 	_count_label.name = "Count"
 	_count_label.text = str(_count)
-	var plus := Button.new()
-	plus.name = "Plus"
-	plus.text = "+"
-	plus.pressed.connect(_on_step.bind(1))
-	row.add_child(minus)
+	_plus = Button.new()
+	_plus.name = "Plus"
+	_plus.text = "+"
+	_plus.pressed.connect(_on_step.bind(1))
+	row.add_child(_minus)
 	row.add_child(_count_label)
-	row.add_child(plus)
+	row.add_child(_plus)
 	add_child(row)
 
 

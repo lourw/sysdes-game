@@ -298,3 +298,88 @@ func test_zoom_reset_shows_the_percentage() -> void:
 	await wait_process_frames(2)
 	assert_eq(graph.zoom, 1.0, "clicking the button resets the zoom")
 	assert_eq(button.text, "100%", "and the text follows back to 100%")
+
+
+## wire_points returns the wire exactly as GraphEdit draws it: after the
+## player pans, zooms and moves a node, the first, middle and last points of
+## the returned curve still lie on the drawn wire.
+func test_wire_points_match_the_drawn_wire() -> void:
+	var view := _view()
+	var from_id := view.add_component("client")
+	var to_id := view.add_component("db")
+	var graph := _canvas(view)
+	var client := graph.get_node("client_1") as ComponentNode
+	var db := graph.get_node("db_1") as ComponentNode
+	client.position_offset = Vector2(100, 150)
+	db.position_offset = Vector2(400, 150)
+	await wait_process_frames(3)
+	var start := client.global_position + client.get_output_port_position(0)
+	var end := db.global_position + db.get_input_port_position(0)
+
+	PlayerInput.drag(get_viewport(), start, end)
+	await wait_process_frames(2)
+	assert_eq(graph.get_connection_list().size(), 1, "the drag wired client to db")
+
+	db.position_offset = Vector2(500, 120)
+	graph.zoom = 1.5
+	graph.scroll_offset = Vector2(40, 30)
+	await wait_process_frames(3)
+
+	var points := view.wire_points(from_id, to_id)
+	assert_gt(points.size(), 2, "the drawn wire is a curve of several points")
+	for i in [0, points.size() / 2, points.size() - 1]:
+		var nearest: Dictionary = graph.get_closest_connection_at_point(points[i], 6.0)
+		assert_false(nearest.is_empty(), "wire point %d lies on the drawn wire" % i)
+
+
+## While locked the Design is frozen but the canvas stays interactive: the
+## palette buttons and the app's - / + are disabled, clicking + leaves the
+## count alone, dragging between ports adds no edge, yet dragging a node's
+## title bar still moves it and the canvas keeps its mouse input.
+func test_locked_canvas_still_moves_but_cannot_be_edited() -> void:
+	var view := _view()
+	var client_id := view.add_component("client")
+	var app_id := view.add_component("app")
+	var db_id := view.add_component("db")
+	await wait_process_frames(3)
+	var graph := _canvas(view)
+	var client := view.get_node("Layout/Graph/" + client_id) as ComponentNode
+	var app := view.get_node("Layout/Graph/" + app_id) as ComponentNode
+	var db := view.get_node("Layout/Graph/" + db_id) as ComponentNode
+
+	view.set_locked(true)
+
+	var app_button := view.get_node("Layout/Palette/app") as Button
+	var plus := app.get_node("CountRow/Plus") as Button
+	var minus := app.get_node("CountRow/Minus") as Button
+	assert_true(app_button.disabled, "the palette buttons are disabled while locked")
+	assert_true(plus.disabled, "the app's + is disabled while locked")
+	assert_true(minus.disabled, "the app's - is disabled while locked")
+
+	# A real click on + must not budge the count.
+	PlayerInput.click_control(plus)
+	await wait_process_frames(1)
+	assert_eq(int(view.design.nodes[app_id]["count"]), 1, "clicking + leaves the count alone")
+
+	# Dragging from the client's output port onto the db's input port
+	# must not create an edge.
+	var start := client.global_position + client.get_output_port_position(0)
+	var end := db.global_position + db.get_input_port_position(0)
+	PlayerInput.drag(get_viewport(), start, end)
+	await wait_process_frames(2)
+	assert_eq(view.design.edges.size(), 0, "dragging between two ports adds no edge")
+	assert_eq(graph.get_connection_list().size(), 0, "and no wire is drawn")
+
+	# Moving a node by its title bar still works while locked.
+	var before := app.position_offset
+	var grab := app.global_position + Vector2(30.0, 10.0)
+	PlayerInput.drag(get_viewport(), grab, grab + Vector2(120.0, 40.0))
+	await wait_process_frames(2)
+	assert_ne(app.position_offset, before, "dragging a node's title bar still moves it")
+
+	assert_eq(graph.mouse_filter, Control.MOUSE_FILTER_STOP,
+		"the canvas keeps its mouse input so panning and zooming still work")
+
+	view.set_locked(false)
+	assert_false(app_button.disabled, "the palette button is enabled again after unlocking")
+	assert_false(plus.disabled, "the app's + is enabled again after unlocking")

@@ -11,6 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_run")
 
 [node name="Controls" type="HBoxContainer" parent="."]
@@ -30,22 +31,22 @@ text = "1×"
 layout_mode = 2
 text = "4×"
 
-[node name="Nodes" type="Control" parent="."]
+[node name="Clip" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
+clip_contents = true
 
-[node name="Dots" type="MultiMeshInstance2D" parent="."]
+[node name="Dots" type="MultiMeshInstance2D" parent="Clip"]
 script = ExtResource("2_dots")
 
 [node name="Hud" parent="." instance=ExtResource("3_hud")]
 layout_mode = 1
-anchors_preset = 0
-offset_left = 8.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -640.0
 offset_top = 4.0
-offset_right = 488.0
+offset_right = -152.0
 offset_bottom = 28.0
+grow_horizontal = 0
+horizontal_alignment = 2

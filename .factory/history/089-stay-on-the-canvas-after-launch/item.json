@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "id": 89,
+  "slug": "stay-on-the-canvas-after-launch",
+  "title": "Stay on the canvas after Launch",
+  "kind": "feat",
+  "scope": "run",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "f804b679d5080c36d72d16c64cfe332e3470b10e",
+  "created": 1797525664.4832406,
+  "updated": 1797609767.990439,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Let DotLayer move dots along curved paths",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "3f1f9e960649a10e9e5f293c9540e7ed53d45042",
+      "note": "Dots now follow resampled polylines via set_edges path / set_path; new bent-path even-speed test and full gate pass.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Expose wire shapes and node lookup from BuildView",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "8b5ec5245a3aa0909654938f4ad91907ee6c78bf",
+      "note": "Added read-only component/canvas_rect/wire_points to BuildView; new test proves wire_points tracks the drawn wire through pan/zoom/node-move; gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Lock design edits while keeping the canvas movable",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "56178fed4aa15b7f4ba6d9e6c4f2051b1bb058a3",
+      "note": "set_locked now disables palette/node edit controls and right-disconnects instead of graph input; canvas pan/zoom/move verified working while locked; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Report live server counts in snapshots and show them",
+      "covers": "AC5",
+      "deps": "T3",
+      "status": "verified",
+      "sha": "a04a2a31240a8b2626e8bf10c763a66c21b58181",
+      "note": "Snapshots carry live `servers` and app nodes display it; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 5,
+      "title": "Run on the build canvas instead of a separate screen",
+      "covers": "AC1",
+      "deps": "T2,T3,T4",
+      "status": "verified",
+      "sha": "f28d69d5580181141a43a7c88e9f6a25152ade0f",
+      "note": "RunView overlays the build canvas; metrics/+server on the player's own nodes; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 6,
+      "title": "Keep dots on the wires and the HUD clear of the toolbar",
+      "covers": "AC3,AC4",
+      "deps": "T1,T5",
+      "status": "verified",
+      "sha": "d9afa13f17d156f053ebaf724dbef76c26590bef",
+      "note": "Dots follow drawn wires via per-frame _follow_wires + clipping; HUD/speed buttons/toolbar overlap closed; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 16,
+    "cost_usd": 0,
+    "secs": 8044.992720201,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797525664.4844198,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797525664.589469,
+      "kind": "doc",
+      "msg": "imported plan (6 tasks)"
+    },
+    {
+      "ts": 1797525664.5921147,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797525708.901583,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797525708.9309587,
+      "task": 5,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526617.880598,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526617.902682,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526617.9333544,
+      "task": 5,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526617.9602585,
+      "task": 6,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797601721.0803113,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797602233.3810399,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797602240.3662112,
+      "task": 1,
+      "kind": "commit",
+      "msg": "3f1f9e96 2 files changed, 82 insertions(+), 11 deletions(-)"
+    },
+    {
+      "ts": 1797602653.0387554,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797602658.4632547,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797603416.0502021,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797604071.823385,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797604079.066074,
+      "task": 2,
+      "kind": "commit",
+      "msg": "8b5ec524 2 files changed, 62 insertions(+)"
+    },
+    {
+      "ts": 1797604590.1854093,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797604592.4098184,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797604592.4396384,
+      "task": 3,
+      "kind": "stale",
+      "msg": "auto-remapped `game/build/component_node.gd:56-101` → `game/build/component_node.gd:59-104`"
+    },
+    {
+      "ts": 1797604791.9271393,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797605444.4166927,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797605453.9482002,
+      "task": 3,
+      "kind": "commit",
+      "msg": "56178fed 4 files changed, 93 insertions(+), 18 deletions(-)"
+    },
+    {
+      "ts": 1797606239.5714595,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797606251.9035978,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797606251.9466243,
+      "task": 4,
+      "kind": "stale",
+      "msg": "auto-remapped `docs/03-simulation-model.md:207` → `docs/03-simulation-model.md:212`"
+    },
+    {
+      "ts": 1797606597.3856485,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797606857.7006466,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797606873.2138572,
+      "task": 4,
+      "kind": "commit",
+      "msg": "a04a2a31 5 files changed, 18 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797607402.2215466,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797607408.189318,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797608082.7837546,
+      "task": 5,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797608087.1439016,
+      "task": 5,
+      "kind": "commit",
+      "msg": "f28d69d5 7 files changed, 67 insertions(+), 50 deletions(-)"
+    },
+    {
+      "ts": 1797608500.9075928,
+      "task": 5,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797608507.3714414,
+      "task": 5,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797609169.3509374,
+      "task": 6,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797609178.0362618,
+      "task": 6,
+      "kind": "commit",
+      "msg": "d9afa13f 4 files changed, 105 insertions(+), 14 deletions(-)"
+    },
+    {
+      "ts": 1797609650.7449987,
+      "task": 6,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797609655.0038652,
+      "task": 6,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797609655.0068922,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797609757.3094141,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797609767.991837,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

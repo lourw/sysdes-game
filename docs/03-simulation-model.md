@@ -209,7 +209,7 @@ Why these formulas:
 
 **Timeouts:** each client has a timeout (default 2s). Requests whose end-to-end latency exceeds it count as **errors (`timeout`)**. They still consumed capacity on the way, which is realistic: timeouts don't relieve load.
 
-Each node records the following per tick: `λ, ρ, backlog, latency, dropped, healthy`.
+Each node records the following per tick: `λ, ρ, backlog, latency, dropped, healthy, servers`.
 
 ---
 

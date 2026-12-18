@@ -141,13 +141,50 @@ func reset_canvas() -> void:
 	design_changed.emit()
 
 
-## Editing the graph is build-only: main locks it for the whole run.
-## (GraphEdit.editable is read-only in this engine, so the lock drops the
-## graph's mouse input and guards the handlers that mutate the Design.)
+## Editing the design is build-only: main locks it for the whole run. The
+## canvas keeps its mouse input so panning, zooming and moving nodes stay
+## available; the lock instead disables every control that could change the
+## Design (palette buttons, the - / + on nodes), turns off the disconnect
+## gesture, and guards the handlers that mutate the Design.
 func set_locked(locked: bool) -> void:
 	_locked = locked
-	_graph.mouse_filter = Control.MOUSE_FILTER_IGNORE if locked \
-		else Control.MOUSE_FILTER_STOP
+	_graph.right_disconnects = not locked
+	for child in $Layout/Palette.get_children():
+		if child is Button:  # the palette also holds the Help Label
+			(child as Button).disabled = locked
+	for child in _graph.get_children():
+		if child is ComponentNode:
+			(child as ComponentNode).set_locked(locked)
+
+
+## Read-only lookups for the run overlay: the player's nodes and where the
+## wires are drawn, so dots can follow the curve the player sees.
+
+
+## The ComponentNode with this id on the canvas, or null if there is none.
+func component(id: String) -> ComponentNode:
+	return _graph.get_node_or_null(id) as ComponentNode
+
+
+## The canvas' rectangle in global (screen) coordinates.
+func canvas_rect() -> Rect2:
+	return _graph.get_global_rect()
+
+
+## The wire between two nodes exactly as drawn now, as points relative to
+## canvas_rect().position. Node transforms already carry the zoom, so each
+## port maps straight from node space into the graph's own space.
+func wire_points(from_id: String, to_id: String) -> PackedVector2Array:
+	var from_node := component(from_id)
+	var to_node := component(to_id)
+	if from_node == null or to_node == null:
+		return PackedVector2Array()
+	var to_canvas := _graph.get_global_transform().affine_inverse()
+	var from_point: Vector2 = to_canvas * from_node.get_global_transform() \
+		* from_node.get_output_port_position(0)
+	var to_point: Vector2 = to_canvas * to_node.get_global_transform() \
+		* to_node.get_input_port_position(0)
+	return _graph.get_connection_line(from_point, to_point)
 
 
 func _next_id(type: String) -> String:

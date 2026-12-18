@@ -57,7 +57,7 @@ A crude but complete version of the Sourdough level, proving the engine choice a
 |---|---|
 | Minimal sim | Client → LB → App ×N → DB. It computes rates, utilization and latency per tick. Unit tests cover saturation (`ρ ≥ 1` → backlog grows). |
 | Minimal editor | Place those 4 component types with `GraphEdit`, wire them, and add/remove App instances |
-| Minimal run view | Dots along edges via **one `MultiMeshInstance2D`**, nodes colored by utilization, cash + p99 on screen, 1×/4× speed |
+| Minimal run view | Runs on the build canvas: dots along edges via **one `MultiMeshInstance2D`**, nodes colored by utilization, cash + p99 on screen, 1×/4× speed |
 | Live action | Add an App server mid-run, with a boot delay |
 | Perf check | In Chrome, the web build holds 60fps with 2,000 dots, and a sim tick takes < 1ms (both logged) |
 | Owner checkpoint | A build plus notes: "does this feel like it could be fun?" Go/no-go on Godot. |
