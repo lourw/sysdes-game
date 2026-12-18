@@ -1,0 +1,11 @@
+Status: done
+Gate: PASS (lint, test)
+## Changed
+- `sim/simulator.gd`: added public `apply_config_changes(add_edges, remove_edges, set_config) -> String` after `apply_release` (~23 lines). Step 1 calls T1's `_config_change_reason` on a copy and returns the reason untouched if non-"" (atomicity guard against the live race); then removals, then additions on the real design (version bump rides the existing `step()` topo recompute — nothing added there); then merges each `set_config` entry into the node's `config` dict and, for `CacheSim` nodes with a `"pattern"` key, sets the live `.pattern` var (Simulator-side type check, `_find_primary` precedent). Docstring: public, called by the config-deploy Operation when the last instance rolls over.
+- `tests/sim/test_config_changes.gd` (+ `.uid` Godot wrote): new GUT suite.
+## Tests
+- `test_apply_rewire_lands` in `tests/sim/test_config_changes.gd`: full change set (app>db → app>cache>db + read-through) returns ""; next snapshot shows `app>cache` and `cache>db` edges, no `app>db`, `CacheSim.pattern == "read-through"`, and hand-computed miss traffic (0.1 × 400 = 40 req/s) on `cache>db` > 0.
+- `test_apply_is_atomic` in `tests/sim/test_config_changes.gd`: change set whose addition cycles on the copy *after* its removal (removes app>cache, adds db>app → app→db→app) returns "Cycle"; snapshot still shows `app>db`, no `db>client`/`db>app`, pattern still "cache-aside" — removal and config provably not applied.
+## Follow-ups
+- **Packet bug**: the prescribed atomic-test call `apply_config_changes([["db","client"]], [["app","db"]], ...)` is NOT refused under T1's removals-before-additions semantics — removing `app>db` on the copy first breaks the only app→db path, so adding `db>client` creates no cycle and `_config_change_reason` returns "". Kept every assertion the packet specified (proving nothing partial lands) and changed the change set to one that genuinely cycles after the removal. T1's `_config_change_reason` was not touched (packet: reuse, don't change). If the intended semantics were "validate additions against the *unmodified* graph", that is a T1/design decision, not T2.
+- T3 wires this into the `ConfigDeploy` Operation (rollout timing, `_make_operation` dispatch, docs table row) — untouched here per packet.

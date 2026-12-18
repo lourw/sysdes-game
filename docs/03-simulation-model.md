@@ -298,6 +298,7 @@ How each operation shows up in the model, using only the mechanics from §3–§
 | **Rolling deploy** | Each batch: those instances go `draining` (capacity 0) → `booting` → back in. Pool capacity dips by one batch at a time. |
 | **Blue-green deploy** | A second pool is provisioned at full cost. At the switch, the LB moves 100% of traffic to it in one tick. Rollback = switch back. |
 | **Canary deploy** | The LB split becomes weighted (5% / 25% / 100%) between old and new pools (sim: one mixed pool, per-server mu = (1-w) x mu_old + w x mu_new; each stage lasts one 65-tick window; a player halt_deploy restores the old mu the same tick) |
+| **Config deploy** | Edge and cache-pattern changes ride a rollout: rolling dips pool capacity one batch at a time and the changes land when the last batch returns; big bang lands at once. Blue-green/canary are refused at queue — a graph fact cannot split across pools. |
 | **Bad release** | The new pool has `error_rate = X%`. How much that hurts depends on the strategy: big bang = all traffic, canary = 5%. |
 | **Automatic DB failover** | Primary down → standby `promoting` for ~30s (writes error, reads go to replicas if present) → the standby becomes primary |
 | **Manual replica promotion** | Instant-ish, but the writes still in replication lag are lost. Charged as a data-loss penalty (cash + score). |

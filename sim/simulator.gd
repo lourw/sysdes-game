@@ -42,9 +42,59 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	_order_version = design.version
 
 
-func queue_action(action: Dictionary) -> void:
+func queue_action(action: Dictionary) -> String:
 	## Logged and applied at the start of the next step() (§1 replay rule).
+	## config_deploy actions are validated against the design at queue
+	## time: returns "" when accepted, else the refusal reason and the
+	## action is NOT queued, so a refused action never reaches action_log.
+	if str(action.get("kind", "")) == "config_deploy":
+		var reason: String = _validate_config_deploy(action)
+		if reason != "":
+			return reason
 	_pending.append(action)
+	return ""
+
+
+func _validate_config_deploy(action: Dictionary) -> String:
+	## Queue-time checks for config_deploy (AC2); "" = accepted.
+	var strategy: String = str(action.get("strategy", ""))
+	if strategy != "rolling" and strategy != "big_bang":
+		# blue_green/canary cannot split a graph fact across two pools.
+		return "Strategy not supported for config deploys"
+	if not _design.nodes.has(str(action.get("node", ""))):
+		return "Unknown node"
+	var remove_edges: Array = action.get("remove_edges", [])
+	for e in remove_edges:
+		var found: bool = false
+		for d in _design.edges:
+			if d[0] == e[0] and d[1] == e[1]:
+				found = true
+				break
+		if not found:
+			return "Unknown edge"
+	var reason: String = _config_change_reason(
+		action.get("add_edges", []), remove_edges)
+	if reason != "":
+		return reason
+	var set_config: Dictionary = action.get("set_config", {})
+	for id in set_config:
+		if not _design.nodes.has(id):
+			return "Unknown node"
+	return ""
+
+
+func _config_change_reason(add_edges: Array, remove_edges: Array) -> String:
+	## "" if removals-then-additions keep the design valid; else the first
+	## refusal reason. Applied on a copy so the live design is untouched;
+	## T2 calls this to apply the change atomically.
+	var copy: Design = _design.duplicate_design()
+	for e in remove_edges:
+		copy.remove_edge(str(e[0]), str(e[1]))
+	for e in add_edges:
+		var reason: String = copy.add_edge(str(e[0]), str(e[1]))
+		if reason != "":
+			return reason
+	return ""
 
 
 func _apply_actions() -> void:
@@ -82,6 +132,12 @@ func _make_operation(action: Dictionary) -> Operation:
 				return BlueGreenDeploy.new(id, Release.from_dict(rel))
 			if str(action.get("strategy", "")) == "canary":
 				return CanaryDeploy.new(id, Release.from_dict(rel))
+	elif str(action.get("kind", "")) == "config_deploy":
+		if _sims.has(id):
+			# Only rolling/big_bang reach here; T1 refuses the rest at queue.
+			return ConfigDeploy.new(id, str(action.get("strategy", "rolling")),
+				int(action.get("batch", 1)), action.get("add_edges", []),
+				action.get("remove_edges", []), action.get("set_config", {}))
 	elif str(action.get("kind", "")) == "halt_deploy":
 		if _sims.has(id):
 			return HaltDeploy.new(id)
@@ -191,6 +247,29 @@ func apply_release(id: String, release: Release) -> void:
 	## Land a release's performance effect on the node's pool (docs/03:185).
 	## Public: Operation calls it when a deploy completes.
 	release.apply_to(_sims[id].model)
+
+
+func apply_config_changes(add_edges: Array, remove_edges: Array,
+		set_config: Dictionary) -> String:
+	## Apply an accepted config-deploy change set to the live design in one
+	## atomic step: "" and everything landed, else the refusal reason and
+	## nothing did. Public: the config-deploy Operation calls it when the
+	## last instance rolls over; the edge check runs first so a late-cycle
+	## change can never leave a half-applied graph.
+	var why: String = _config_change_reason(add_edges, remove_edges)
+	if why != "":
+		return why  # live race: queue-time check passed, design moved on
+	for e in remove_edges:
+		_design.remove_edge(str(e[0]), str(e[1]))
+	for e in add_edges:
+		_design.add_edge(str(e[0]), str(e[1]))  # reasons impossible here
+	for nid: String in set_config:
+		var kv: Dictionary = set_config[nid]
+		var cfg: Dictionary = _design.nodes[nid]["config"]
+		cfg.merge(kv)
+		if _sims[nid] is CacheSim and kv.has("pattern"):
+			(_sims[nid] as CacheSim).pattern = str(kv["pattern"])
+	return ""
 
 
 func _advance_operations() -> Dictionary:

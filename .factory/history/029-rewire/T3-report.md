@@ -1,0 +1,13 @@
+Status: done
+Gate: PASS (lint, test)
+## Changed
+- `sim/operations/config_deploy.gd` (+ `.uid` Godot wrote): new `ConfigDeploy extends Operation`, kind `"config_deploy"`. `start`/`advance`/`boot_remaining` are line-for-line `RollingDeploy` (same `BATCH_TICKS`), with `sim.apply_config_changes(...)` in place of `apply_release` via a shared `_land` helper: `""` → `phase = "in_rotation"`, non-`""` (design raced since queue) → `phase = "failed"` with nothing applied; either way the op ends, so it stays in `action_log` and replays match. `big_bang` calls `_land` in `start()` and is done the same tick. Only rolling/big_bang can reach the op (T1 refuses the rest at queue).
+- `sim/simulator.gd`: `_make_operation` — `elif` kind `"config_deploy"` → `ConfigDeploy.new(id, strategy (default "rolling"), batch (default 1), add_edges, remove_edges, set_config)` when `_sims.has(id)`.
+- `docs/03-simulation-model.md`: §7b table row after Canary — config deploy: edge + cache-pattern changes ride a rollout; rolling dips capacity one batch at a time and lands when the last batch returns, big bang lands at once; blue-green/canary refused at queue (a graph fact cannot split across pools).
+- `tests/sim/test_config_queue.gd`: T1's `test_valid_rewire_accepted` asserted `sim.operations.is_empty()` with comment "log-only until T3" — a placeholder for exactly this task. Updated to assert the live op (`size == 1`, kind `"config_deploy"`) instead. Not weakened: same queue → step flow, stronger assertion.
+## Tests
+- `test_rolling_config_deploy_lands_at_end` in `tests/sim/test_config_deploy.gd`: proves AC1 — 2-server app, batch 1: op live tick 1 with app rho ≈ 400/300 (one batch out) while edges still show `app>db` and no `app>cache`; edges unchanged through the tick-66 batch swap; at tick 131 op gone, `phase == "in_rotation"`, edges are `app>cache`/`cache>db` without `app>db`, cache `pattern == "read-through"`, app rho ≈ 400/600 (full pool back). Changes land as instances roll over, not at once, not mid-roll.
+- `test_big_bang_config_deploy_instant` in `tests/sim/test_config_deploy.gd`: after the first step following the queue the snapshot already shows the new graph and `sim.operations.is_empty()` (done inside `start()`).
+- Updated `test_valid_rewire_accepted` in `tests/sim/test_config_queue.gd`: queue-time acceptance now leads to a live `config_deploy` op.
+## Follow-ups
+- None out of scope left undone. Decision the packet didn't dictate: the T1 placeholder-assertion update above (the packet's "Do not touch" list didn't mention T1's test, but the full-suite gate fails without it and the comment marks it as T3's to replace).

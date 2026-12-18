@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": 29,
+  "slug": "rewire",
+  "title": "Change wiring live through a config deploy",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "1d91c8d03663c067ded850ee173b00727f4cdd2f",
+  "created": 1797483444.7389603,
+  "updated": 1797599191.2243943,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Validate a queued config_deploy against the design; queue_action returns the refusal reason",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "1946406438b3f1aa50ccc750be668173ea474565",
+      "note": "queue_action validates config_deploy and returns refusal reasons; refused actions never reach action_log; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Apply a config change set atomically: Simulator.apply_config_changes",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "8ebeed4318c100a6cf5e19f0c87362b9b1190ea6",
+      "note": "apply_config_changes added (reason-check → edges → config/pattern); 2/2 new tests pass, gate PASS; packet's atomic-test change set couldn't yield \"Cycle\" under T1 semantics — used a genuinely-cycling set, same assertions.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "ConfigDeploy rolls edge and pattern changes out over the pool",
+      "covers": "AC1",
+      "deps": "T1,T2",
+      "status": "verified",
+      "sha": "d8bf4d838b43b4f66345198fb4dfd79e45dcad16",
+      "note": "ConfigDeploy op rolls edge+pattern changes through rolling (lands tick 131 with pool back) and big bang (lands at once); dispatch + docs row added; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 4108.956611931,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.7403603,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.7454498,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.7481594,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797595081.3547118,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797596043.1061637,
+      "task": 3,
+      "kind": "task",
+      "msg": "added: ConfigDeploy rolls edge and pattern changes out over the pool"
+    },
+    {
+      "ts": 1797596107.0027897,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797596164.7169538,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797596241.1602888,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797596764.790097,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797596772.796931,
+      "task": 1,
+      "kind": "commit",
+      "msg": "19464064 3 files changed, 133 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797597121.036832,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797597126.9068725,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797597483.5827193,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797597493.3307571,
+      "task": 2,
+      "kind": "commit",
+      "msg": "8ebeed43 3 files changed, 88 insertions(+)"
+    },
+    {
+      "ts": 1797597848.7678175,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797597857.852467,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797598549.5820189,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797598554.036648,
+      "task": 3,
+      "kind": "commit",
+      "msg": "d8bf4d83 7 files changed, 173 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797599016.5360217,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797599023.762979,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797599023.765346,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797599183.8856916,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797599191.2255507,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
