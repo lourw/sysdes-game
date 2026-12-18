@@ -64,3 +64,13 @@ func crash_ended(id: String, tick: int) -> bool:
 		if str(c[0]) == id and int(c[2]) == tick:
 			return true
 	return false
+
+
+## End every crash window for node `id` at `tick` (failover: promoting the
+## standby ends the outage early). `end` moves to `tick` when tick < end,
+## so scale() stops returning 0.0 from `tick` on. Idempotent: a window that
+## already ended (end <= tick) is left alone.
+func consume_crash(id: String, tick: int) -> void:
+	for c in _crashes:
+		if str(c[0]) == id and tick < int(c[2]):
+			c[2] = tick

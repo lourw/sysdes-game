@@ -120,6 +120,15 @@ func add_server(id: String) -> void:
 	_sims[id].model.servers += 1
 
 
+func promote_standby(id: String) -> void:
+	## Failover done (docs/02 §Failover): the standby takes over the primary
+	## and the crash window ends at this tick, so writes recover even if the
+	## event's window would have run longer. Public: FailoverOperation calls
+	## it, keeping the invariant here.
+	(_sims[id] as DbSim).revive()
+	_events.consume_crash(id, tick)
+
+
 func move_servers(id: String, delta: int) -> int:
 	## Shift the node's pool by delta servers at no cost: a rolling dip
 	## changes capacity, never the bill (docs/02:128). Public: Operation
@@ -183,6 +192,21 @@ func step() -> Snapshot:
 				csim.crash()
 			elif _events.crash_ended(eid, snap.tick):
 				csim.revive()
+		var d: DbSim = _sims[eid] as DbSim
+		if d != null and d.is_primary():
+			# DB Primary crash edges (is_primary keeps ReplicaSim out):
+			# crash_started kills the pool and, with a standby, starts the
+			# automatic failover (docs/02 §Failover); crash_ended revives
+			# windows shorter than the promotion — safe revive plus the
+			# window consume mean the two edges cannot double-restore.
+			if _events.crash_started(eid, snap.tick):
+				d.crash()
+				if bool(_design.nodes[eid].get("standby", false)):
+					var op := FailoverOperation.new(eid)
+					op.start(self)
+					operations.append(op)
+			elif _events.crash_ended(eid, snap.tick):
+				d.revive()
 	var incoming: Dictionary = {}
 	var emitted: float = 0.0
 	for id in _design.nodes:

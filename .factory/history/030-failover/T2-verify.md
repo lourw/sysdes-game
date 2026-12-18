@@ -1,0 +1,10 @@
+Verdict: PASS
+
+## AC check
+- AC1: ✅ `test_failover_promotes_standby_after_30_ticks` drives a real Simulator with the packet's level/seed: db error_rate 0.0 at t99, 1.0 for t100..129, 0.0 at t130, one live op (`kind == "failover"`, `phase == "promoting"`) at t100, `operations.is_empty()` and `action_log.is_empty()` at end. Break promotion → t130 stays 1.0; skip op creation → size assert fails. `test_short_crash_window_no_double_restore` (duration 10) proves the two edges can't double-restore: rho ≈ 0.4 at t130 (unsafe revive would halve it to 0.2). Focused test and full gate (lint+test) pass.
+
+## Findings
+- [nit] `sim/events.gd:75-76`: `consume_crash` truncates every window with `tick < end`, including *future* windows (`start > tick`), so a level scheduling a second crash on the same db after the failover would silently lose it. Scenario: events [crash@100 dur 1200, crash@200 dur 5]; promotion at 130 ends both, crash@200 never fires. This is exactly what the packet specified ("end every crash window... `tick < end`"), so not blocking; consider `int(c[1]) <= tick and tick < int(c[2])` if future windows should survive.
+- [nit] `sim/components/db_sim.gd:48` / `replica_sim.gd:12`: packet prescribed a `_design.nodes[eid].type == "db"` guard in the event loop; builder instead added a polymorphic `is_primary()` and moved `crashed`/`crash()` up from ReplicaSim into DbSim. Functionally equivalent (replicas still take no failover edges; `app_sim.gd:77`'s `.crashed` access still resolves via inheritance; full suite passes), small scope deviation only.
+
+Notes (no action): builder correctly fixed two internal contradictions in the packet — `_started_at = sim.tick - 1` in `start()` (event edges run after `tick += 1`, so the packet's literal `sim.tick + 30` would give 31 erroring ticks, contradicting its own t130-recovery expectation), and the client error_rate assert is 2.0 not 1.0 (matches pre-existing `_backward_pass` semantics at `sim/simulator.gd:326`: amp-weighted `w_err / rate`, 200/100). No randomness, `sim/` purity held (RefCounted), static types, both `.uid` files committed, doc bullet added, sizes within budget, no debug leftovers.

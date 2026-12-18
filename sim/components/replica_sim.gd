@@ -5,12 +5,11 @@ extends DbSim
 ## read-only restriction is already enforced by `Router.ACCEPTS`, so this
 ## class adds no table overrides; extending DbSim is the point.
 ## Crash (docs/03 §7): capacity 0 like any server pool, so inbound reads
-## become drops via NodeModel.step's capacity-0 branch.
+## become drops via NodeModel.step's capacity-0 branch — DbSim's crash()
+## and `crashed` flag serve replicas too (app_sim routes around them).
 
 
-var crashed: bool = false
-
-
-func crash() -> void:
-	crashed = true
-	model.servers = 0
+func is_primary() -> bool:
+	## Replicas take no failover crash edges (docs/02 §Failover): their
+	## crash events act through capacity_scale only, as before.
+	return false

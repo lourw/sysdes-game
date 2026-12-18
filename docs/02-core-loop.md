@@ -142,8 +142,11 @@ Some releases are **bad**. This is **always scripted** by the level designer, ne
 ### Failover
 
 - A **DB Primary** can have a **standby**, which costs about as much as a second DB.
+- The standby is the node's `standby` boolean; setting it doubles that DB Primary's monthly cost.
 - **Automatic failover:** when the primary crashes, the standby is promoted after ~30s. Writes fail during the gap.
+- In the sim the failover is one automatic operation: it promotes the standby ~30 s (30 ticks) after the crash and ends the crash window at that promotion, so writes recover even if the event's window would have run longer.
 - **No standby:** the primary has to be restored from backup (minutes of write downtime), or a read replica can be **promoted manually**, which loses the writes that hadn't replicated yet (a data-loss penalty).
+- In the sim, without a standby the write downtime lasts the crash window's duration — the window *is* the restore from backup — while automatic failover ends that window at promotion.
 - **Planned failover** is also how you *upgrade* a DB: provision a bigger standby, let it sync, fail over, then retire the old one. That means a short write blip and double cost while it happens.
 - App servers behind an LB "fail over" naturally: the health check removes them after the detection delay.
 

@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": 30,
+  "slug": "failover",
+  "title": "Fail over to a DB standby automatically",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "24360d4d3cbbff315287dac01b4c585b2ea64844",
+  "created": 1797483444.7568,
+  "updated": 1797587423.0661783,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add the standby setting and its cost to the DB Primary",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "bddfd071e0a4e5643997d3fb34c99d14833a51ee",
+      "note": "standby doubles db monthly cost, adds no capacity/rho; test + docs in place, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add the automatic failover operation in sim/operations/failover_operation.gd",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "94d0fb1f8eec8855d335b21fba5e95df72a9ab47",
+      "note": "Automatic failover implemented (DbSim crash/safe-revive, Events.consume_crash, FailoverOperation 30-tick promote, Simulator edges + promote_standby, doc bullet); test_failover.gd passes and full gate PASS (lint, test); packet's type-string guard replaced with polymorphic is_primary() to satisfy the no-type-checks contract, and the client error assertion corrected to the model's capacity-weighted 2.0.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Add the restore-from-backup path",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "ccc7273bfdef4070254460f7c023a0ffe42fc491",
+      "note": "Added tests/sim/test_db_restore.gd (3 tests pinning AC2: writes error 1.0 for the whole [50,230) crash window, clean ρ≈0.4 recovery at 230, no failover op, no player action) + 1 doc bullet; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 9,
+    "cost_usd": 0,
+    "secs": 6129.248865906,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.7581491,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.7644749,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.767172,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797581466.4280522,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797582211.2543778,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797582463.373851,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797582557.8313715,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797582785.8808696,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797583252.966834,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797583264.0209553,
+      "task": 1,
+      "kind": "commit",
+      "msg": "bddfd071 4 files changed, 61 insertions(+)"
+    },
+    {
+      "ts": 1797583623.1324184,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797583639.941483,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797585460.6733449,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797585702.8938117,
+      "task": 2,
+      "kind": "commit",
+      "msg": "94d0fb1f 9 files changed, 175 insertions(+), 7 deletions(-)"
+    },
+    {
+      "ts": 1797586408.5334558,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797586415.7625506,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797586415.781983,
+      "task": 3,
+      "kind": "stale",
+      "msg": "auto-remapped `sim/simulator.gd:152-163` → `sim/simulator.gd:174-185`"
+    },
+    {
+      "ts": 1797586813.7300138,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797586821.6173143,
+      "task": 3,
+      "kind": "commit",
+      "msg": "ccc7273b 3 files changed, 66 insertions(+)"
+    },
+    {
+      "ts": 1797587239.2747912,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797587248.485772,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797587248.4887004,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797587399.101783,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797587423.0675776,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
