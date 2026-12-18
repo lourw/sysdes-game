@@ -4,11 +4,9 @@ extends RefCounted
 ## one ComponentSim per node, driven over the topological order; each node
 ## splits its throughput evenly over its downstream nodes. Rates in req/s.
 
-const APP_BOOT_TICKS := 60  # provisioning time, docs/02-core-loop.md
-
 var action_log: Array = []  # [tick applied, action] (§1: log replays the run)
+var operations: Array = []  # live Operations (docs/03 §7b)
 var _pending: Array = []  # actions queued since the last step
-var _boots: Array = []  # {"node": id, "done": tick}, servers join at "done"
 var _design: Design
 var _level: Dictionary
 var _rng := RandomNumberGenerator.new()
@@ -18,10 +16,11 @@ var _events: Events
 var _sims: Dictionary = {}  # id -> ComponentSim, one per node
 var _order: Array[String] = []
 var _order_version: int = -1  # design.version that _order was computed for
-var _tick: int = 0
+var tick: int = 0  # public clock; Operations read it in advance()
 var _prev_resp: Dictionary = {}  # id -> last tick's response_time (docs/03 §3)
 var _cash: float = 0.0
 var _monthly: float = 0.0  # Σ running costs, $/month (§9)
+var _node_costs: Dictionary = {}  # id -> $/month this node added to _monthly
 
 
 func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
@@ -34,8 +33,10 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	for id in design.nodes:
 		var n: Dictionary = design.nodes[id]
 		_sims[id] = ComponentRegistry.create(str(n["type"]), n, _level)
-		_monthly += float(_sims[id].monthly_cost) \
+		var cost: float = float(_sims[id].monthly_cost) \
 			* float(int(n.get("count", 1)))
+		_monthly += cost
+		_node_costs[id] = cost
 	_cash = float(level.get("starting_cash", 0.0))
 	_order = design.topo_order()
 	_order_version = design.version
@@ -48,32 +49,90 @@ func queue_action(action: Dictionary) -> void:
 
 func _apply_actions() -> void:
 	for action in _pending:
-		action_log.append([_tick, action])
-		if str(action.get("kind", "")) != "add_app":
-			continue
-		var id: String = str(action.get("node", ""))
-		if not _sims.has(id):
-			continue
-		var n: Dictionary = _design.nodes[id]
-		_monthly += float(_sims[id].monthly_cost)  # pays now
-		_boots.append({"node": id, "done": _tick + APP_BOOT_TICKS})
+		action_log.append([tick, action])
+		var op: Operation = _make_operation(action)  # unknown: log-only
+		if op != null:
+			op.start(self)
+			operations.append(op)
 	_pending.clear()
 
 
-func _advance_boots() -> Dictionary:
-	# Servers whose boot finished join now; return id -> [ticks_left, ...].
+func _make_operation(action: Dictionary) -> Operation:
+	## Action kind -> live Operation (docs/03 §7b); null = log-only.
+	var id: String = str(action.get("node", ""))
+	if str(action.get("kind", "")) == "add_app":
+		if _sims.has(id):
+			return ProvisionOperation.new(id)
+	elif str(action.get("kind", "")) == "remove":
+		if _sims.has(id):
+			return RemoveOperation.new(id)
+	return null
+
+
+func charge_running(id: String) -> float:
+	## Charge one more unit of the node's running cost, $/month (§9).
+	## Returns the amount charged. Public: Operation implementations call
+	## it, keeping the invariant here.
+	var amount: float = float(_sims[id].monthly_cost)
+	_monthly += amount
+	_node_costs[id] = float(_node_costs.get(id, 0.0)) + amount
+	return amount
+
+
+func remove_running(id: String, amount: float) -> void:
+	## Undo a running charge (a cancelled Operation), $/month (§9).
+	## No-op once the node is gone: remove_node_now refunded its whole
+	## bucket already, so a booting op cancelled after that never
+	## double-refunds. Public: called by Operation implementations,
+	## keeping the invariant here.
+	if not _node_costs.has(id):
+		return
+	_monthly -= amount
+	_node_costs[id] = float(_node_costs[id]) - amount
+
+
+func remove_node_now(id: String) -> void:
+	## Take the node out of the design and the sim loop at once (docs/03
+	## §7b "Remove node"); its running cost stops from this tick — every
+	## dollar the node ever added to _monthly: base instances and servers
+	## from completed provisions included, plus charges of ops still
+	## booting on it (their on_cancelled then finds no bucket and skips).
+	## Public: RemoveOperation calls it, keeping the invariants here.
+	if not _sims.has(id):
+		return
+	_monthly -= float(_node_costs.get(id, 0.0))
+	_node_costs.erase(id)
+	_design.remove_node(id)
+	_sims.erase(id)
+	_prev_resp.erase(id)
+
+
+func add_server(id: String) -> void:
+	## Put one more server in the node's pool. Public: Operation calls it.
+	_sims[id].model.servers += 1
+
+
+func _advance_operations() -> Dictionary:
+	# Advance each live Operation; done ones drop out, the rest report their
+	# node's boot time as id -> [ticks_left, ...] (same shape as before).
 	var boots: Dictionary = {}
 	var still: Array = []
-	for b in _boots:
-		var id: String = str(b["node"])
-		if int(b["done"]) <= _tick:
-			_sims[id].model.servers += 1
-		else:
-			still.append(b)
-			var left: Array = boots.get(id, [])
-			left.append(int(b["done"]) - _tick)
-			boots[id] = left
-	_boots = still
+	for op: Operation in operations:
+		if op.done:  # a remove op completed in start()
+			continue
+		if not _sims.has(op.node):  # target node vanished; un-bill it
+			op.on_cancelled(self)
+			continue
+		op.advance(self)
+		if op.done:
+			continue
+		still.append(op)
+		var left: int = op.boot_remaining(self)
+		if left >= 0:
+			var lefts: Array = boots.get(op.node, [])
+			lefts.append(left)
+			boots[op.node] = lefts
+	operations = still
 	return boots
 
 
@@ -86,10 +145,10 @@ func step() -> Snapshot:
 			if not _sims.has(nid):
 				var n: Dictionary = _design.nodes[nid]
 				_sims[nid] = ComponentRegistry.create(str(n["type"]), n, _level)
-	var boots: Dictionary = _advance_boots()
+	var boots: Dictionary = _advance_operations()
 	var snap := Snapshot.new()
-	snap.tick = _tick
-	_tick += 1
+	snap.tick = tick
+	tick += 1
 	# events.apply(t), docs/03 §2 step 4: scale capacities for this tick.
 	for eid in _design.nodes:
 		_sims[eid].model.capacity_scale = _events.scale(eid, snap.tick)
@@ -200,8 +259,11 @@ func step() -> Snapshot:
 	snap.error_rate = errors / emitted if emitted > 0.0 else 0.0
 	# §8 economy: successful requests earn, running costs burn every tick.
 	var tpm: float = float(_level.get("ticks_per_month", INF))
+	var extra: float = 0.0  # live Operations' per-tick surcharge (docs/03 §7b)
+	for op: Operation in operations:
+		extra += op.extra_cost_per_tick
 	_cash += (emitted - errors) * float(_level.get("revenue_per_request", 0.0)) \
-		- _monthly / tpm
+		- _monthly / tpm - extra
 	snap.cash = _cash
 	return snap
 

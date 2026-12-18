@@ -124,24 +124,29 @@ func test_cash_after_one_tick() -> void:
 	assert_almost_eq(s.cash, 1000.0 + 1.0 - 370.0 / 600.0, 0.0001)
 
 
-func test_new_app_serves_after_60_ticks() -> void:
-	# Queue add_app before tick 0: the extra server joins at the start of
-	# tick 60 (docs/02-core-loop.md), so ticks 0..59 run on 1 server.
+func test_new_app_serves_after_65_ticks() -> void:
+	# Queue add_app before tick 0: the extra server boots for 60 ticks, then
+	# the LB health check takes 5 more (docs/02-core-loop.md:116), so it
+	# joins at the start of tick 65 and ticks 0..64 run on 1 server.
 	var sim := Simulator.new(_one_app(), LEVEL, 12345)
 	sim.queue_action({"kind": "add_app", "node": "app"})
-	var s: Snapshot = sim.step()
-	assert_eq(s.nodes["app"]["booting"], [60])
+	var s: Snapshot = sim.step()  # tick 0
+	assert_eq(s.nodes["app"]["booting"], [65])
 	assert_almost_eq(float(s.nodes["app"]["rho"]), 400.0 / 300.0, 0.0001)
 	for i in range(58):  # ticks 1..58
 		s = sim.step()
-	assert_eq(s.nodes["app"]["booting"], [2])
-	s = sim.step()  # tick 59: last tick on one server, backlog +100 * 60
+	assert_eq(s.nodes["app"]["booting"], [7])
+	s = sim.step()  # tick 59
+	assert_eq(s.nodes["app"]["booting"], [6])
+	for i in range(60, 64):  # ticks 60..63: health check, still 1 server
+		s = sim.step()
+	s = sim.step()  # tick 64: last tick on one server, backlog +100 * 65
 	assert_eq(s.nodes["app"]["booting"], [1])
-	assert_almost_eq(float(s.nodes["app"]["backlog"]), 6000.0, 0.0001)
-	s = sim.step()  # tick 60: 2 servers, capacity 600
+	assert_almost_eq(float(s.nodes["app"]["backlog"]), 6500.0, 0.0001)
+	s = sim.step()  # tick 65: 2 servers, capacity 600
 	assert_eq(s.nodes["app"]["booting"], [])
 	assert_almost_eq(float(s.nodes["app"]["rho"]), 400.0 / 600.0, 0.0001)
-	assert_almost_eq(float(s.nodes["app"]["backlog"]), 5800.0, 0.0001)  # 6000 - 200
+	assert_almost_eq(float(s.nodes["app"]["backlog"]), 6300.0, 0.0001)  # 6500 - 200
 
 
 func test_booting_app_costs_money() -> void:

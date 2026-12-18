@@ -1,0 +1,85 @@
+extends GutTest
+
+## Remove node (docs/03 §7b): a queued remove action starts a one-tick
+## Operation that deletes the node from the live design at action-apply
+## time, so this tick's graph and costs exclude it (AC3).
+
+const LEVEL := {"curve": [[0, 100.0], [300, 100.0]], "read_share": 0.9,
+	"starting_cash": 1000.0, "revenue_per_request": 0.0,
+	"ticks_per_month": 600.0}
+
+
+func _client_app() -> Design:
+	# App S = $50/month → burn 50/600 per tick (client costs nothing).
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_edge("client", "app")
+	return d
+
+
+func test_remove_stops_cost_next_tick() -> void:
+	# AC3: tick 0 burns the App's 50/600; the remove applies at tick 1,
+	# so from that tick on nothing burns and the app leaves the snapshot.
+	var sim := Simulator.new(_client_app(), LEVEL, 12345)
+	var s0: Snapshot = sim.step()  # tick 0
+	assert_almost_eq(s0.cash, 1000.0 - 50.0 / 600.0, 0.0001)
+	sim.queue_action({"kind": "remove", "node": "app"})
+	var s1: Snapshot = sim.step()  # tick 1: node gone, cost stopped
+	assert_false(s1.nodes.has("app"))
+	assert_true(s1.nodes.has("client"))
+	assert_true(sim.operations.is_empty())  # one-tick op exits at once
+	assert_almost_eq(s1.cash, s0.cash, 0.0001)  # zero burn this tick
+	assert_eq(sim.action_log.size(), 1)
+	assert_eq(int(sim.action_log[0][0]), 1)
+	var s2: Snapshot = sim.step()  # tick 2: still free
+	assert_almost_eq(s2.cash, s1.cash, 0.0001)
+
+
+func test_remove_cancels_booting_provision() -> void:
+	# A booting server pays from order time; removing its node mid-boot
+	# must un-bill it too, so both $50 charges stop at tick 1.
+	var sim := Simulator.new(_client_app(), LEVEL, 12345)
+	sim.queue_action({"kind": "add_app", "node": "app"})
+	var s0: Snapshot = sim.step()  # tick 0: base 50 + booting 50
+	assert_almost_eq(s0.cash, 1000.0 - 100.0 / 600.0, 0.0001)
+	sim.queue_action({"kind": "remove", "node": "app"})
+	var s1: Snapshot = sim.step()  # tick 1: both charges reversed
+	assert_false(s1.nodes.has("app"))
+	assert_true(sim.operations.is_empty())
+	assert_almost_eq(s1.cash, s0.cash, 0.0001)
+	var s2: Snapshot = sim.step()  # tick 2
+	assert_almost_eq(s2.cash, s1.cash, 0.0001)
+
+
+func test_remove_after_completed_provision_stops_all_cost() -> void:
+	# A completed provision permanently added its server's cost to the
+	# node while the design count stayed 1; removing the node must stop
+	# that charge too, not leave a phantom burn (AC3).
+	var sim := Simulator.new(_client_app(), LEVEL, 12345)
+	sim.queue_action({"kind": "add_app", "node": "app"})
+	var s: Snapshot = sim.step()  # tick 0: base 50 + booting 50
+	assert_almost_eq(s.cash, 1000.0 - 100.0 / 600.0, 0.0001)
+	for i in range(65):  # ticks 1..65; the server joins rotation at 65
+		s = sim.step()
+	assert_true(sim.operations.is_empty())  # provision completed
+	assert_almost_eq(s.cash, 1000.0 - 66.0 * 100.0 / 600.0, 0.0001)
+	sim.queue_action({"kind": "remove", "node": "app"})
+	var nxt: Snapshot = sim.step()  # tick 66: node gone, all cost stopped
+	assert_false(nxt.nodes.has("app"))
+	assert_true(sim.operations.is_empty())
+	assert_almost_eq(nxt.cash, s.cash, 0.0001)  # no $100/600 leak
+	var s2: Snapshot = sim.step()  # tick 67: still free
+	assert_almost_eq(s2.cash, nxt.cash, 0.0001)
+
+
+func test_remove_unknown_node_is_log_only() -> void:
+	# Same policy as add_app on an unknown node: logged, no Operation,
+	# design unchanged.
+	var sim := Simulator.new(_client_app(), LEVEL, 12345)
+	sim.queue_action({"kind": "remove", "node": "nope"})
+	var s: Snapshot = sim.step()
+	assert_true(sim.operations.is_empty())
+	assert_true(s.nodes.has("client"))
+	assert_true(s.nodes.has("app"))
+	assert_eq(sim.action_log.size(), 1)

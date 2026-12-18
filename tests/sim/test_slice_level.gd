@@ -53,12 +53,14 @@ func test_three_apps_pass() -> void:
 	assert_true(bool(res["passed"]), str(res["reason"]))
 
 
-func test_one_app_scaled_in_time_passes() -> void:
-	# Two extra servers ordered at t=0 boot by t=60, before the curve
-	# outgrows one App S's 300 req/s at t=100.
+func test_scaled_in_time_passes() -> void:
+	# Two App S carry the opening climb (rho <= 0.44 until rotation); the
+	# third ordered at t=0 boots and passes its LB health check by t=65,
+	# long before the curve outgrows two App S' 600 req/s at t=400.
+	# (One App + orders at t=0 no longer fits: with the 65-tick boot the
+	# window at t=60 peaks at 152 ms, over the 150 ms target.)
 	var lv := _level()
-	var sim := Simulator.new(_design(1), lv, 12345)
-	sim.queue_action({"kind": "add_app", "node": "app"})
+	var sim := Simulator.new(_design(2), lv, 12345)
 	sim.queue_action({"kind": "add_app", "node": "app"})
 	var res: Dictionary = SliceResult.evaluate(_snaps(sim, lv), lv)
 	assert_true(bool(res["passed"]), str(res["reason"]))
