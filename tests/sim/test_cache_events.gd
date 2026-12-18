@@ -61,3 +61,39 @@ func test_cache_crash_thundering_herd() -> void:
 		"reads return to the cache")
 	assert_almost_eq(float(s.edges["app>db"]), 120.0, 0.0001,
 		"cold cache: full read load still on the DB")
+
+
+func test_rolling_deploy_during_a_crash_keeps_the_pool() -> void:
+	# Regression: a crash must never change the pool's server count, only
+	# zero its capacity. The old read-through crash() set servers to 0 and
+	# revive() restored them, so a rolling deploy that dipped the already-
+	# zeroed pool came back one server high, and a revive landing mid-dip
+	# pushed the count negative.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("cache", "cache", {"size": "S", "config": {"pattern": "read-through"}})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "app")
+	d.add_edge("app", "cache")
+	d.add_edge("cache", "db")
+	var level := {
+		"curve": [[0, 50.0], [300, 50.0]],
+		"read_share": 0.9,
+		"events": [{"kind": "crash", "node": "cache", "at": 2, "duration": 10}],
+	}
+	var sim := Simulator.new(d, level, 12345)
+	var cache: CacheSim = sim.component("cache") as CacheSim
+	# 5 steps: ticks 0..4, the crash window [2, 12) opens at tick 2.
+	for i in range(5):
+		var s: Snapshot = sim.step()
+		assert_true(cache.model.servers >= 0, "servers >= 0 at tick %d" % s.tick)
+	sim.queue_action({"kind": "deploy", "node": "cache", "strategy": "rolling",
+		"batch": 1, "release": {}})
+	for i in range(100):
+		var s: Snapshot = sim.step()
+		assert_true(cache.model.servers >= 0, "servers >= 0 at tick %d" % s.tick)
+		assert_true(int(s.nodes["cache"]["servers"]) >= 0,
+			"snap servers >= 0 at tick %d" % s.tick)
+	assert_eq(cache.model.servers, 1,
+		"pool intact: 1 server after a crash + rolling deploy overlap")

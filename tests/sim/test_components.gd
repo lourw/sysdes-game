@@ -98,13 +98,17 @@ func test_db_component_via_registry() -> void:
 
 
 func test_replica_crash_zeroes_capacity() -> void:
-	# Crash like any server pool (docs/03 §7): capacity 0 turns reads into
-	# drops via NodeModel's capacity-0 branch (node_model.gd:23-32).
+	# Crash like any server pool (docs/03 §7): crash() only sets the flag —
+	# the pool is never edited for a crash — and the simulator turns the
+	# flag into capacity 0, whose drops come from NodeModel's capacity-0
+	# branch (node_model.gd:23-32).
 	var r := ReplicaSim.new({"size": "S"}, {})
 	var before: Dictionary = r.model.step(100.0)
 	assert_eq(before["dropped"], 0.0, "healthy replica drops nothing")
 	r.crash()
 	assert_true(r.crashed, "crash sets the crashed flag")
+	assert_eq(r.model.servers, 1, "a crash never changes the pool")
+	r.model.capacity_scale = 0.0  # what Simulator.step does for a crashed node
 	var after: Dictionary = r.model.step(100.0)
 	assert_eq(after["dropped"], 100.0, "crashed replica drops everything")
 	assert_eq(after["throughput"], 0.0, "crashed replica has no throughput")

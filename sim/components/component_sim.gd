@@ -7,6 +7,9 @@ extends RefCounted
 var model: NodeModel  # queueing math for this node
 var base_latency: float = 0.01  # s, added to wait to report "latency"
 var monthly_cost: float = 0.0  # $/month per instance
+var crashed: bool = false  # crash flag (docs/03 §7): the ONE record of a
+# crash. Simulator.step turns it into zero capacity; nothing edits
+# `servers` for a crash, so Operations own the pool alone.
 var _max_conc: int = 0  # node prop max_concurrency; 0 = unlimited (docs/03 §3)
 
 
@@ -63,6 +66,19 @@ func health_ticks() -> int:
 
 func on_server_joined() -> void:
 	pass  # called by Simulator.add_server after the pool grew
+
+
+func crash() -> void:
+	## Crash (docs/03 §7): flag only — the simulator zeroes capacity from
+	## the flag; CacheSim overrides to also reset warmth.
+	crashed = true
+
+
+func revive() -> void:
+	## Crash window over: safe revive, a no-op on a healthy node, so the
+	## failover promotion and the crash_ended edge cannot double-restore.
+	if crashed:
+		crashed = false
 
 
 func report(_metrics: Dictionary) -> Dictionary:

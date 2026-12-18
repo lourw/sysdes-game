@@ -73,6 +73,38 @@ func test_reads_return_to_primary_when_all_replicas_down() -> void:
 	assert_eq(float(s.error_rate), 0.0, "all replicas down degrades, never errors")
 
 
+func test_crash_event_routes_reads_to_the_other_replica() -> void:
+	# The crash arrives as a level event, not a hand-set flag: r1 goes
+	# down at tick 5 for 100 ticks. 400 req/s at read_share 0.9: reads
+	# 400 x 0.9 = 360 all to r2 (S replica, mu 500), writes
+	# 400 x 3 x 0.1 = 120 to the primary; App L (mu 1500) is unsaturated.
+	var level := {
+		"curve": [[0, 400.0], [300, 400.0]],
+		"read_share": 0.9,
+		"events": [{"kind": "crash", "node": "r1", "at": 5, "duration": 100}],
+	}
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "L"})
+	d.add_node("db", "db", {"size": "L"})
+	d.add_edge("client", "app")
+	d.add_edge("app", "db")
+	for r in ["r1", "r2"]:
+		d.add_node(r, "replica", {"size": "S"})
+		d.add_edge("app", r)
+	var sim := Simulator.new(d, level, 12345)
+	var s: Snapshot = sim.step()  # tick 0
+	for i in range(1, 40):
+		s = sim.step()  # through tick 39, deep inside r1's window
+	assert_eq(float(s.edges["app>r1"]), 0.0, "the crash event bypasses r1")
+	assert_almost_eq(float(s.edges["app>r2"]), 360.0, 0.0001,
+		"the healthy replica takes all reads")
+	assert_almost_eq(float(s.edges["app>db"]), 120.0, 0.0001,
+		"writes (3 x 0.1 x 400) stay on the primary")
+	assert_eq(float(s.error_rate), 0.0,
+		"routing around an event-crashed replica costs no errors")
+
+
 func test_replica_saturates_like_any_pool() -> void:
 	# Same tables as the DB (docs/03 §9): an S replica is 1 server at
 	# mu 500, so 600 in gives rho 1.2 and a queue that grows 100/tick.

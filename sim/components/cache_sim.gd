@@ -8,11 +8,9 @@ extends ComponentSim
 
 
 var warmth: float = 0.0  # 0 cold .. 1 fully warm
-var crashed: bool = false
 var pattern: String
 var _mass: float  # cached popularity mass, from held buckets
 var _fill_rate: float  # warmth gained per missed req/s
-var _crash_servers: int = 0  # servers to restore on revive (read-through)
 
 
 func _init(node: Dictionary, level: Dictionary) -> void:
@@ -69,24 +67,15 @@ func warm(in_rate: float) -> void:
 	warmth = minf(1.0, warmth + _fill_rate * in_rate * miss_fraction())
 
 
-## Crash (docs/03 §7): capacity 0 + warmth reset. With read-through the
-## dead cache also blocks reads (docs/03 Cache row): zero servers turns
-## its inbound reads into drops (errors). Cache-aside keeps absorbing —
-## the App bypasses it instead.
+## Crash (docs/03 §7): capacity 0 (from the flag the simulator zeroes) +
+## warmth reset. With read-through the dead cache also blocks reads
+## (docs/03 Cache row): zero capacity turns its inbound reads into drops
+## (errors). Cache-aside keeps absorbing — the App bypasses it instead.
+## Revive is the base one: back in service, but cold — warmth stays 0, so
+## callers see the thundering herd while it re-warms.
 func crash() -> void:
-	crashed = true
+	super.crash()
 	warmth = 0.0
-	if pattern == "read-through" and model.servers > 0:
-		_crash_servers = model.servers
-		model.servers = 0
-
-
-## Crash window over (docs/03 §7): back in service, but cold —
-## warmth stays 0, so callers see the thundering herd while it re-warms.
-func revive() -> void:
-	crashed = false
-	if pattern == "read-through" and model.servers == 0:
-		model.servers = _crash_servers
 
 
 ## Cache-aside absorbs all reads (a sink); read-through forwards its

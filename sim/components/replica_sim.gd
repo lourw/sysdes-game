@@ -4,12 +4,15 @@ extends DbSim
 ## as DB size"); §5 Read Replica row says same as DB, reads only — the
 ## read-only restriction is already enforced by `Router.ACCEPTS`, so this
 ## class adds no table overrides; extending DbSim is the point.
-## Crash (docs/03 §7): capacity 0 like any server pool, so inbound reads
-## become drops via NodeModel.step's capacity-0 branch — DbSim's crash()
-## and `crashed` flag serve replicas too (app_sim routes around them).
+## Crash (docs/03 §7): replicas take the same crash edges as every other
+## component — the generic crash()/revive() path in simulator.gd sets the
+## base `crashed` flag. App's _replica_split then routes reads around a
+## crashed replica (inbound 0, no drops); the capacity-0 branch is the
+## backstop for traffic that still arrives.
 
 
 func is_primary() -> bool:
-	## Replicas take no failover crash edges (docs/02 §Failover): their
-	## crash events act through capacity_scale only, as before.
+	## Replicas never start a failover (docs/02 §Failover): only a DB
+	## Primary with a standby does. Crash edges still reach replicas
+	## through the generic path in simulator.gd.
 	return false

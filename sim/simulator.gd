@@ -365,33 +365,31 @@ func step() -> Snapshot:
 	var snap := Snapshot.new()
 	snap.tick = tick
 	tick += 1
-	# events.apply(t), docs/03 §2 step 4: scale capacities for this tick.
+	# events.apply(t), docs/03 §2 step 4: crash edges first, then this
+	# tick's capacity. A crash is a flag on the component (never a server
+	# count), so the flag turns capacity to 0; else the events' scale
+	# (crash windows, degrade factors).
 	for eid in _design.nodes:
-		_sims[eid].model.capacity_scale = _events.scale(eid, snap.tick)
-		var csim: CacheSim = _sims[eid] as CacheSim
-		if csim != null:
-			# Crash edges on the window bounds; runs before the forward
-			# loop, so the App bypasses the cache on the first crashed
-			# tick and revives it (cold) the tick the window ends.
-			if _events.crash_started(eid, snap.tick):
-				csim.crash()
-			elif _events.crash_ended(eid, snap.tick):
-				csim.revive()
-		var d: DbSim = _sims[eid] as DbSim
-		if d != null and d.is_primary():
-			# DB Primary crash edges (is_primary keeps ReplicaSim out):
-			# crash_started kills the pool and, with a standby, starts the
-			# automatic failover (docs/02 §Failover); crash_ended revives
-			# windows shorter than the promotion — safe revive plus the
-			# window consume mean the two edges cannot double-restore.
-			if _events.crash_started(eid, snap.tick):
-				d.crash()
-				if bool(_design.nodes[eid].get("standby", false)):
-					var op := FailoverOperation.new(eid)
-					op.start(self)
-					operations.append(op)
-			elif _events.crash_ended(eid, snap.tick):
-				d.revive()
+		var comp: ComponentSim = _sims[eid]
+		# Crash edges on the window bounds; runs before the forward
+		# loop, so the App bypasses the cache on the first crashed
+		# tick and revives it (cold) the tick the window ends. For a
+		# DB Primary with a standby, crash_started also starts the
+		# automatic failover (docs/02 §Failover); crash_ended revives
+		# windows shorter than the promotion — safe revive plus the
+		# window consume mean the two edges cannot double-restore.
+		if _events.crash_started(eid, snap.tick):
+			comp.crash()
+			var d: DbSim = comp as DbSim
+			if d != null and d.is_primary() \
+					and bool(_design.nodes[eid].get("standby", false)):
+				var op := FailoverOperation.new(eid)
+				op.start(self)
+				operations.append(op)
+		elif _events.crash_ended(eid, snap.tick):
+			comp.revive()
+		comp.model.capacity_scale = \
+			0.0 if comp.crashed else _events.scale(eid, snap.tick)
 	var incoming: Dictionary = {}
 	var emitted: float = 0.0
 	for id in _design.nodes:
@@ -423,7 +421,7 @@ func step() -> Snapshot:
 			cap = float(mc) * float(sim.model.servers) / prev_rt
 		var res: Dictionary = sim.model.step(in_rate, 1.0, cap)
 		res["effective_capacity"] = cap
-		res["healthy"] = true
+		res["healthy"] = not sim.crashed  # honest flag (docs/03 §7)
 		res["servers"] = sim.model.servers  # live pool (docs/03:212)
 		res["booting"] = boots.get(id, [])
 		res["latency"] = sim.base_latency + float(res["wait"])

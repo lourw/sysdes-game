@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "id": 100,
+  "slug": "track-crashed-components-in-one-place",
+  "title": "Track crashed components in one place",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "9eed28866325bc9a76040d05b11dc889678831b1",
+  "created": 1797613493.3536477,
+  "updated": 1797625007.2403479,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Make a crash a flag on ComponentSim instead of a server count",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "6d2ebc7ad95b9732038fad94fd4d5b49d613f13e",
+      "note": "Crash is now a ComponentSim flag zeroed by capacity_scale in step(); pool edits removed; regression test added; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Send crash events to every component and report health",
+      "covers": "AC2,AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "37bcca37a6ae5067c6a3457278111de8ba8910a0",
+      "note": "healthy now follows the crash flag; event-crashed replica bypass verified by new tests; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 3422.790004969,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.3548388,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.3993704,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797613504.699355,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613504.995761,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797621583.854481,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797622605.4670124,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797622620.3788157,
+      "task": 1,
+      "kind": "commit",
+      "msg": "6d2ebc7a 7 files changed, 96 insertions(+), 65 deletions(-)"
+    },
+    {
+      "ts": 1797623493.839832,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797623502.8118556,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797624133.9717023,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797624147.387185,
+      "task": 2,
+      "kind": "commit",
+      "msg": "37bcca37 5 files changed, 62 insertions(+), 9 deletions(-)"
+    },
+    {
+      "ts": 1797624696.3340497,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797624706.0311372,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797624706.033468,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797625000.3543072,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797625007.241468,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

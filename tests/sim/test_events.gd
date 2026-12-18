@@ -70,6 +70,23 @@ func test_crash_errors_then_recovers() -> void:
 	assert_almost_eq(float(s.nodes["db"]["throughput"]), 100.0, 0.0001)
 
 
+func test_healthy_follows_the_crash_window() -> void:
+	# Snapshot honesty: nodes["id"]["healthy"] is false exactly while
+	# the component is crashed — the window [5, 14] here.
+	var sim := Simulator.new(_one_app(), CRASH_LEVEL, 12345)
+	var s: Snapshot = sim.step()  # tick 0
+	for i in range(1, 5):
+		s = sim.step()
+	assert_true(bool(s.nodes["db"]["healthy"]), "healthy on tick 4")
+	for i in range(5, 15):
+		s = sim.step()
+		assert_false(bool(s.nodes["db"]["healthy"]), "unhealthy on tick %d" % i)
+		assert_true(bool(s.nodes["app"]["healthy"]),
+			"the untouched app stays healthy on tick %d" % i)
+	s = sim.step()  # tick 15: crash_ended revived the db
+	assert_true(bool(s.nodes["db"]["healthy"]), "healthy again on tick 15")
+
+
 func test_degrade_cuts_capacity() -> void:
 	var level := {
 		"curve": [[0, 100.0], [300, 100.0]],
