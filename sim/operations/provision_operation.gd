@@ -12,6 +12,8 @@ const TOTAL_TICKS := BOOT_TICKS + HEALTH_CHECK_TICKS
 var _started_at := 0
 var _done_at := 0  # tick the server joins rotation, spans both phases
 var _charged := 0.0  # running cost added at start, reversed on cancel
+var _boot := BOOT_TICKS  # per-type boot time, read from the component
+var _health := HEALTH_CHECK_TICKS  # per-type LB detection delay
 
 
 func _init(node_id: String) -> void:
@@ -22,14 +24,18 @@ func _init(node_id: String) -> void:
 
 func start(sim: Simulator) -> void:
 	_started_at = sim.tick
-	_done_at = sim.tick + TOTAL_TICKS
+	var c: ComponentSim = sim.component(node)
+	if c != null:  # per-type times (docs/02:112-121)
+		_boot = c.boot_ticks()
+		_health = c.health_ticks()
+	_done_at = sim.tick + _boot + _health
 	_charged = sim.charge_running(node)  # pays from order time (docs/03 §7b)
 
 
 func advance(sim: Simulator) -> void:
-	progress = clampf(float(sim.tick - _started_at) / float(TOTAL_TICKS), 0.0, 1.0)
+	progress = clampf(float(sim.tick - _started_at) / float(_boot + _health), 0.0, 1.0)
 	if sim.tick < _done_at:
-		if phase == "booting" and sim.tick >= _started_at + BOOT_TICKS:
+		if phase == "booting" and sim.tick >= _started_at + _boot:
 			phase = "health_check"  # booted; LB detection delay runs (docs/03:284)
 		return
 	phase = "in_rotation"

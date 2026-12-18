@@ -16,5 +16,13 @@ func _mu(node: Dictionary) -> float:
 	return 400.0 / maxf(1.0, float(node.get("work", 1)))
 
 
+func boot_ticks() -> int:
+	return 45  # docs/02:120
+
+
+func health_ticks() -> int:
+	return 0  # joins rotation straight after boot (docs/03:296)
+
+
 func forward_classes() -> Array[String]:
 	return ["write"]  # the job's work goes to the DB

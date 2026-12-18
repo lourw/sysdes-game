@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "id": 24,
+  "slug": "provkinds",
+  "title": "Give caches, replicas and queues their own provisioning",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "8c92e15d4fa7c1cd7e03f4cea289faed6827dd5d",
+  "created": 1797483444.6461961,
+  "updated": 1797595064.5141757,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Set provision times and cold start per component type",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "4227d3eddfce01222c8c4aa3423f10749e6027cf",
+      "note": "Per-type boot/health ticks via ComponentSim virtuals + cold-cache dilution hook in add_server; 3 new tests green, full gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add the replica syncing phase with extra primary load",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "9c31dfc1ab713f657ec6e73d7bd4fa0e9099d348",
+      "note": "Replica provisioning now has a 120s syncing phase adding 20% of primary capacity as internal read load; joins the pool only on completion — gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 6,
+    "cost_usd": 0,
+    "secs": 6405.25176325,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.6475763,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.653114,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.6558435,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797588658.5676165,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797591779.8301053,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797591887.0355587,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797592627.6602793,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797592635.5036821,
+      "task": 1,
+      "kind": "commit",
+      "msg": "4227d3ed 9 files changed, 148 insertions(+), 4 deletions(-)"
+    },
+    {
+      "ts": 1797593374.1827495,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797593379.8192806,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797594259.6242332,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797594278.7493753,
+      "task": 2,
+      "kind": "commit",
+      "msg": "9c31dfc1 7 files changed, 155 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797594805.167815,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797594811.7104833,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797594811.712922,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797595050.6072757,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797595064.5152888,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

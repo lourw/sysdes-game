@@ -62,6 +62,10 @@ func _make_operation(action: Dictionary) -> Operation:
 	var id: String = str(action.get("node", ""))
 	if str(action.get("kind", "")) == "add_app":
 		if _sims.has(id):
+			if _sims[id] is ReplicaSim:
+				# A replica server syncs from the primary instead of
+				# plain-booting (docs/03 §7b "New read replica").
+				return ReplicaSyncOperation.new(id, _find_primary())
 			return ProvisionOperation.new(id)
 	elif str(action.get("kind", "")) == "remove":
 		if _sims.has(id):
@@ -91,6 +95,23 @@ func _make_operation(action: Dictionary) -> Operation:
 				bg.rollback(self)
 				break
 	return null
+
+
+func component(id: String) -> ComponentSim:
+	## The live ComponentSim for a node id, or null when unknown. Public:
+	## Operation implementations read per-type behavior through it.
+	var c: ComponentSim = _sims.get(id)
+	return c
+
+
+func _find_primary() -> String:
+	## Id of the DB Primary in the graph ("" when none): the first DbSim
+	## answering is_primary() — ReplicaSim answers false (docs/02 §Failover).
+	for sid: String in _sims:
+		var d: DbSim = _sims[sid] as DbSim
+		if d != null and d.is_primary():
+			return sid
+	return ""
 
 
 func charge_running(id: String) -> float:
@@ -134,6 +155,7 @@ func remove_node_now(id: String) -> void:
 func add_server(id: String) -> void:
 	## Put one more server in the node's pool. Public: Operation calls it.
 	_sims[id].model.servers += 1
+	_sims[id].on_server_joined()
 
 
 func promote_standby(id: String) -> void:
@@ -242,6 +264,15 @@ func step() -> Snapshot:
 		if src.is_source():
 			incoming[id] = src.source_rate(snap.tick, _traffic)
 			emitted += incoming[id]
+	# Extra load from live Operations (replica sync reading from the
+	# primary, docs/03 §7b): internal replication traffic, so it goes into
+	# incoming but never into emitted.
+	for op: Operation in operations:
+		if op.done:
+			continue
+		var loads: Dictionary = op.extra_load(self)
+		for nid: String in loads:
+			incoming[nid] = float(incoming.get(nid, 0.0)) + float(loads[nid])
 	var errors: float = 0.0
 	for id in _order:
 		var sim: ComponentSim = _sims[id]

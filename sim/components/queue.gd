@@ -18,6 +18,14 @@ func _mu(node: Dictionary) -> float:
 	return 20000.0  # msg/s per instance; size is ignored, like lb
 
 
+func boot_ticks() -> int:
+	return 45  # docs/02:120
+
+
+func health_ticks() -> int:
+	return 0  # joins rotation straight after boot (docs/03:296)
+
+
 func decouples_callers() -> bool:
 	return true  # the ack is the response; what follows is lag, not rt (docs/03 §3)
 

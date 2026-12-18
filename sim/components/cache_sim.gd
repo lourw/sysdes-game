@@ -33,6 +33,22 @@ func _mu(_node: Dictionary) -> float:
 	return 50000.0  # all sizes (docs/03 §9)
 
 
+func boot_ticks() -> int:
+	return 30  # docs/02:117
+
+
+func health_ticks() -> int:
+	return 0  # docs/03:296: no LB health check for caches
+
+
+## A new cache server joins cold (docs/03 "New cache" row): it holds nothing
+## cached, so the pool's warmth spreads x (n-1)/n and it adds no cached
+## content at first. Warms via warm().
+func on_server_joined() -> void:
+	if model.servers > 1:
+		warmth *= float(model.servers - 1) / float(model.servers)
+
+
 func cached_mass() -> float:
 	return _mass
 

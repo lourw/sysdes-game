@@ -53,6 +53,18 @@ func warm(_in_rate: float) -> void:
 	pass  # only caches care (docs/03 §Cache row)
 
 
+func boot_ticks() -> int:
+	return 60  # provisioning time (docs/02:116); cache/queue/worker override
+
+
+func health_ticks() -> int:
+	return 5  # LB detection delay (docs/03:296); 0 = joins right after boot
+
+
+func on_server_joined() -> void:
+	pass  # called by Simulator.add_server after the pool grew
+
+
 func report(_metrics: Dictionary) -> Dictionary:
 	return {}  # per-tick extras merged into the snapshot's node dict;
 	# _metrics is this tick's model.step() result; only metered components override

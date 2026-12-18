@@ -293,8 +293,8 @@ How each operation shows up in the model, using only the mechanics from §3–§
 |---|---|
 | **Provision node** | A node exists but is `booting` (capacity 0, receives no traffic, **still costs money**). Then `health_check` (the LB detection delay), then in rotation. |
 | **Remove node** | Queued action starts a one-tick Operation: the node and its edges leave the graph and its running cost stops from that tick; servers still booting on it are cancelled and un-billed. |
-| **New cache** | In rotation immediately, but `warmth = 0`, so it adds little at first. Warms via §5. |
-| **New read replica** | `syncing` phase: adds read load to the primary (`+X% of primary capacity`) until progress reaches 1. Only then does it accept reads. |
+| **New cache** | Boots 30 s with no health check, then the new server joins cold — pool warmth spreads x (n-1)/n — so it adds little at first. Warms via §5. |
+| **New read replica** | `syncing` phase for 120 s: adds read load to the primary (`+20% of the primary's capacity (servers x mu)`) until progress reaches 1. Only then does it accept reads. |
 | **Rolling deploy** | Each batch: those instances go `draining` (capacity 0) → `booting` → back in. Pool capacity dips by one batch at a time. |
 | **Blue-green deploy** | A second pool is provisioned at full cost. At the switch, the LB moves 100% of traffic to it in one tick. Rollback = switch back. |
 | **Canary deploy** | The LB split becomes weighted (5% / 25% / 100%) between old and new pools (sim: one mixed pool, per-server mu = (1-w) x mu_old + w x mu_new; each stage lasts one 65-tick window; a player halt_deploy restores the old mu the same tick) |

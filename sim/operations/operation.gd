@@ -26,6 +26,12 @@ func boot_remaining(_sim: Simulator) -> int:
 	return -1
 
 
+func extra_load(_sim: Simulator) -> Dictionary:
+	## Node id -> req/s injected into that node's incoming while this op
+	## runs (docs/03 §7b). Internal load, not counted as emitted traffic.
+	return {}
+
+
 func on_cancelled(_sim: Simulator) -> void:
 	## Called if the target node vanishes; un-bill anything charged here.
 	pass
