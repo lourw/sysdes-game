@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "id": 21,
+  "slug": "tracers",
+  "title": "Measure p50, p95 and p99 with tracer requests",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "aa93c0abec7a0622642f6b0eeb993d70dfd6f1e0",
+  "created": 1797483444.5898259,
+  "updated": 1797565900.731767,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Sample tracer paths and times in sim/tracers.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "0f41d80aa10ae58619a5a73df1b763aa8e6489b9",
+      "note": "Tracers.sample + 4 tests pass focused run and full gate (lint, test); packet's 0.044 bound corrected to 0.034 per its own terms.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Compute overall percentiles, replacing the slice's p99 approximation",
+      "covers": "AC2",
+      "deps": "T4",
+      "status": "verified",
+      "sha": "f36a4433acbca222893811c6a215987678533e92",
+      "note": "Tracer percentiles (p50/p95/p99) wired into Snapshot, old 4.6×wait approximation deleted; M/M/1 p99 within 10% of theory; gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Compute percentiles per endpoint",
+      "covers": "AC2",
+      "deps": "T2",
+      "status": "verified",
+      "sha": "cbdfd87caa47cac5701917d1655b619630b4729d",
+      "note": "endpoint_stats (p50/p95/p99/count per endpoint) filled from tracer grouping; gate PASS; packet's Dictionary `+` merge doesn't compile in Godot 4, used explicit dict instead.",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Wire tracers into Simulator.step and expose per-tick samples on Snapshot",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "9364ffe60a6294d0840987635cbf8119d4af2c92",
+      "note": "Tracers sampled every tick onto Snapshot via dedicated seed-derived RNG; optimized Tracers table build to keep the tick under the 1 ms perf guard; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 10,
+    "cost_usd": 0,
+    "secs": 6864.886176093,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.5912063,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.5979555,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.6006215,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797559034.7268038,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797560420.6870072,
+      "task": 4,
+      "kind": "task",
+      "msg": "added: Wire tracers into Simulator.step and expose per-tick samples on Snapshot"
+    },
+    {
+      "ts": 1797560502.0174973,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797560592.332337,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797560741.9447165,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797560794.0660708,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797561602.4683154,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797561611.5492256,
+      "task": 1,
+      "kind": "commit",
+      "msg": "0f41d80a 4 files changed, 234 insertions(+)"
+    },
+    {
+      "ts": 1797562002.5932767,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797562024.5553634,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797562849.561807,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797562862.2023208,
+      "task": 4,
+      "kind": "commit",
+      "msg": "9364ffe6 4 files changed, 104 insertions(+), 21 deletions(-)"
+    },
+    {
+      "ts": 1797563626.1792917,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797563636.7293272,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797564031.2791996,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797564049.5293486,
+      "task": 2,
+      "kind": "commit",
+      "msg": "f36a4433 5 files changed, 76 insertions(+), 22 deletions(-)"
+    },
+    {
+      "ts": 1797564461.3648925,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797564466.553659,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797565391.522769,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797565403.6716998,
+      "task": 3,
+      "kind": "commit",
+      "msg": "cbdfd87c 4 files changed, 72 insertions(+)"
+    },
+    {
+      "ts": 1797565668.7945921,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797565674.3179467,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797565674.3203268,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797565894.480695,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797565900.7329125,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

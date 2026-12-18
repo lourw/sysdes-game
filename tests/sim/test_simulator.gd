@@ -84,15 +84,20 @@ func test_snapshot_has_all_metrics() -> void:
 	# Every edge carries its req/s rate.
 	for key in ["client>lb", "lb>app0", "lb>app1", "app0>db", "app1>db"]:
 		assert_true(s.edges.has(key), "missing edge %s" % key)
-	# p99 = slowest path of (base + 4.6 * wait):
-	# client 0 + lb 0.001 + app 0.02 + 4.6*0.006667 + db 0.01 + 4.6*0.000556.
-	assert_almost_eq(s.p99, 0.0642, 0.001)
+	# p50/p95/p99 are nearest-rank percentiles of the tick's 200 tracer
+	# totals (docs/03 §6). Constant path = lb 0.001 + app 0.02 + db 0.01
+	# + 3 edges × 0.001 = 0.044 s, plus an exponential wait (mean 0.0067 s)
+	# on the app, so p99 sits above 0.044 and well under 0.25.
+	assert_true(s.p50 <= s.p95 and s.p95 <= s.p99, "percentiles not ordered")
+	assert_between(s.p99, 0.04, 0.25)
 	assert_almost_eq(s.error_rate, 0.0, 0.0001)
 	assert_eq(s.cash, 0.0)
 	var d := s.to_dict()
 	assert_eq(int(d["tick"]), 0)
 	assert_eq(d["nodes"], s.nodes)
 	assert_eq(d["edges"], s.edges)
+	assert_eq(d["p50"], s.p50)
+	assert_eq(d["p95"], s.p95)
 	assert_eq(d["p99"], s.p99)
 	assert_eq(d["error_rate"], s.error_rate)
 	assert_eq(d["cash"], s.cash)

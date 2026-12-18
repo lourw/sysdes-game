@@ -242,6 +242,10 @@ Mean latency per node is computed by the flow model. For **p99** and visuals, we
 - At each node, the tracer's time = `service + random wait`. The wait is drawn from an exponential distribution with the node's mean `wait` (the standard M/M/c shape).
 - Add the network latency of each edge: **1ms** within a region, **80–150ms** across regions (Global levels).
 - p50, p95 and p99 per tick come from the 200 tracer totals. Tracers over the timeout count as timeouts.
+- The same three percentiles are also reported **per endpoint**: each tracer already
+  draws an endpoint from the level's `endpoints` shares, so grouping that tick's
+  totals by that draw gives `endpoint_stats` (name -> p50, p95, p99 and `count`).
+  Endpoints that drew no tracers in a tick are simply absent.
 
 That's 200 × ~6 hops × 900 ticks ≈ 1M cheap operations per run, which is fine for GDScript. The same tracers drive the **dots on screen**, so what players see matches what's scored.
 

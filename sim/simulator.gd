@@ -12,6 +12,7 @@ var _boots: Array = []  # {"node": id, "done": tick}, servers join at "done"
 var _design: Design
 var _level: Dictionary
 var _rng := RandomNumberGenerator.new()
+var _tracer_rng := RandomNumberGenerator.new()  # tracer draws' own stream
 var _traffic: Traffic
 var _sims: Dictionary = {}  # id -> ComponentSim, one per node
 var _order: Array[String] = []
@@ -26,6 +27,7 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	_design = design
 	_level = level
 	_rng.seed = rng_seed
+	_tracer_rng.seed = rng_seed ^ 0x54524143  # own stream derived from the run seed (spec constraint)
 	_traffic = Traffic.new(level, rng_seed)
 	for id in design.nodes:
 		var n: Dictionary = design.nodes[id]
@@ -137,12 +139,46 @@ func step() -> Snapshot:
 				incoming[d] = float(incoming.get(d, 0.0)) + rate
 		sim.warm(in_rate)  # once per node, sinks included
 	_backward_pass(snap)
+	# §6 tracers: sample after the backward pass, when nodes carry "wait"
+	# and edges carry the flow split. Own RNG stream → draws never shift
+	# the Traffic or node streams (deterministic replays hold).
+	var tracers: Dictionary = Tracers.sample(
+		_design, _sims, snap.nodes, snap.edges,
+		_level.get("endpoints", []), _tracer_rng)
+	snap.tracer_totals = tracers["totals"]
+	snap.tracer_endpoints = tracers["endpoints"]
+	snap.tracer_visits = tracers["visits"]
+	# Headline percentiles come from this tick's tracer totals (docs/03 §6),
+	# replacing the old "4.6 × wait along the slowest path" approximation.
+	var p: Dictionary = Tracers.percentiles(snap.tracer_totals)
+	snap.p50 = float(p["p50"])
+	snap.p95 = float(p["p95"])
+	snap.p99 = float(p["p99"])
+	# Per-endpoint percentiles (docs/03 §6): group this tick's tracer totals
+	# by the endpoint index drawn at sample time — no re-draws, no RNG use.
+	var eps: Array = _level.get("endpoints", [])
+	if not eps.is_empty():
+		var by_ep: Array = []
+		for i in range(eps.size()):
+			by_ep.append([] as Array)
+		for i in range(snap.tracer_endpoints.size()):
+			var e_idx: int = int(snap.tracer_endpoints[i])
+			if e_idx >= 0:
+				(by_ep[e_idx] as Array).append(snap.tracer_totals[i])
+		for i in range(eps.size()):
+			var values: Array = by_ep[i]
+			if values.is_empty():  # no tracers for this endpoint this tick
+				continue
+			var pe: Dictionary = Tracers.percentiles(values)
+			snap.endpoint_stats[str(eps[i]["name"])] = {
+				"p50": pe["p50"], "p95": pe["p95"], "p99": pe["p99"],
+				"count": values.size(),
+			}
 	# Next tick's backpressure cap reads this tick's response times (docs/03 §3).
 	_prev_resp.clear()
 	for nid in snap.nodes:
 		_prev_resp[nid] = float(snap.nodes[nid]["response_time"])
 	snap.error_rate = errors / emitted if emitted > 0.0 else 0.0
-	snap.p99 = _p99(snap.nodes)
 	# §8 economy: successful requests earn, running costs burn every tick.
 	var tpm: float = float(_level.get("ticks_per_month", INF))
 	_cash += (emitted - errors) * float(_level.get("revenue_per_request", 0.0)) \
@@ -203,20 +239,3 @@ func _backward_pass(snap: Snapshot) -> void:
 		cnode["error_rate"] = (
 			(float(cnode["error_rate"]) * crate + timed) / crate
 			if crate > 0.0 else 0.0)
-
-
-func _p99(nodes: Dictionary) -> float:
-	# Slowest path of (base latency + 4.6 * wait), reverse topological order.
-	var best_at: Dictionary = {}
-	var p99: float = 0.0
-	for i in range(_order.size() - 1, -1, -1):
-		var id: String = _order[i]
-		if not nodes.has(id):
-			continue
-		var branch: float = 0.0
-		for d in _design.downstream(id):
-			branch = maxf(branch, float(best_at.get(d, 0.0)))
-		best_at[id] = float(_sims[id].base_latency) \
-			+ 4.6 * float(nodes[id]["wait"]) + branch
-		p99 = maxf(p99, best_at[id])
-	return p99
