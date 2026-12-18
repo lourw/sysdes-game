@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "id": 101,
+  "slug": "refuse-actions-the-simulator-cannot-run",
+  "title": "Refuse actions the simulator cannot run safely",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "80e6c422499570bab111e45d15c36f985b05a59d",
+  "created": 1797613493.408048,
+  "updated": 1797627702.3872461,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Refuse a second rollout on a busy node",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "5ff1acaa465184feef4c40e9dcd2caefe2edddd5",
+      "note": "Added _rollout_reason single-flight check in queue_action (deploy/config_deploy/rollback w/ blue-green exception) + 6 tests + docs sentence; gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Validate every action kind when it is queued",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "d397f850cd56f9972a52854849bb3d50964f5f14",
+      "note": "queue_action validates kind/node/strategy with reasons; refused actions never reach action_log; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 2675.378447811,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.4092731,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.4440515,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797613504.7251244,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613505.0032847,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797625026.4222522,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797626014.021582,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797626023.2022593,
+      "task": 1,
+      "kind": "commit",
+      "msg": "5ff1acaa 3 files changed, 143 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797626381.7570863,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797626394.6837072,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797626836.107751,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797626843.0121913,
+      "task": 2,
+      "kind": "commit",
+      "msg": "d397f850 4 files changed, 87 insertions(+), 15 deletions(-)"
+    },
+    {
+      "ts": 1797627290.2609854,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797627303.9451795,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797627303.9475172,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797627654.910707,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797627702.3883572,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

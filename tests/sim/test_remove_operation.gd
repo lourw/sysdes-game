@@ -73,16 +73,17 @@ func test_remove_after_completed_provision_stops_all_cost() -> void:
 	assert_almost_eq(s2.cash, nxt.cash, 0.0001)
 
 
-func test_remove_unknown_node_is_log_only() -> void:
-	# Same policy as add_app on an unknown node: logged, no Operation,
-	# design unchanged.
+func test_remove_unknown_node_is_refused() -> void:
+	# AC2: every kind validates its node at queue time: a node outside the
+	# live design is refused with a reason and never reaches action_log.
 	var sim := Simulator.new(_client_app(), LEVEL, 12345)
-	sim.queue_action({"kind": "remove", "node": "nope"})
+	var reason: String = sim.queue_action({"kind": "remove", "node": "nope"})
+	assert_eq(reason, "Unknown node")
 	var s: Snapshot = sim.step()
+	assert_true(sim.action_log.is_empty())
 	assert_true(sim.operations.is_empty())
 	assert_true(s.nodes.has("client"))
 	assert_true(s.nodes.has("app"))
-	assert_eq(sim.action_log.size(), 1)
 
 
 func test_run_leaves_the_callers_design_alone() -> void:

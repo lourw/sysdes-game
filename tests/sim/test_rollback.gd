@@ -77,9 +77,10 @@ func test_rollback_is_log_only_when_nothing_landed() -> void:
 	assert_almost_eq(float(s.nodes["app"]["rho"]), 400.0 / 600.0, 0.0001)
 
 
-func test_rollback_after_remove_is_log_only() -> void:
-	# A removed node keeps no landed state to undo: rollback must stay
-	# log-only, not reach for the erased node (crash regression).
+func test_rollback_after_remove_is_refused() -> void:
+	# A removed node is no longer in the live design: rollback is refused
+	# with a reason at queue time (AC2) instead of reaching action_log,
+	# and it never reaches for the erased node (crash regression).
 	var sim := Simulator.new(_graph(), LEVEL, 12345)
 	sim.step()  # tick 0
 	sim.queue_action({"kind": "deploy", "node": "app", "strategy": "big_bang",
@@ -89,8 +90,9 @@ func test_rollback_after_remove_is_log_only() -> void:
 	sim.queue_action({"kind": "remove", "node": "app"})
 	s = sim.step()  # tick 2: remove lands in start(), app is gone
 	assert_false(s.nodes.has("app"))
-	sim.queue_action({"kind": "rollback", "node": "app"})
-	s = sim.step()  # tick 3: nothing to undo -> log-only, no crash
-	assert_eq(sim.action_log.size(), 3)
+	var reason: String = sim.queue_action({"kind": "rollback", "node": "app"})
+	assert_eq(reason, "Unknown node")
+	s = sim.step()  # tick 3: refused → never logged, no crash
+	assert_eq(sim.action_log.size(), 2)
 	assert_true(sim.operations.is_empty())
 	assert_false(s.nodes.has("app"))

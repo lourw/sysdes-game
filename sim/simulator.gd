@@ -71,14 +71,63 @@ func live_design() -> Design:
 
 func queue_action(action: Dictionary) -> String:
 	## Logged and applied at the start of the next step() (§1 replay rule).
-	## config_deploy actions are validated against the design at queue
-	## time: returns "" when accepted, else the refusal reason and the
-	## action is NOT queued, so a refused action never reaches action_log.
-	if str(action.get("kind", "")) == "config_deploy":
-		var reason: String = _validate_config_deploy(action)
+	## Every action is validated at queue time: returns "" when accepted,
+	## else the refusal reason and the action is NOT queued, so a refused
+	## action never reaches action_log. config_deploy checks its change
+	## set against the design; deploy checks its strategy.
+	## A node runs one rollout at a time (docs/02 "Deploy strategies").
+	var kind: String = str(action.get("kind", ""))
+	var reason: String = _action_reason(kind)
+	if reason != "":
+		return reason
+	if kind == "config_deploy":
+		reason = _validate_config_deploy(action)
 		if reason != "":
 			return reason
+	if kind != "config_deploy":
+		reason = _node_reason(str(action.get("node", "")))
+		if reason != "":
+			return reason
+		if kind == "deploy":
+			reason = _strategy_reason(str(action.get("strategy", "")))
+			if reason != "":
+				return reason
+	if kind == "deploy" or kind == "config_deploy":
+		var busy: String = _rollout_reason(str(action.get("node", "")))
+		if busy != "":
+			return busy
+	if kind == "rollback":
+		# A live rollout on the node blocks a rollback, except blue-green,
+		# which handles its own rollback (docs/03:299).
+		var live: Operation = _live_rollout(str(action.get("node", "")))
+		if live != null and not (live is BlueGreenDeploy):
+			return "A rollout is already running on this node"
 	_pending.append(action)
+	return ""
+
+
+func _action_reason(kind: String) -> String:
+	## The kinds _make_operation knows (docs/03 §7b); "" = known.
+	if kind != "add_app" and kind != "remove" and kind != "deploy" \
+			and kind != "config_deploy" and kind != "halt_deploy" \
+			and kind != "rollback":
+		return "Unknown action"
+	return ""
+
+
+func _node_reason(id: String) -> String:
+	## "" when the node is in the live design the action applies to.
+	if not _design.nodes.has(id):
+		return "Unknown node"
+	return ""
+
+
+func _strategy_reason(strategy: String) -> String:
+	## The deploy strategies _make_operation builds (docs/02 "Deploy
+	## strategies"); "" = known. config_deploy checks its own subset.
+	if strategy != "rolling" and strategy != "big_bang" \
+			and strategy != "blue_green" and strategy != "canary":
+		return "Unknown strategy"
 	return ""
 
 
@@ -108,6 +157,29 @@ func _validate_config_deploy(action: Dictionary) -> String:
 		if not _design.nodes.has(id):
 			return "Unknown node"
 	return ""
+
+
+func _rollout_reason(id: String) -> String:
+	## Single-flight check (docs/02 "Deploy strategies"): a node runs one
+	## rollout at a time; "" = free. A pending or live deploy/config_deploy
+	## on the node is the busy signal.
+	for action: Dictionary in _pending:
+		var k: String = str(action.get("kind", ""))
+		if (k == "deploy" or k == "config_deploy") \
+				and str(action.get("node", "")) == id:
+			return "A rollout is already running on this node"
+	if _live_rollout(id) != null:
+		return "A rollout is already running on this node"
+	return ""
+
+
+func _live_rollout(id: String) -> Operation:
+	## The not-done deploy/config_deploy Operation on this node, or null.
+	for op: Operation in operations:
+		if (op.kind == "deploy" or op.kind == "config_deploy") \
+				and op.node == id and not op.done:
+			return op
+	return null
 
 
 func _config_change_reason(add_edges: Array, remove_edges: Array) -> String:

@@ -130,6 +130,8 @@ Making changes to a production system safely is a skill in its own right, and th
 | **Blue-green** | Fast switch | **2× fleet cost** during the deploy | Instant rollback. It's the safest, but expensive. |
 | **Canary** (5% → 25% → 100%) | Slowest | Small | A bad release only hits the canary %, and the player can auto-halt it |
 
+A node runs one rollout (deploy or config deploy) at a time: another is refused while one is queued or running there.
+
 Some releases are **bad**. This is **always scripted** by the level designer, never random, so replays and level guides stay predictable. The player can roll back, which is itself a deploy using the same strategies.
 
 ### Why players deploy
