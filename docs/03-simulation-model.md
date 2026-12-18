@@ -285,7 +285,7 @@ Nodes have a **zone** property (A/B/C). Putting redundancy in a single zone surv
 
 ## 7b. Live operations (player actions during a run)
 
-Player actions don't change the graph instantly. They start an **Operation**, a small state machine that advances each tick and changes the graph step by step. This is how "realistic rollouts" fit into the flow model.
+Player actions don't change the graph instantly. They start an **Operation**, a small state machine that advances each tick and changes the graph step by step. This is how "realistic rollouts" fit into the flow model. A run works on a copy of the design it was launched with, so the caller's design object is never mutated (the run's live graph is readable via `Simulator.live_design()`, read-only).
 
 ```gdscript
 class_name Operation

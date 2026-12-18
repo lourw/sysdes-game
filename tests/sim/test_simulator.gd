@@ -247,12 +247,14 @@ func test_mid_run_graph_change_recomputes_order() -> void:
 	var d := _one_app()
 	var sim := Simulator.new(d, LEVEL, 12345)
 	sim.step()
-	d.add_node("extra", "lb")
-	d.add_edge("client", "extra")
-	d.add_edge("extra", "db")
+	var live: Design = sim.live_design()
+	live.add_node("extra", "lb")
+	live.add_edge("client", "extra")
+	live.add_edge("extra", "db")
 	var s: Snapshot = sim.step()
 	assert_true(s.nodes.has("extra"), "node added mid-run is simulated")
-	assert_eq(sim._order_version, d.version, "cache refreshed to new version")
+	assert_eq(sim._order_version, live.version,
+		"cache refreshed to new version")
 
 
 func test_errors_earn_nothing() -> void:

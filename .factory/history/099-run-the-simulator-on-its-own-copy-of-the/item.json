@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": 99,
+  "slug": "run-the-simulator-on-its-own-copy-of-the",
+  "title": "Run the simulator on its own copy of the design",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "ae52f578f8b5b7bc3e2c0b990cdb87f16261024e",
+  "created": 1797613493.3247538,
+  "updated": 1797620716.332471,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Copy the design in Simulator._init and expose the live one",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "5432d107dbb0b9b16c5c0f88e90c60ad17f83911",
+      "note": "Simulator owns a design copy; live_design() added; 2 new tests + doc §7b sentence; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 4,
+    "cost_usd": 0,
+    "secs": 1802.6896986470001,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.326037,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.3460615,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797613504.67452,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613504.9888608,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797619332.6927373,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797619991.4448156,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797619998.7893767,
+      "task": 1,
+      "kind": "commit",
+      "msg": "5432d107 4 files changed, 64 insertions(+), 10 deletions(-)"
+    },
+    {
+      "ts": 1797620457.2857287,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797620461.384238,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797620461.3866093,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797620708.563958,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797620716.3335855,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

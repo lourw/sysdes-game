@@ -83,3 +83,49 @@ func test_remove_unknown_node_is_log_only() -> void:
 	assert_true(s.nodes.has("client"))
 	assert_true(s.nodes.has("app"))
 	assert_eq(sim.action_log.size(), 1)
+
+
+func test_run_leaves_the_callers_design_alone() -> void:
+	# Regression (099): the run owns its design. A remove and a big-bang
+	# config deploy mutate the run's copy, never the caller's object.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app_a", "app", {"size": "S"})
+	d.add_node("app_b", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_node("cache", "cache", {"size": "S"})
+	d.add_edge("client", "app_a")
+	d.add_edge("client", "app_b")
+	d.add_edge("app_a", "db")
+	d.add_edge("app_b", "db")
+	var before: String = JSON.stringify(d.to_dict())
+	var sim := Simulator.new(d, LEVEL, 12345)
+	sim.queue_action({"kind": "remove", "node": "app_b"})
+	sim.queue_action({"kind": "config_deploy", "node": "app_a",
+		"strategy": "big_bang",
+		"add_edges": [["app_a", "cache"], ["cache", "db"]],
+		"remove_edges": [["app_a", "db"]]})
+	sim.step()  # tick 0: actions still pending
+	sim.step()  # tick 1: remove applies, big bang lands
+	assert_eq(JSON.stringify(d.to_dict()), before,
+		"caller's design is unchanged by the run")
+	assert_false(sim.live_design().nodes.has("app_b"),
+		"the run's live design has the removal")
+
+
+func test_same_design_object_replays_identically() -> void:
+	# AC2: two runs on the same design object, level, seed and log give
+	# identical snapshots, including the first tick after the remove.
+	var d := _client_app()
+	var dumps: Array[String] = []
+	var sim := Simulator.new(d, LEVEL, 12345)
+	for i in range(5):
+		if i == 1:
+			sim.queue_action({"kind": "remove", "node": "app"})
+		dumps.append(JSON.stringify(sim.step().to_dict()))
+	var sim2 := Simulator.new(d, LEVEL, 12345)
+	for i in range(5):
+		if i == 1:
+			sim2.queue_action({"kind": "remove", "node": "app"})
+		assert_eq(JSON.stringify(sim2.step().to_dict()), dumps[i],
+			"tick %d" % i)

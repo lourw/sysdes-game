@@ -29,7 +29,7 @@ var _patches: Array = []  # parsed level "patches" (docs/03 §7 Security patches
 
 
 func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
-	_design = design
+	_design = design.duplicate_design()  # the run owns its copy (docs/03 §7b)
 	_level = level
 	_rng.seed = rng_seed
 	_tracer_rng.seed = rng_seed ^ 0x54524143  # own stream derived from the run seed (spec constraint)
@@ -50,15 +50,21 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 			continue
 		_patches.append({"name": nm, "deadline": dl, "penalty": pen,
 			"done": false, "fired": false})
-	for id in design.nodes:
-		var n: Dictionary = design.nodes[id]
+	for id in _design.nodes:
+		var n: Dictionary = _design.nodes[id]
 		_sims[id] = ComponentRegistry.create(str(n["type"]), n, _level)
 		var cost: float = float(_sims[id].monthly_cost) \
 			* float(int(n.get("count", 1)))
 		_econ.monthly += cost
 		_node_costs[id] = cost
-	_order = design.topo_order()
-	_order_version = design.version
+	_order = _design.topo_order()
+	_order_version = _design.version
+
+
+func live_design() -> Design:
+	## The design this run mutates (docs/03 §7b). Callers must treat it as
+	## read-only: it may only change through the run's own actions.
+	return _design
 
 
 func queue_action(action: Dictionary) -> String:
