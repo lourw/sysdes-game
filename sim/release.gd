@@ -30,3 +30,10 @@ func mu_multiplier() -> float:
 
 func apply_to(model: NodeModel) -> void:
 	model.mu *= mu_multiplier()
+
+
+func undo() -> Release:
+	## The inverse release: applying it multiplies mu by (1 - cpu_reduction),
+	## exactly reversing apply_to (1 / (1 - (-r / (1 - r))) == 1 - r).
+	return Release.new("undo:" + release_name,
+		-cpu_reduction / (1.0 - cpu_reduction))

@@ -74,6 +74,17 @@ func _make_operation(action: Dictionary) -> Operation:
 					int(action.get("batch", 1)))
 			if str(action.get("strategy", "")) == "big_bang":
 				return BigBangDeploy.new(id, Release.from_dict(rel))
+			if str(action.get("strategy", "")) == "blue_green":
+				return BlueGreenDeploy.new(id, Release.from_dict(rel))
+	elif str(action.get("kind", "")) == "rollback":
+		# Switch a live blue-green deploy back (docs/03:299). Log-only when
+		# there is no live target: the action is still in action_log, so
+		# replays stay identical.
+		for op: Operation in operations:
+			var bg: BlueGreenDeploy = op as BlueGreenDeploy
+			if bg != null and bg.node == id and not bg.done:
+				bg.rollback(self)
+				break
 	return null
 
 

@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "id": 26,
+  "slug": "bluegreen",
+  "title": "Deploy with the blue-green strategy",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "afba35033da417398c00efb84a4efb14d96c32b8",
+  "created": 1797483444.6835954,
+  "updated": 1797588332.5714028,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Provision and switch the second pool in sim/operations/blue_green.gd",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "6bf1ea333036d245c9c56f7e1cde25e6a8ba09c9",
+      "note": "BlueGreenDeploy + dispatch + test_blue_green.gd; focused test and gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add instant rollback to blue-green",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "1f88dd8b0c5b95cca17ff68c5c08572dfa56368b",
+      "note": "Rollback switches traffic back in one tick (rho 0.467→0.667 next snapshot) and refunds green billing; 3 new tests, gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 6,
+    "cost_usd": 0,
+    "secs": 3885.654094345,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.6849515,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.6901157,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.6929357,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797584446.2744486,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797585265.4807584,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797585355.8389413,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797586609.1044748,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797586615.9230475,
+      "task": 1,
+      "kind": "commit",
+      "msg": "6bf1ea33 5 files changed, 154 insertions(+)"
+    },
+    {
+      "ts": 1797587131.4710226,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797587139.3290572,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797587704.2188647,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797587710.9392648,
+      "task": 2,
+      "kind": "commit",
+      "msg": "1f88dd8b 4 files changed, 107 insertions(+)"
+    },
+    {
+      "ts": 1797588125.1825778,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797588130.5790799,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797588130.5814502,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797588315.4120235,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797588332.5725648,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
