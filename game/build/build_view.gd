@@ -9,6 +9,18 @@ signal design_changed  # main listens to re-check whether Launch may open
 
 const TYPES: Array[String] = ["client", "lb", "app", "db"]
 
+const CONTROLS_HELP: String = """Move canvas: hold Space and drag, or middle-drag
+
+Zoom: scroll
+
+Move component: drag its title
+
+Connect: drag from a right dot to a left dot
+
+Disconnect: drag the wire off the left dot
+
+Delete: select, then press Delete"""
+
 var design: Design = Design.new()
 
 var _graph: GraphEdit
@@ -27,6 +39,17 @@ func _ready() -> void:
 		button.text = "Add " + type
 		button.pressed.connect(_on_palette_pressed.bind(type))
 		palette.add_child(button)
+	var help := Label.new()
+	help.name = "Help"
+	help.text = CONTROLS_HELP
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.add_theme_font_size_override("font_size", 12)
+	help.modulate = Color(1.0, 1.0, 1.0, 0.7)  # Slightly dimmed: a reminder, not the focus
+	# Pin the width: an autowrap Label measured at width 0 reports a huge min
+	# height, and the resulting resize storm makes GraphEdit latch a bogus
+	# scroll offset that pushes new nodes below the canvas.
+	help.custom_minimum_size = Vector2(140.0, 0.0)
+	palette.add_child(help)
 	_graph.node_selected.connect(_on_node_selected)
 	_graph.node_deselected.connect(_on_node_deselected)
 	_graph.delete_nodes_request.connect(_on_delete_nodes_request)  # Delete key
@@ -42,6 +65,10 @@ func _ready() -> void:
 	_status_timer.wait_time = 3.0
 	_status_timer.timeout.connect(_clear_status)
 	add_child(_status_timer)
+	# GraphEdit only sees the Space key while it has keyboard focus: grab it
+	# (deferred, so the tree is fully set up) and Space + drag pans the canvas
+	# as soon as the build view opens.
+	_graph.grab_focus.call_deferred()
 
 
 func add_component(type: String) -> String:
@@ -101,6 +128,9 @@ func _delete(node: ComponentNode) -> void:
 
 func _on_palette_pressed(type: String) -> void:
 	add_component(type)
+	# Clicking the Add button moved focus to it; hand it back to the canvas so
+	# Space + drag keeps working after every palette press.
+	_graph.grab_focus()
 
 
 func _on_node_selected(node: Node) -> void:

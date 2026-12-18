@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "id": 85,
+  "slug": "show-players-how-to-move-around-the-canv",
+  "title": "Show players how to move around the canvas",
+  "kind": "feat",
+  "scope": "editor",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "5cfd91446c5034b2eee09e9b460d50df5f5dcf51",
+  "created": 1797524424.2566895,
+  "updated": 1797553852.7108,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add a controls list under the palette buttons",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "d3be12477c4b41ad147db2c80ec00cc879ddb646",
+      "note": "Controls help label added to palette; pinned its min width to 140 to avoid a GraphEdit scroll-offset regression; gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Give the canvas keyboard focus so Space + drag works",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "00a7fdffb705a5e2f402436c8fb8bcdad1676361",
+      "note": "GraphEdit now grabs focus on view open and after each palette press; Space+drag pans immediately, proven by a real-input test (red without the fix), gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 7,
+    "cost_usd": 0,
+    "secs": 6111.396362791,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797524424.2579598,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797524424.2885468,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797524424.291167,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797526617.8217034,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797547740.551147,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797547814.2394934,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797549405.71324,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797549415.4105864,
+      "task": 1,
+      "kind": "commit",
+      "msg": "d3be1247 2 files changed, 43 insertions(+)"
+    },
+    {
+      "ts": 1797549673.6011152,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797549681.9825282,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797549998.83702,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797551936.7887967,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797551959.368447,
+      "task": 2,
+      "kind": "commit",
+      "msg": "00a7fdff 2 files changed, 78 insertions(+)"
+    },
+    {
+      "ts": 1797553670.657091,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797553692.4654763,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797553692.4678667,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797553845.491962,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797553852.7119277,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

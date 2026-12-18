@@ -160,3 +160,94 @@ func test_new_components_do_not_overlap() -> void:
 			Vector2(float(expected[0]), float(expected[1])),
 			"%s sits at its design position" % ids[i]
 		)
+
+
+## Players must be able to learn the canvas gestures: the palette always
+## shows a controls list covering panning, zooming, moving, connecting,
+## disconnecting and deleting, without growing past its 140 px.
+func test_controls_help_is_visible() -> void:
+	var view := _view()
+	var palette := view.get_node("Layout/Palette") as VBoxContainer
+	assert_not_null(palette, "the palette exists")
+	var help := view.get_node("Layout/Palette/Help") as Label
+	assert_not_null(help, "the palette has a controls help label")
+	assert_true(help.is_inside_tree(), "the help label is in the tree")
+	assert_true(help.visible, "the help label is visible")
+	for phrase: String in [
+		"Move canvas", "Zoom", "Move component",
+		"Connect", "Disconnect", "Delete",
+	]:
+		assert_true(help.text.contains(phrase), "the help mentions %s" % phrase)
+	await wait_process_frames(2)
+	assert_eq(palette.size.x, 140.0, "the palette is still 140 px wide")
+
+
+## Space held across a left drag: no PlayerInput helper covers this (press_key
+## releases at once and drag sends no keys), so push the same real events by
+## hand. Godot 4 mouse events carry no keycode and GraphEdit reads the held
+## Space from the Input singleton, so the key events go through
+## Input.parse_input_event — the engine's own entry point, which queues the
+## event and updates that state by the next frame (hence the awaits); the
+## mouse events go through the viewport exactly like PlayerInput does.
+func _space_drag(at: Vector2, delta: Vector2) -> void:
+	var viewport := get_viewport()
+
+	var space_down := InputEventKey.new()
+	space_down.keycode = KEY_SPACE
+	space_down.physical_keycode = KEY_SPACE
+	space_down.pressed = true
+	Input.parse_input_event(space_down)
+	await wait_process_frames(1)
+
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = at
+	press.global_position = at
+	viewport.push_input(press, true)
+
+	var last := at
+	for i in range(1, 6):
+		var motion := InputEventMouseMotion.new()
+		motion.position = at + delta * float(i) / 5.0
+		motion.global_position = motion.position
+		motion.relative = motion.position - last
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		viewport.push_input(motion, true)
+		last = motion.position
+
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = at + delta
+	release.global_position = release.position
+	viewport.push_input(release, true)
+
+	var space_up := InputEventKey.new()
+	space_up.keycode = KEY_SPACE
+	space_up.physical_keycode = KEY_SPACE
+	space_up.pressed = false
+	Input.parse_input_event(space_up)
+	await wait_process_frames(1)
+
+
+## GraphEdit only sees the Space key while it has keyboard focus, so the view
+## must focus the canvas when it opens and after each palette press. The drag
+## point sits left of GUT's own output panel, on an empty part of the canvas.
+func test_space_drag_moves_the_canvas_without_a_click_first() -> void:
+	var view := _view()
+	await wait_process_frames(3)
+	var graph := _canvas(view)
+
+	var before := graph.scroll_offset
+	await _space_drag(Vector2(450.0, 350.0), Vector2(80.0, 60.0))
+	await wait_process_frames(2)
+	assert_ne(graph.scroll_offset, before, "Space + drag pans the canvas as soon as the view opens")
+
+	PlayerInput.click_control(view.get_node("Layout/Palette/db") as Button)
+	await wait_process_frames(2)
+	assert_eq(view.design.nodes.size(), 1, "the click really pressed the Add button")
+	before = graph.scroll_offset
+	await _space_drag(Vector2(450.0, 350.0), Vector2(-70.0, -50.0))
+	await wait_process_frames(2)
+	assert_ne(graph.scroll_offset, before, "Space + drag pans again right after an Add button is pressed")
