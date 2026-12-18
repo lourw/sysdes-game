@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "id": 86,
+  "slug": "show-the-zoom-level-as-a-percentage-on-t",
+  "title": "Show the zoom level as a percentage on the reset button",
+  "kind": "feat",
+  "scope": "editor",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "b5af15ccb06ecf03aff92216d955d884f9760e0d",
+  "created": 1797524475.8052661,
+  "updated": 1797600110.283527,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Replace the zoom reset icon with the zoom percentage",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "cfe33524da6e71106f37f8682e8ffdd684af51f5",
+      "note": "Zoom reset button now reads the zoom as a percentage (100%/150%), click still resets to 1.0; focused test and full gate pass.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 4,
+    "cost_usd": 0,
+    "secs": 914.7889030169999,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797524475.8068755,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797524475.821606,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797524475.8247411,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797524479.2807577,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526617.8394942,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797599195.0655692,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797599412.7382944,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797599675.9403167,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797599688.947375,
+      "task": 1,
+      "kind": "commit",
+      "msg": "cfe33524 2 files changed, 44 insertions(+)"
+    },
+    {
+      "ts": 1797600009.6190343,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797600017.9803855,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797600017.9827604,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797600104.6600037,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797600110.2849624,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

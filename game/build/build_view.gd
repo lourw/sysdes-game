@@ -27,6 +27,7 @@ var _graph: GraphEdit
 var _selected: ComponentNode
 var _status: Label
 var _status_timer: Timer
+var _zoom_reset: Button  # GraphEdit's built-in button, repurposed to read "100%"
 var _locked: bool = false  # true during a run: the Design must not change
 
 
@@ -69,6 +70,25 @@ func _ready() -> void:
 	# (deferred, so the tree is fully set up) and Space + drag pans the canvas
 	# as soon as the build view opens.
 	_graph.grab_focus.call_deferred()
+	# Repurpose GraphEdit's built-in "Zoom Reset" button: show the zoom as a
+	# percentage instead of the "1" icon. Clicking it already resets the zoom.
+	for c in _graph.get_menu_hbox().get_children():
+		if c is Button and (c as Button).tooltip_text == "Zoom Reset":
+			_zoom_reset = c as Button
+	if _zoom_reset != null:
+		# Pin the width so the toolbar doesn't shift as the number changes.
+		_zoom_reset.custom_minimum_size.x = 56.0
+
+
+func _process(_delta: float) -> void:
+	# GraphEdit has no zoom-changed signal, so poll the zoom into the button.
+	if _zoom_reset == null:
+		return
+	var text := "%d%%" % roundi(_graph.zoom * 100.0)
+	if _zoom_reset.text != text:
+		_zoom_reset.text = text
+	if _zoom_reset.icon != null:
+		_zoom_reset.icon = null  # GraphEdit sets it again on theme changes
 
 
 func add_component(type: String) -> String:

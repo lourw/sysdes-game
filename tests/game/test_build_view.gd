@@ -274,3 +274,27 @@ func test_space_drag_moves_the_canvas_without_a_click_first() -> void:
 	await _space_drag(Vector2(450.0, 350.0), Vector2(-70.0, -50.0))
 	await wait_process_frames(2)
 	assert_ne(graph.scroll_offset, before, "Space + drag pans again right after an Add button is pressed")
+
+
+## The zoom reset button reads the zoom as a percentage instead of the "1"
+## icon, follows zoom changes, and clicking it returns the zoom to 100%.
+func test_zoom_reset_shows_the_percentage() -> void:
+	var view := _view()
+	await wait_process_frames(2)
+	var graph := _canvas(view)
+	var button: Button = null
+	for c in graph.get_menu_hbox().get_children():
+		if c is Button and (c as Button).tooltip_text == "Zoom Reset":
+			button = c as Button
+	assert_not_null(button, "the menu has a zoom reset button")
+	assert_eq(button.text, "100%", "the button shows the zoom as a percentage")
+	assert_null(button.icon, "the percentage replaces the icon")
+
+	graph.zoom = 1.5
+	await wait_process_frames(2)
+	assert_eq(button.text, "150%", "zoom 1.5 reads 150%")
+
+	PlayerInput.click_control(button)
+	await wait_process_frames(2)
+	assert_eq(graph.zoom, 1.0, "clicking the button resets the zoom")
+	assert_eq(button.text, "100%", "and the text follows back to 100%")
