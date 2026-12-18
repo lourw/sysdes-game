@@ -4,10 +4,14 @@ extends ComponentSim
 ## (simulator.gd: client mu INF / base 0 / cost 0).
 
 
+var timeout: float = 2.0  # s; slower requests count as errors (docs/03:210)
+
+
 func _init(node: Dictionary, level: Dictionary) -> void:
 	super(node, level)
 	base_latency = 0.0
 	monthly_cost = 0.0
+	timeout = float(level.get("timeout", 2.0))
 
 
 func _mu(_node: Dictionary) -> float:

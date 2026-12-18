@@ -1,0 +1,12 @@
+Verdict: PASS
+
+## AC check
+- AC1: ✅ test_slow_db_caps_app_throughput — overloaded DB (600 u/s vs 500) drives app response_time > 1.0 (latency raised), app throughput < MC/prev_rt (Little's Law cap binds; with backpressure removed throughput would be 500 and this fails), app rho = 500/1500 = 0.33 < 0.5 (CPU stays low). Control test_max_concurrency_defaults + test_unlimited_app_passes_all_traffic (mc=0 → throughput ≈ 500 ±0.01, effective_capacity INF) pin that the coupling, not the queueing math, causes the cap. Tick-0 uncapped assertion checks the documented lag. Hand-numbers verified against mu tables (App L 1500, DB S 500, amp 1.2): tick-0 db backlog 100, wait 0.2 ✅. Fresh `factory test` 3/3 pass; `factory gate --item 20 --task 1` PASS (lint + full suite); no existing test files touched.
+
+## Findings (FAIL only if at least one is blocking)
+- [nit] `sim/components/app_sim.gd` (absent): packet Do-item 3 (App default mc=50) NOT shipped. Verified this is a packet self-contradiction, not builder error: shipping 50 would cap test_one_app_saturates_at_400 at 50/0.36 ≈ 138 < 300 req/s, breaking its pinned backlog/wait/edge asserts, violating the packet's own "existing tests must not change behavior". Builder documented the deferral in docs/03:135 and test_backpressure.gd:59-61. Owner decision needed on the App default.
+- [nit] `sim/node_model.gd:34-36`: rho computed from raw capacity (packet literally said cap first); again self-contradictory — packet's own `rho < 0.5` assertion and AC1's "CPU stays low" require raw rho, and existing tests pin rho = rate/300 semantics. Code comment documents the choice. Correct call.
+- [nit] `tests/sim/test_backpressure.gd:14-21`: mc placed on App (packet put max_concurrency:5 on the DB). A DB cap cannot lower App throughput in this forward-push sim, and the packet's own bound (5.0/prev *app* rt) requires mc on the App; sizes changed (App L/DB S @500) with ratios preserved. Test as written proves AC1.
+- [nit] `sim/simulator.gd:110`: effective_capacity stores the raw cap even when cap > raw capacity (over-reports when non-binding). Follows packet spec verbatim; consider minf(cap, servers*mu) if the UI ever shows it.
+
+No purity violations (RefCounted, static types, no rand), step's new param optional so existing callers untouched, _prev_resp rebuild safe (backward pass writes response_time for every node), no debug code, scope within ~30 sim lines.

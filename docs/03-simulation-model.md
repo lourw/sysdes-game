@@ -132,7 +132,7 @@ func local_latency() -> float                      # service + wait at this node
 func max_concurrency() -> int                      # in-flight requests it can hold (0 = unlimited)
 ```
 
-The current implementation in `sim/components/component_sim.gd` is the scalar-rate subset of this contract (`model`, `base_latency`, `monthly_cost`, `is_source`, `source_rate`, `is_sink`, `edge_multiplier`); `accepts`, `process` and `max_concurrency` arrive with request classes.
+The current implementation in `sim/components/component_sim.gd` is the scalar-rate subset of this contract (`model`, `base_latency`, `monthly_cost`, `is_source`, `source_rate`, `is_sink`, `edge_multiplier`); `accepts` and `process` arrive with request classes. `max_concurrency` is implemented: the node prop `max_concurrency` sets it (0 = unlimited; a nonzero App default would rewrite the saturation numbers pinned by `tests/sim/test_simulator.gd`, so it awaits an owner decision), and the effective-capacity formula below is applied in `sim/simulator.gd` using the previous tick's response time.
 
 Components interact through three channels:
 
@@ -153,7 +153,7 @@ Components that **break** this coupling are exactly the ones the game wants to t
 
 | Component | How it breaks the chain |
 |---|---|
-| **Queue** | Acks right away, so the caller's response time doesn't include the DB. Backpressure stops at the queue and shows up as *lag* instead. |
+| **Queue** | Acks right away, so the caller's response time doesn't include the DB. Backpressure stops at the queue and shows up as *lag* instead. (implemented: `decouples_callers()`) |
 | **Cache** | Hits never touch downstream, so only the miss fraction is coupled |
 | **Timeouts** (client and app setting) | Cap how long a slow downstream can hold a thread. Requests fail fast instead of piling up. |
 | **Circuit breaker** (later chapter) | Stops calling a failing downstream once errors pass a threshold, and returns errors immediately |

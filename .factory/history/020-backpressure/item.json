@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": 20,
+  "slug": "backpressure",
+  "title": "Couple callers to slow downstreams through concurrency",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "984b9ce69f4dbf1c83af7addcc05e7e40d5ff8ba",
+  "created": 1797483444.5682492,
+  "updated": 1797559022.4889858,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Limit effective capacity by max_concurrency and last tick's response time",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "b81760b922b8d83f63a7223703898476dda7b92b",
+      "note": "Backpressure via Little's Law on prev-tick response time shipped (gate PASS); App default 50 deferred to owner — it conflicts with pinned saturation tests.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Test that a queue breaks the coupling in tests/sim/test_backpressure.gd",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "dddcf57791a50cbef900e522aacf628e432ecb3a",
+      "note": "Queue decouples callers via `decouples_callers()`; test hand-computed at 600 req/s (packet's db M×10 can't be slow, queue-backlog assertion moved to DB lag/response_time — see report).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Count timeouts on the backward pass",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "2da97736f68a99c0a0741e3d90784ed63fab9d50",
+      "note": "Client timeouts count as timeout_errors and keep consuming capacity; 3 new tests pass, gate PASS (lint, test); test-3 DB sized to actually starve per T2 precedent.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 9134.555464427,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.5695627,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.5786662,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.581452,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797549887.0303013,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797550524.351594,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797550595.3056488,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797550680.3479848,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797550737.2765253,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797550856.0501804,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797553740.4389634,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797553764.1927495,
+      "task": 1,
+      "kind": "commit",
+      "msg": "b81760b9 6 files changed, 97 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797554660.7889588,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797554672.4835749,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797556528.38552,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797556537.1124785,
+      "task": 2,
+      "kind": "commit",
+      "msg": "dddcf577 5 files changed, 75 insertions(+), 2 deletions(-)"
+    },
+    {
+      "ts": 1797557175.5270932,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797557188.0151057,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797558168.3534958,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797558181.5031726,
+      "task": 3,
+      "kind": "commit",
+      "msg": "2da97736 3 files changed, 104 insertions(+)"
+    },
+    {
+      "ts": 1797558873.2033072,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797558885.2851708,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797558885.2875066,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797559012.803818,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797559022.490133,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

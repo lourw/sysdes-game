@@ -18,5 +18,9 @@ func _mu(node: Dictionary) -> float:
 	return 20000.0  # msg/s per instance; size is ignored, like lb
 
 
+func decouples_callers() -> bool:
+	return true  # the ack is the response; what follows is lag, not rt (docs/03 §3)
+
+
 func forward_classes() -> Array[String]:
 	return ["job"]  # the queue emits jobs downstream

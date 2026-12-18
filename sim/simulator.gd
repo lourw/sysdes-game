@@ -17,6 +17,7 @@ var _sims: Dictionary = {}  # id -> ComponentSim, one per node
 var _order: Array[String] = []
 var _order_version: int = -1  # design.version that _order was computed for
 var _tick: int = 0
+var _prev_resp: Dictionary = {}  # id -> last tick's response_time (docs/03 §3)
 var _cash: float = 0.0
 var _monthly: float = 0.0  # Σ running costs, $/month (§9)
 
@@ -96,7 +97,17 @@ func step() -> Snapshot:
 	for id in _order:
 		var sim: ComponentSim = _sims[id]
 		var in_rate: float = float(incoming.get(id, 0.0))
-		var res: Dictionary = sim.model.step(in_rate)
+		# Backpressure (docs/03 §3): Little's Law cap from the previous tick's
+		# response time; tick 0 has none, so it starts uncapped (the lag is
+		# documented). cap = mc * servers / prev_rt is C × min(1, mc/in_flight)
+		# evaluated at the binding point.
+		var cap: float = INF
+		var mc: int = sim.max_concurrency()
+		var prev_rt: float = float(_prev_resp.get(id, 0.0))
+		if mc > 0 and prev_rt > 0.0 and in_rate > 0.0:
+			cap = float(mc) * float(sim.model.servers) / prev_rt
+		var res: Dictionary = sim.model.step(in_rate, 1.0, cap)
+		res["effective_capacity"] = cap
 		res["healthy"] = true
 		res["booting"] = boots.get(id, [])
 		res["latency"] = sim.base_latency + float(res["wait"])
@@ -126,6 +137,10 @@ func step() -> Snapshot:
 				incoming[d] = float(incoming.get(d, 0.0)) + rate
 		sim.warm(in_rate)  # once per node, sinks included
 	_backward_pass(snap)
+	# Next tick's backpressure cap reads this tick's response times (docs/03 §3).
+	_prev_resp.clear()
+	for nid in snap.nodes:
+		_prev_resp[nid] = float(snap.nodes[nid]["response_time"])
 	snap.error_rate = errors / emitted if emitted > 0.0 else 0.0
 	snap.p99 = _p99(snap.nodes)
 	# §8 economy: successful requests earn, running costs burn every tick.
@@ -155,7 +170,12 @@ func _backward_pass(snap: Snapshot) -> void:
 		for d in downs:
 			var w: float = float(snap.edges.get("%s>%s" % [id, d], 0.0))
 			wsum += w
-			w_resp += w * float(resp.get(d, 0.0))
+			# A decoupling downstream (Queue) passes only its own latency
+			# to callers, never what happens behind it (docs/03 §3 Queue row).
+			var d_resp: float = float(snap.nodes[d]["latency"]) \
+				if snap.nodes.has(d) and _sims[d].decouples_callers() \
+				else float(resp.get(d, 0.0))
+			w_resp += w * d_resp
 			w_err += w * float(err.get(d, 0.0))
 		var own_errors: float = float(node["dropped"])
 		if downs.is_empty() and not _sims[id].is_sink():
@@ -168,6 +188,21 @@ func _backward_pass(snap: Snapshot) -> void:
 		node["error_rate"] = error_rate
 		resp[id] = response_time
 		err[id] = error_rate
+	# Timeouts (docs/03:210): a client counts requests whose end-to-end
+	# response time exceeds its timeout as `timeout` errors. Counted after
+	# the pass, so they never propagate downstream, and nothing here changes
+	# any rate: the requests still consumed capacity on the way.
+	for cid in _order:
+		if not (_sims[cid] is ClientSim) or not snap.nodes.has(cid):
+			continue
+		var cnode: Dictionary = snap.nodes[cid]
+		var tmo: float = (_sims[cid] as ClientSim).timeout
+		var crate: float = float(cnode["rate"])
+		var timed: float = crate if float(cnode["response_time"]) > tmo else 0.0
+		cnode["timeout_errors"] = timed
+		cnode["error_rate"] = (
+			(float(cnode["error_rate"]) * crate + timed) / crate
+			if crate > 0.0 else 0.0)
 
 
 func _p99(nodes: Dictionary) -> float:

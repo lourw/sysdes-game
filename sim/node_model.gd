@@ -18,7 +18,7 @@ func _init(p_servers: int, p_mu: float, p_max_queue: float = INF) -> void:
 	max_queue = p_max_queue
 
 
-func step(rate: float, dt: float = 1.0) -> Dictionary:
+func step(rate: float, dt: float = 1.0, capacity_cap: float = INF) -> Dictionary:
 	var capacity: float = float(servers) * mu
 	if capacity <= 0.0:
 		return {
@@ -30,7 +30,11 @@ func step(rate: float, dt: float = 1.0) -> Dictionary:
 			"dropped": rate,
 			"throughput": 0.0,
 		}
+	# rho stays the raw CPU utilization (docs/03 §3: the lesson is that the
+	# CPU is idle while the concurrency cap binds); queue and throughput
+	# below derive from the effective capacity.
 	var rho: float = rate / capacity
+	capacity = minf(capacity, capacity_cap)  # backpressure cap, docs/03 §3
 	# Move requests through the queue: excess over capacity accumulates,
 	# shortfall drains what is waiting. Overflow past max_queue is dropped.
 	var raw: float = backlog + (rate - capacity) * dt

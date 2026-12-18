@@ -7,10 +7,12 @@ extends RefCounted
 var model: NodeModel  # queueing math for this node
 var base_latency: float = 0.01  # s, added to wait to report "latency"
 var monthly_cost: float = 0.0  # $/month per instance
+var _max_conc: int = 0  # node prop max_concurrency; 0 = unlimited (docs/03 §3)
 
 
 func _init(node: Dictionary, _level: Dictionary) -> void:
 	model = NodeModel.new(int(node.get("count", 1)), _mu(node))
+	_max_conc = int(node.get("max_concurrency", 0))
 
 
 func _mu(node: Dictionary) -> float:
@@ -27,12 +29,20 @@ func is_sink() -> bool:
 	return false  # sinks complete a request
 
 
+func decouples_callers() -> bool:
+	return false  # nodes behind this one add to a caller's response time
+
+
 func forward_classes() -> Array[String]:
 	return []  # sinks forward nothing
 
 
 func source_rate(_tick: int, _traffic: Traffic) -> float:
 	return 0.0
+
+
+func max_concurrency() -> int:
+	return _max_conc  # in-flight requests all instances can hold; 0 = unlimited
 
 
 func edge_multiplier(_to: ComponentSim) -> float:
