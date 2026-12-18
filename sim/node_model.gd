@@ -10,6 +10,7 @@ var servers: int
 var mu: float
 var max_queue: float
 var backlog: float = 0.0
+var capacity_scale: float = 1.0  # events: 0 crash, 0.3 degrade (docs/03 §7)
 
 
 func _init(p_servers: int, p_mu: float, p_max_queue: float = INF) -> void:
@@ -19,7 +20,7 @@ func _init(p_servers: int, p_mu: float, p_max_queue: float = INF) -> void:
 
 
 func step(rate: float, dt: float = 1.0, capacity_cap: float = INF) -> Dictionary:
-	var capacity: float = float(servers) * mu
+	var capacity: float = float(servers) * mu * capacity_scale
 	if capacity <= 0.0:
 		return {
 			"rate": rate,

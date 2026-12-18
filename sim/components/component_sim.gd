@@ -53,5 +53,5 @@ func warm(_in_rate: float) -> void:
 	pass  # only caches care (docs/03 §Cache row)
 
 
-func outbound_shares(_downs: Array[String], _sims: Dictionary) -> Dictionary:
+func outbound_shares(_downs: Array[String], _sims: Dictionary, _tick: int) -> Dictionary:
 	return {}  # {} = default even split; App overrides for cache-aside

@@ -14,6 +14,7 @@ var _level: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _tracer_rng := RandomNumberGenerator.new()  # tracer draws' own stream
 var _traffic: Traffic
+var _events: Events
 var _sims: Dictionary = {}  # id -> ComponentSim, one per node
 var _order: Array[String] = []
 var _order_version: int = -1  # design.version that _order was computed for
@@ -29,6 +30,7 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	_rng.seed = rng_seed
 	_tracer_rng.seed = rng_seed ^ 0x54524143  # own stream derived from the run seed (spec constraint)
 	_traffic = Traffic.new(level, rng_seed)
+	_events = Events.new(level)
 	for id in design.nodes:
 		var n: Dictionary = design.nodes[id]
 		_sims[id] = ComponentRegistry.create(str(n["type"]), n, _level)
@@ -88,6 +90,18 @@ func step() -> Snapshot:
 	var snap := Snapshot.new()
 	snap.tick = _tick
 	_tick += 1
+	# events.apply(t), docs/03 §2 step 4: scale capacities for this tick.
+	for eid in _design.nodes:
+		_sims[eid].model.capacity_scale = _events.scale(eid, snap.tick)
+		var csim: CacheSim = _sims[eid] as CacheSim
+		if csim != null:
+			# Crash edges on the window bounds; runs before the forward
+			# loop, so the App bypasses the cache on the first crashed
+			# tick and revives it (cold) the tick the window ends.
+			if _events.crash_started(eid, snap.tick):
+				csim.crash()
+			elif _events.crash_ended(eid, snap.tick):
+				csim.revive()
 	var incoming: Dictionary = {}
 	var emitted: float = 0.0
 	for id in _design.nodes:
@@ -125,7 +139,7 @@ func step() -> Snapshot:
 				downs_types[d] = str(_design.nodes[d]["type"])
 			res["unroutable"] = Router.unroutable(fwd, downs_types)
 		# Start-of-tick warmth: shares are read before this node warms.
-		var shares: Dictionary = sim.outbound_shares(downs, _sims)
+		var shares: Dictionary = sim.outbound_shares(downs, _sims, snap.tick)
 		if downs.is_empty():
 			if not sim.is_sink():
 				errors += float(res["throughput"])  # unroutable

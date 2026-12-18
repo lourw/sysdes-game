@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": 22,
+  "slug": "events",
+  "title": "Crash and degrade nodes on schedule",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "9c4e3b3fcc7e0dff0b156cdc5998b63ef42fc61a",
+  "created": 1797483444.608827,
+  "updated": 1797568206.040399,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Schedule crash and degrade from level data in sim/events.gd",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "77fb100de007026244343473487197cb1f434452",
+      "note": "Events.gd + capacity_scale wired into Simulator; 4 new tests pass, gate PASS (lint, test); uid files generated.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add LB health checks with a detection delay",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "855ce1cf76bc7a92794c1091de7f776f234636c4",
+      "note": "LB health checks with 5s detection delay implemented; new test + full gate (lint, test) pass.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Reset cache warmth on crash and test the thundering herd",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "a9f24fad90099266bfb439044c493f32bd86706c",
+      "note": "Cache crash/revive wired through events pre-pass; thundering-herd test passes, gate PASS (lint + full test suite).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 4847.091691955,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.6102128,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.616489,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.6192384,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797563358.023346,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797564796.7523513,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797564864.5169332,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797564942.17542,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797566038.667383,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797566048.0846264,
+      "task": 1,
+      "kind": "commit",
+      "msg": "77fb100d 7 files changed, 153 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797566446.7469547,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797566449.196401,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797566449.2312038,
+      "task": 2,
+      "kind": "stale",
+      "msg": "auto-remapped `sim/simulator.gd:124-137` → `sim/simulator.gd:126-139`"
+    },
+    {
+      "ts": 1797566449.2379868,
+      "task": 2,
+      "kind": "stale",
+      "msg": "auto-remapped `sim/simulator.gd:88-91` → `sim/simulator.gd:90-93`"
+    },
+    {
+      "ts": 1797566690.355204,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797566703.8787012,
+      "task": 2,
+      "kind": "commit",
+      "msg": "855ce1cf 7 files changed, 91 insertions(+), 4 deletions(-)"
+    },
+    {
+      "ts": 1797567138.9786503,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797567145.5353599,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797567665.3264184,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797567674.178227,
+      "task": 3,
+      "kind": "commit",
+      "msg": "a9f24fad 5 files changed, 103 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797568020.8662312,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797568024.0994666,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797568024.1018574,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797568194.7219975,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797568206.0415533,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

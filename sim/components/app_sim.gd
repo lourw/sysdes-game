@@ -32,7 +32,7 @@ func edge_multiplier(to: ComponentSim) -> float:
 ## bypassed entirely (reads go to the DB, no errors).
 ## Read replicas (docs/03 §5 "reads only"): reads go to healthy replicas
 ## and writes (×3 units) stay on the primary; see _replica_split().
-func outbound_shares(downs: Array[String], sims: Dictionary) -> Dictionary:
+func outbound_shares(downs: Array[String], sims: Dictionary, _tick: int) -> Dictionary:
 	var cache_id: String = ""
 	var backs: Array[String] = []
 	for d in downs:

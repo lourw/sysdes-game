@@ -264,6 +264,12 @@ Levels schedule events. Chaos levels and "bonus chaos" add random ones from the 
 | `bad_deploy(app)` | Errors on X% of requests until rolled back (a player action, or automatic after N seconds) |
 | `traffic_surge` | Handled by the traffic curve, not as an event |
 
+In level JSON, an entry in the `events` array looks like
+`{"kind": "crash", "node": "db", "at": 5, "duration": 10}`: `at` is the
+first affected tick, `duration` the number of affected ticks (1 tick = 1 s),
+and `degrade` adds `"factor": 0.3` (0 ≤ factor < 1). The scale applies for
+`[at, at + duration)` and reverts on its own.
+
 Nodes have a **zone** property (A/B/C). Putting redundancy in a single zone survives crashes but not zone outages, which is a lesson in itself.
 
 ---

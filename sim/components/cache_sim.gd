@@ -12,6 +12,7 @@ var crashed: bool = false
 var pattern: String
 var _mass: float  # cached popularity mass, from held buckets
 var _fill_rate: float  # warmth gained per missed req/s
+var _crash_servers: int = 0  # servers to restore on revive (read-through)
 
 
 func _init(node: Dictionary, level: Dictionary) -> void:
@@ -59,8 +60,17 @@ func warm(in_rate: float) -> void:
 func crash() -> void:
 	crashed = true
 	warmth = 0.0
-	if pattern == "read-through":
+	if pattern == "read-through" and model.servers > 0:
+		_crash_servers = model.servers
 		model.servers = 0
+
+
+## Crash window over (docs/03 §7): back in service, but cold —
+## warmth stays 0, so callers see the thundering herd while it re-warms.
+func revive() -> void:
+	crashed = false
+	if pattern == "read-through" and model.servers == 0:
+		model.servers = _crash_servers
 
 
 ## Cache-aside absorbs all reads (a sink); read-through forwards its
@@ -81,7 +91,7 @@ func forward_classes() -> Array[String]:
 ## Read-through: each downstream gets miss_fraction() / n; hits are
 ## absorbed because the shares sum below 1.0. Warmth is read at the
 ## tick start (the loop warms after routing).
-func outbound_shares(downs: Array[String], _sims: Dictionary) -> Dictionary:
+func outbound_shares(downs: Array[String], _sims: Dictionary, _tick: int) -> Dictionary:
 	if pattern != "read-through" or downs.is_empty():
 		return {}
 	var out: Dictionary = {}
