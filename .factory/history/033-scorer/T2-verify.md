@@ -1,0 +1,9 @@
+Verdict: PASS
+
+## AC check
+- AC2: ✅ `test_stars_zero_when_failed`, `test_stars_default_two`, `test_stars_one_below_cash_target`, `test_stars_two_at_cash_target`, `test_stars_three`, `test_debt_caps_two`, `test_bonus_buys_breach`, `test_breach_without_bonus_caps_two` — all pass (`factory test tests/sim/test_scorer.gd` PASS; `factory gate --item 33 --task 2` PASS). Mutation coverage: dropping the debt check breaks test_debt_caps_two; dropping has_bonus breaks test_bonus_buys_breach; dropping the failed_windows==0 condition breaks test_breach_without_bonus_caps_two; a wrong default target breaks test_stars_default_two; a `>` instead of `>=` breaks test_stars_two_at_cash_target.
+
+Code review (sim/scorer.gd:42-56): ladder matches packet — stars only computed when passed; cash_target read from targets with default 0.0; failed_windows (scorer.gd:30) counts every failed window including grace-absorbed ones, so a grace-survived window is a breach for ★3; bonus_event read as truthy top-level key; `was_in_debt` field name verified (snapshot.gd:18, in to_dict at snapshot.gd:41), bool→float via `_num` works. Failure returns carry `stars: 0`. Reason strings byte-identical to T1 (diffed against e62ff37); p99 loop untouched. Commit touches only sim/scorer.gd (+26/-5 region) and the test file; game/, data/ untouched. Static types, no randomness, sim/ pure.
+
+## Findings
+- [nit] `tests/sim/test_scorer.gd:103-123`: packet's literal expectations for test_stars_default_two / test_stars_two_at_cash_target were self-contradictory (a clean, debt-free, zero-breach run earns ★3 per the packet's own ladder, not ★2). Builder set `was_in_debt = true` to pin the expected 2 and documented it in comments; both tests still discriminate the default-target and ≥ boundary. No action needed; noting so the packet author sees the doc-level contradiction was resolved in code's favor.

@@ -41,7 +41,7 @@ func _snaps(sim: Simulator, level: Dictionary) -> Array:
 func test_one_app_fails() -> void:
 	var level := _level()
 	var sim := Simulator.new(_design(1), level, 12345)
-	var res: Dictionary = SliceResult.evaluate(_snaps(sim, level), level)
+	var res: Dictionary = Scorer.evaluate(_snaps(sim, level), level)
 	assert_false(bool(res["passed"]))
 	assert_string_contains(str(res["reason"]), "p99")
 
@@ -49,7 +49,7 @@ func test_one_app_fails() -> void:
 func test_three_apps_pass() -> void:
 	var lv := _level()
 	var sim := Simulator.new(_design(3), lv, 12345)
-	var res: Dictionary = SliceResult.evaluate(_snaps(sim, lv), lv)
+	var res: Dictionary = Scorer.evaluate(_snaps(sim, lv), lv)
 	assert_true(bool(res["passed"]), str(res["reason"]))
 
 
@@ -62,7 +62,7 @@ func test_scaled_in_time_passes() -> void:
 	var lv := _level()
 	var sim := Simulator.new(_design(2), lv, 12345)
 	sim.queue_action({"kind": "add_app", "node": "app"})
-	var res: Dictionary = SliceResult.evaluate(_snaps(sim, lv), lv)
+	var res: Dictionary = Scorer.evaluate(_snaps(sim, lv), lv)
 	assert_true(bool(res["passed"]), str(res["reason"]))
 
 

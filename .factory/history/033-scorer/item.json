@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": 33,
+  "slug": "scorer",
+  "title": "Score a run with targets and stars",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "c5d82fdc7f9263333853c4f578dd319a02dcd3ee",
+  "created": 1797483444.8127735,
+  "updated": 1797628141.6211474,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Evaluate windows and targets in sim/scorer.gd, replacing slice_result.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "e62ff37b01262685f55ad766a1c046ce15211ed5",
+      "note": "Scorer.evaluate replaces SliceResult.evaluate with grace_windows support; new tests/sim/test_scorer.gd green, slice_level tests pass unchanged, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Award stars in sim/scorer.gd",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "07adb62eeb7f94a9800066d707d1deeb55b1ffea",
+      "note": "Star ladder implemented in Scorer.evaluate + 8 tests; gate PASS; two packet test scenarios adjusted (debt cap) to match docs/02 ★★★ rule, flagged in report.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 6,
+    "cost_usd": 0,
+    "secs": 3522.295030202,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.8140955,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.8191047,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.8217897,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797624618.6590817,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797625010.9712589,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797625106.4278195,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797625178.2316206,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797625195.035238,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797625679.677609,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797625691.361076,
+      "task": 1,
+      "kind": "commit",
+      "msg": "e62ff37b 7 files changed, 111 insertions(+), 11 deletions(-)"
+    },
+    {
+      "ts": 1797626023.0674558,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797626064.1622717,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797627561.5201926,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797627578.5609689,
+      "task": 2,
+      "kind": "commit",
+      "msg": "07adb62e 2 files changed, 85 insertions(+), 5 deletions(-)"
+    },
+    {
+      "ts": 1797627929.6730158,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797627937.8325853,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797627937.834936,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797628135.3509667,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797628141.6239517,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

@@ -93,7 +93,7 @@ func _on_launch_pressed() -> void:
 
 
 func _finish() -> void:
-	var res := SliceResult.evaluate(_snapshots, level)
+	var res := Scorer.evaluate(_snapshots, level)
 	_set_state("result")
 	_verdict.text = "Pass" if bool(res["passed"]) else "Fail"
 	_reason.text = str(res["reason"])
