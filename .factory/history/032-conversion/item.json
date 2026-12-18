@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "id": 32,
+  "slug": "conversion",
+  "title": "Reduce revenue for slow responses and track debt",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "b4cb7985159eaad0859968ed3ffcfbfba66b081a",
+  "created": 1797483444.7946856,
+  "updated": 1797624599.5604808,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Apply the conversion curve to revenue",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "ce2aabce37f5344e6fa6a18f4f1ef8d76e8ed601",
+      "note": "Conversion curve in Economy, applied to revenue in step(), exposed on Snapshot, doc updated; focused tests + gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Emit the debt event and flag",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "06f6a5facacad7fee9ee232897734a239e398080",
+      "note": "First negative-cash tick emits one \"debt\" incident and sticky was_in_debt flag; new test_debt.gd green, patch-deadline tests unaffected, gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 6,
+    "cost_usd": 0,
+    "secs": 3438.362553009,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.796064,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.80102,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.8037155,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797621160.4866455,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797621557.2092538,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797621667.5663815,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797621703.10181,
+      "task": 1,
+      "kind": "stale",
+      "msg": "auto-remapped `sim/simulator.gd:464-467` → `sim/simulator.gd:470-473`"
+    },
+    {
+      "ts": 1797623060.2642694,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797623071.0540955,
+      "task": 1,
+      "kind": "commit",
+      "msg": "ce2aabce 6 files changed, 102 insertions(+)"
+    },
+    {
+      "ts": 1797623436.6649706,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797623443.3711627,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797623984.6129804,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797623994.1357186,
+      "task": 2,
+      "kind": "commit",
+      "msg": "06f6a5fa 5 files changed, 81 insertions(+)"
+    },
+    {
+      "ts": 1797624438.1134963,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797624447.4542334,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797624447.4571524,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797624593.4999592,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797624599.5619004,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

@@ -26,6 +26,8 @@ var _model: BusinessModel  # revenue model (docs/02), earns once per step
 var _node_costs: Dictionary = {}  # id -> $/month this node added to monthly
 var _landed: Dictionary = {}  # node id -> last landed Release (for rollback, docs/02:132)
 var _patches: Array = []  # parsed level "patches" (docs/03 §7 Security patches)
+var _debt_recorded: bool = false  # "debt" incident already appended (docs/03 §7b)
+var _was_in_debt: bool = false  # run has EVER been in debt (docs/03 §7b)
 
 
 func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
@@ -503,6 +505,12 @@ func step() -> Snapshot:
 	# between calls.
 	var revenue: float = _model.earn(
 		snap.tick, _successful_actions(emitted, snap.error_rate))
+	# Latency costs money now (docs/02 "Latency hurts conversion", docs/03 §8):
+	# this tick's revenue — subscription payouts included — is scaled by the
+	# per-client conversion curve over this tick's p95.
+	var conversion: float = Economy.conversion(
+		snap.p95 * 1000.0, _level.get(_CLIENT_KEY, {}))
+	revenue *= conversion
 	var extra: float = 0.0  # live Operations' per-tick surcharge (docs/03 §7b)
 	for op: Operation in operations:
 		extra += op.extra_cost_per_tick
@@ -517,7 +525,15 @@ func step() -> Snapshot:
 		snap.incidents.append({"name": str(pat["name"]), "tick": snap.tick,
 			"penalty": float(pat["penalty"])})
 	_econ.settle(revenue, Economy.usage_charge(_sims) + extra + penalty)
+	# Debt (docs/03 §7b): the first settle that leaves cash below zero is
+	# the one "debt" incident; the flag sticks on for the rest of the run.
+	if _econ.was_in_debt and not _debt_recorded:
+		_debt_recorded = true
+		snap.incidents.append({"name": "debt", "tick": snap.tick, "penalty": 0.0})
+	_was_in_debt = _econ.was_in_debt
 	snap.cash = _econ.cash
+	snap.was_in_debt = _was_in_debt
+	snap.conversion = conversion
 	return snap
 
 

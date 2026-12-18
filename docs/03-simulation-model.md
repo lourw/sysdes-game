@@ -332,6 +332,8 @@ if cash < 0 and not was_in_debt: boss_event("debt"); was_in_debt = true   # caps
 # end of run: cash < 0 → level failed
 ```
 
+`conversion(p95)` ([02 Latency hurts conversion](./02-core-loop.md#latency-hurts-conversion)) reads the level's client fields: `latency_threshold_ms` (ms), `conversion_slope` (fraction of revenue lost per ms of p95 above the threshold) and `conversion_floor` (default 0); absent fields mean conversion 1.0.
+
 The business model (ads / e-commerce / subscription / marketplace / API) and its parameters (order value, fee %, subscribers, latency threshold) come from the level's client definition ([02 Business models](./02-core-loop.md#business-models)). Endpoints are tagged with the business action they complete (e.g. `"action": "order"`).
 
 - **Time scaling:** for the economy, one sim tick stands for more "business time" than one second, so that monthly prices feel right inside a 10-minute run. A per-level `ticks_per_month` keeps the numbers readable ($/month on labels, cash in plain $).
