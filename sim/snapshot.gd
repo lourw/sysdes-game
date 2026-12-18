@@ -13,6 +13,7 @@ var p95: float = 0.0        # seconds, percentile of the tick's tracer totals
 var p99: float = 0.0        # seconds, percentile of the tick's tracer totals
 var error_rate: float = 0.0
 var cash: float = 0.0
+var incidents: Array = []  # patch-deadline incidents fired this tick (docs/03 §7)
 # Raw per-tick tracer samples (docs/03 §6), read by the percentile layer and
 # the dot renderer; not part of to_dict() — win checks don't need them.
 var tracer_totals: Array = []  # 200 trip times in seconds
@@ -33,5 +34,6 @@ func to_dict() -> Dictionary:
 		"p99": p99,
 		"error_rate": error_rate,
 		"cash": cash,
+		"incidents": incidents,
 		"endpoint_stats": endpoint_stats,
 	}

@@ -9,6 +9,22 @@ const LEVEL := {"curve": [[0, 400.0], [300, 400.0]], "read_share": 0.9,
 	"starting_cash": 1000.0, "revenue_per_request": 0.0,
 	"ticks_per_month": 600.0}
 
+const BAD_LEVEL := {"curve": [[0, 100.0], [300, 100.0]], "read_share": 0.9,
+	"starting_cash": 1000.0, "revenue_per_request": 0.0,
+	"ticks_per_month": 600.0}
+
+
+func _stack_with_db() -> Design:
+	# Rate 100 ≪ app S capacity 300; the db sink keeps unroutable traffic
+	# out of the error count.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "app")
+	d.add_edge("app", "db")
+	return d
+
 
 func _two_server_app() -> Design:
 	# App S = $50/month × 2 servers → burn 100/600 per tick (client free),
@@ -114,3 +130,43 @@ func test_halt_after_done_is_log_only() -> void:
 		0.0001)
 	assert_true(sim.operations.is_empty())
 	assert_eq(sim.action_log.size(), 2)
+
+
+func test_canary_bad_release_scales_with_stage() -> void:
+	# AC1: the mixed pool carries the error rate blended by the canary
+	# weight, so a 5% canary of a 40%-error release hurts 2% of traffic
+	# (docs/03:300-301), not all of it.
+	var sim := Simulator.new(_stack_with_db(), BAD_LEVEL, 12345)
+	var s: Snapshot = sim.step()  # tick 0: clean pool
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.0, 0.0001)
+	sim.queue_action({"kind": "deploy", "node": "app", "strategy": "canary",
+		"release": {"name": "v2.2-bad", "error_rate": 0.4}})
+	s = sim.step()  # tick 1: 5% stage → 0.05 × 0.4 = 2% of traffic
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.02, 0.0001)
+	assert_almost_eq(float(s.nodes["app"]["errored"]), 2.0, 0.0001)
+	assert_almost_eq(s.error_rate, 0.02, 0.0001)
+	for i: int in range(65):
+		s = sim.step()  # ticks 2..66: 25% stage from tick 66
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.1, 0.0001)
+	for i: int in range(65):
+		s = sim.step()  # ticks 67..131: release lands fully at tick 131
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.4, 0.0001)
+
+
+func test_halt_clears_canary_errors() -> void:
+	# Halting a bad-release canary restores the pre-deploy error rate the
+	# same tick; the release never lands.
+	var sim := Simulator.new(_stack_with_db(), BAD_LEVEL, 12345)
+	sim.step()  # tick 0
+	sim.queue_action({"kind": "deploy", "node": "app", "strategy": "canary",
+		"release": {"name": "v2.2-bad", "error_rate": 0.4}})
+	var s: Snapshot = sim.step()  # tick 1: 5% stage hurts 2%
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.02, 0.0001)
+	sim.queue_action({"kind": "halt_deploy", "node": "app"})
+	s = sim.step()  # tick 2: halted; error rate back to pre-deploy
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.0, 0.0001)
+	assert_almost_eq(float(s.nodes["app"]["errored"]), 0.0, 0.0001)
+	for i: int in range(5):
+		s = sim.step()  # ticks 3..7: release never lands
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.0, 0.0001)
+	assert_almost_eq(float(s.nodes["app"]["errored"]), 0.0, 0.0001)

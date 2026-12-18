@@ -11,6 +11,7 @@ var mu: float
 var max_queue: float
 var backlog: float = 0.0
 var capacity_scale: float = 1.0  # events: 0 crash, 0.3 degrade (docs/03 §7)
+var error_rate: float = 0.0  # scripted bad releases: X% of served fail (docs/03:301)
 
 
 func _init(p_servers: int, p_mu: float, p_max_queue: float = INF) -> void:
@@ -30,6 +31,7 @@ func step(rate: float, dt: float = 1.0, capacity_cap: float = INF) -> Dictionary
 			"latency": 0.0,
 			"dropped": rate,
 			"throughput": 0.0,
+			"errored": 0.0,
 		}
 	# rho stays the raw CPU utilization (docs/03 §3: the lesson is that the
 	# CPU is idle while the concurrency cap binds); queue and throughput
@@ -57,6 +59,11 @@ func step(rate: float, dt: float = 1.0, capacity_cap: float = INF) -> Dictionary
 		var rho_c: float = minf(rho, 0.99)
 		wait = service * pow(rho_c, sqrt(2.0 * float(servers + 1)) - 1.0) \
 			/ (float(servers) * (1.0 - rho_c))
+	# Bad releases (docs/03:301): errored requests still consumed capacity
+	# (like timeouts, docs/03:210), they just never go downstream.
+	var served: float = minf(rate + drained_rate, capacity)
+	var errored: float = served * error_rate
+	served -= errored
 	return {
 		"rate": rate,
 		"rho": rho,
@@ -64,5 +71,6 @@ func step(rate: float, dt: float = 1.0, capacity_cap: float = INF) -> Dictionary
 		"wait": wait,
 		"latency": service + wait,
 		"dropped": dropped,
-		"throughput": minf(rate + drained_rate, capacity),
+		"throughput": served,
+		"errored": errored,
 	}

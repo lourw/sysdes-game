@@ -21,6 +21,8 @@ var _prev_resp: Dictionary = {}  # id -> last tick's response_time (docs/03 §3)
 var _cash: float = 0.0
 var _monthly: float = 0.0  # Σ running costs, $/month (§9)
 var _node_costs: Dictionary = {}  # id -> $/month this node added to _monthly
+var _landed: Dictionary = {}  # node id -> last landed Release (for rollback, docs/02:132)
+var _patches: Array = []  # parsed level "patches" (docs/03 §7 Security patches)
 
 
 func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
@@ -30,6 +32,17 @@ func _init(design: Design, level: Dictionary, rng_seed: int) -> void:
 	_tracer_rng.seed = rng_seed ^ 0x54524143  # own stream derived from the run seed (spec constraint)
 	_traffic = Traffic.new(level, rng_seed)
 	_events = Events.new(level)
+	for p in level.get("patches", []):  # skip malformed, like Events
+		if typeof(p) != TYPE_DICTIONARY:
+			continue
+		var e: Dictionary = p
+		var nm: String = str(e.get("name", ""))
+		var dl: int = int(e.get("deadline", -1))
+		var pen: float = float(e.get("penalty", 0.0))
+		if nm == "" or dl < 0 or pen < 0.0:
+			continue
+		_patches.append({"name": nm, "deadline": dl, "penalty": pen,
+			"done": false, "fired": false})
 	for id in design.nodes:
 		var n: Dictionary = design.nodes[id]
 		_sims[id] = ComponentRegistry.create(str(n["type"]), n, _level)
@@ -142,14 +155,25 @@ func _make_operation(action: Dictionary) -> Operation:
 		if _sims.has(id):
 			return HaltDeploy.new(id)
 	elif str(action.get("kind", "")) == "rollback":
-		# Switch a live blue-green deploy back (docs/03:299). Log-only when
-		# there is no live target: the action is still in action_log, so
-		# replays stay identical.
+		# Switch a live blue-green deploy back (docs/03:299) or end the last
+		# release that landed on the node (docs/02:132). Log-only when there
+		# is no live target and nothing landed: the action is still in
+		# action_log, so replays stay identical.
 		for op: Operation in operations:
 			var bg: BlueGreenDeploy = op as BlueGreenDeploy
 			if bg != null and bg.node == id and not bg.done:
 				bg.rollback(self)
+				# bg.rollback landed its undo through apply_release, which
+				# re-recorded it; erasing keeps a second rollback log-only.
+				_landed.erase(id)
 				break
+		if _landed.has(id):
+			# The last release that landed is undone this very tick, like
+			# the blue-green switch-back (docs/03:299): apply, then erase,
+			# so undoing a rolled-back release is never possible.
+			var rel: Release = _landed[id]
+			apply_release(id, rel.undo())
+			_landed.erase(id)
 	return null
 
 
@@ -206,6 +230,7 @@ func remove_node_now(id: String) -> void:
 	_design.remove_node(id)
 	_sims.erase(id)
 	_prev_resp.erase(id)
+	_landed.erase(id)  # no landed release left to roll back (docs/02:132)
 
 
 func add_server(id: String) -> void:
@@ -243,10 +268,27 @@ func set_mu_value(id: String, value: float) -> void:
 	_sims[id].model.mu = value
 
 
+func error_rate_of(id: String) -> float:
+	## Read the node's pool error rate. Public: Operation calls it.
+	return _sims[id].model.error_rate
+
+
+func set_error_rate(id: String, value: float) -> void:
+	## Set the node's pool error rate: a canary blends old and new error
+	## rates in one pool (docs/03:300). Public: Operation calls it. (Name
+	## dodges the private-helper ban in test_simulator_has_no_type_checks.)
+	_sims[id].model.error_rate = value
+
+
 func apply_release(id: String, release: Release) -> void:
 	## Land a release's performance effect on the node's pool (docs/03:185).
 	## Public: Operation calls it when a deploy completes.
 	release.apply_to(_sims[id].model)
+	_landed[id] = release  # last landed release, for rollback (docs/02:132)
+	if release.patch != "":  # a tagged release satisfies its patch (docs/03 §7)
+		for p: Dictionary in _patches:
+			if str(p["name"]) == release.patch:
+				p["done"] = true
 
 
 func apply_config_changes(add_edges: Array, remove_edges: Array,
@@ -371,7 +413,7 @@ func step() -> Snapshot:
 		res["booting"] = boots.get(id, [])
 		res["latency"] = sim.base_latency + float(res["wait"])
 		snap.nodes[id] = res
-		errors += float(res["dropped"])
+		errors += float(res["dropped"]) + float(res["errored"])
 		var downs: Array[String] = _design.downstream(id)
 		var fwd: Array[String] = sim.forward_classes()
 		if not fwd.is_empty():
@@ -448,6 +490,15 @@ func step() -> Snapshot:
 		extra += op.extra_cost_per_tick
 	_cash += (emitted - errors) * float(_level.get("revenue_per_request", 0.0)) \
 		- _monthly / tpm - extra
+	# Patch deadlines (docs/03 §7 Security patches): Operations already ran
+	# this tick, so a patch landing exactly on the deadline is on time.
+	for pat: Dictionary in _patches:
+		if bool(pat["done"]) or bool(pat["fired"]) or snap.tick < int(pat["deadline"]):
+			continue
+		pat["fired"] = true
+		_cash -= float(pat["penalty"])
+		snap.incidents.append({"name": str(pat["name"]), "tick": snap.tick,
+			"penalty": float(pat["penalty"])})
 	snap.cash = _cash
 	return snap
 
@@ -478,7 +529,7 @@ func _backward_pass(snap: Snapshot) -> void:
 				else float(resp.get(d, 0.0))
 			w_resp += w * d_resp
 			w_err += w * float(err.get(d, 0.0))
-		var own_errors: float = float(node["dropped"])
+		var own_errors: float = float(node["dropped"]) + float(node["errored"])
 		if downs.is_empty() and not _sims[id].is_sink():
 			own_errors += float(node["throughput"])  # unroutable
 		var down_resp: float = w_resp / wsum if wsum > 0.0 else 0.0

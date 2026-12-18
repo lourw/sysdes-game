@@ -270,6 +270,15 @@ first affected tick, `duration` the number of affected ticks (1 tick = 1 s),
 and `degrade` adds `"factor": 0.3` (0 ≤ factor < 1). The scale applies for
 `[at, at + duration)` and reverts on its own.
 
+Levels can also script **security patches**: a top-level `"patches"` array of
+`{"name": "cve-http", "deadline": 120, "penalty": 500.0}`. A deploy satisfies
+a patch by tagging its release with `"patch": "<name>"`; the patch counts as
+met when that release lands. Landing on or before `deadline` (inclusive) is
+on time — Operations apply before the check, so a patch landing exactly on
+the deadline tick counts as on time. Otherwise the incident fires once, on
+the deadline tick: a one-time `cash -= penalty` plus a
+`{"name", "tick", "penalty"}` record in `Snapshot.incidents` for the debrief.
+
 Nodes have a **zone** property (A/B/C). Putting redundancy in a single zone survives crashes but not zone outages, which is a lesson in itself.
 
 ---

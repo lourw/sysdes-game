@@ -51,6 +51,7 @@ static func validate(data: Dictionary, path: String) -> Array[String]:
 			_check_endpoints(data["endpoints"], path, errs)
 	_check_array(data, path, "events", errs)
 	_check_array(data, path, "releases", errs)
+	_check_array(data, path, "patches", errs)
 	return errs
 
 

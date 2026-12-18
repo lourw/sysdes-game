@@ -118,9 +118,10 @@ func test_rollback_during_boot() -> void:
 		prev = s.cash
 
 
-func test_rollback_after_retire_is_log_only() -> void:
-	# The old pool retired: nothing to switch back to. The action is still
-	# logged (replay-safe) and changes nothing else.
+func test_rollback_after_retire_undoes_the_landed_release() -> void:
+	# The old pool retired, but a landed release is still a landed release
+	# (docs/02:132): the undo applies to the current pool this tick, the
+	# action stays logged (replay-safe) and no cost changes.
 	var sim := Simulator.new(_two_server_app(), LEVEL, 12345)
 	var s: Snapshot = sim.step()  # tick 0
 	sim.queue_action({"kind": "deploy", "node": "app", "strategy": "blue_green",
@@ -132,9 +133,9 @@ func test_rollback_after_retire_is_log_only() -> void:
 	var log_len: int = sim.action_log.size()
 	var prev: float = s.cash
 	sim.queue_action({"kind": "rollback", "node": "app"})
-	s = sim.step()  # no live op to roll back: log-only, no crash
+	s = sim.step()  # the landed release's undo lands this tick
 	assert_eq(sim.action_log.size(), log_len + 1)
-	assert_almost_eq(float(s.nodes["app"]["rho"]), 400.0 * 0.7 / 600.0, 0.0001)
+	assert_almost_eq(float(s.nodes["app"]["rho"]), 400.0 / 600.0, 0.0001)
 	assert_almost_eq(prev - s.cash, 100.0 / 600.0, 0.0001)
 
 

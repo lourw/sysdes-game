@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "id": 28,
+  "slug": "badrelease",
+  "title": "Script bad releases and security patches",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "15f69aea4e9aac3bc18d6fd52c1f5fae7a810de4",
+  "created": 1797483444.7195055,
+  "updated": 1797601004.901403,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Apply a release error rate to the instances running it",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "1fa9176abdc6c2ad8dafb2076b65a0dcaec2d469",
+      "note": "error_rate lands via apply_release; big-bang bad release errors 40% of app traffic, db sees only survivors (edge 72 = 60×1.2 amp, packet's 60 missed it).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add rollback for rolling and big-bang deploys",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "5f07d6430f7fed28298f078b964257c184d7596f",
+      "note": "remove_node_now now erases _landed; new test_rollback_after_remove_is_log_only proves rollback stays log-only after removal; gate PASS.",
+      "fixes": 1
+    },
+    {
+      "n": 3,
+      "title": "Track patch deadlines and trigger the incident",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "f80e92bd76478bbaa23278e831703c276591bf47",
+      "note": "Patch deadlines fire the incident once on the deadline tick (penalty + snapshot record); tagged deploy landing on/before it prevents it; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Blend the release error rate through canary stages",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "5c077f3fb64012e684a07f9abe3a9f78c70dae9c",
+      "note": "Canary now blends the release error rate by stage weight (5%→2%, 25%→10%, land→40%); halt restores pre-deploy rate; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 12,
+    "cost_usd": 0,
+    "secs": 9553.483492456,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.7208412,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.7272213,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.7299452,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797591449.981581,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797592951.2453494,
+      "task": 4,
+      "kind": "task",
+      "msg": "added: Blend the release error rate through canary stages"
+    },
+    {
+      "ts": 1797593017.4206414,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797593085.2866957,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797593560.3775587,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797593894.1944692,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797594463.9375799,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797594477.391575,
+      "task": 1,
+      "kind": "commit",
+      "msg": "1fa9176a 5 files changed, 67 insertions(+), 5 deletions(-)"
+    },
+    {
+      "ts": 1797594907.2449875,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797594923.296395,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797595833.5441234,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797595849.9550428,
+      "task": 2,
+      "kind": "commit",
+      "msg": "f9e54a88 4 files changed, 100 insertions(+), 8 deletions(-)"
+    },
+    {
+      "ts": 1797596583.8451242,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797596592.5239966,
+      "task": 2,
+      "kind": "task",
+      "msg": "failed: Stale `_landed` entry after `remove` → rollback on the removed node dereferences `_sims[id]` (null) in `apply_release` and crashes the step; erase `_landed` in `remove_node_now` or guard with `_sims.has(id)`."
+    },
+    {
+      "ts": 1797596967.3526793,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797596972.604867,
+      "task": 2,
+      "kind": "commit",
+      "msg": "5f07d643 2 files changed, 20 insertions(+)"
+    },
+    {
+      "ts": 1797597640.0498927,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797597652.1389947,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797597652.1732721,
+      "task": 3,
+      "kind": "stale",
+      "msg": "auto-remapped `sim/simulator.gd:168-171` → `sim/simulator.gd:190-193`"
+    },
+    {
+      "ts": 1797597652.1801531,
+      "task": 3,
+      "kind": "stale",
+      "msg": "auto-remapped `sim/simulator.gd:329-342` → `sim/simulator.gd:360-373`"
+    },
+    {
+      "ts": 1797599296.7720091,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797599306.6094408,
+      "task": 3,
+      "kind": "commit",
+      "msg": "f80e92bd 7 files changed, 106 insertions(+), 2 deletions(-)"
+    },
+    {
+      "ts": 1797599803.291459,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797599811.9904015,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797599812.0122128,
+      "task": 4,
+      "kind": "stale",
+      "msg": "auto-remapped `sim/simulator.gd:156-165` → `sim/simulator.gd:234-243`"
+    },
+    {
+      "ts": 1797600351.2443457,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797600363.478675,
+      "task": 4,
+      "kind": "commit",
+      "msg": "5c077f3f 3 files changed, 75 insertions(+)"
+    },
+    {
+      "ts": 1797600738.428264,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797600745.796317,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797600745.7987418,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797600998.2221587,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797601004.9025962,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
