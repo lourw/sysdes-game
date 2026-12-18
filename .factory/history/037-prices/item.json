@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "id": 37,
+  "slug": "prices",
+  "title": "Record AWS prices with sources",
+  "kind": "chore",
+  "scope": "data",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "408e370181910ee39b63cb85b6d89097622495b7",
+  "created": 1797483444.8865783,
+  "updated": 1797613698.0818079,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Define the calibration file and its schema test in data/calibration.json",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "af48e583c014f2f957ecab723cf065945843a86f",
+      "note": "calibration.json skeleton + schema test in place; AC2 verified (fails on unsourced entries); gate PASS (lint, test); is_valid_date replaced by hand-rolled ISO date check since the engine lacks it.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Record EC2 and ALB prices",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "47b805b5ccb0b7716ef665238aa6d8dd72ca1311",
+      "note": "Checked 2026-12-18 against AWS's published price lists and docs; all unverified flags cleared; gate PASS",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Record ElastiCache, SQS and CloudFront prices",
+      "covers": "AC1",
+      "deps": "T1,T2,T4",
+      "status": "verified",
+      "sha": "16a78ca1b9bcaa0458463d13864f7b344c1bce07",
+      "note": "Checked 2026-12-18 against AWS's published price lists and docs; all unverified flags cleared; gate PASS",
+      "fixes": 0
+    },
+    {
+      "n": 4,
+      "title": "Record RDS prices",
+      "covers": "AC1",
+      "deps": "T1,T2",
+      "status": "verified",
+      "sha": "7fdc8c62677c04bf33ec8722367f5c9562dac491",
+      "note": "Checked 2026-12-18 against AWS's published price lists and docs; all unverified flags cleared; gate PASS",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 11,
+    "cost_usd": 0,
+    "secs": 5802.739540558,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.887895,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.894018,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.896741,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797525212.4493222,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797525762.4652436,
+      "task": 4,
+      "kind": "task",
+      "msg": "added: Record RDS prices"
+    },
+    {
+      "ts": 1797525805.5224652,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797525885.7071745,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797525921.3455691,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797525964.0578308,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526752.5456328,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797526769.4631202,
+      "task": 1,
+      "kind": "commit",
+      "msg": "af48e583 3 files changed, 84 insertions(+)"
+    },
+    {
+      "ts": 1797527191.8184118,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797527195.741383,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797528540.0368562,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797528553.2046967,
+      "task": 2,
+      "kind": "commit",
+      "msg": "47b805b5 1 file changed, 65 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797528950.6186032,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797528961.9381778,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797529344.1255426,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797529354.2581017,
+      "task": 4,
+      "kind": "commit",
+      "msg": "7fdc8c62 1 file changed, 54 insertions(+)"
+    },
+    {
+      "ts": 1797529744.4754221,
+      "task": 4,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797529753.492682,
+      "task": 4,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797530179.1084504,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797530195.183595,
+      "task": 3,
+      "kind": "commit",
+      "msg": "16a78ca1 3 files changed, 84 insertions(+), 4 deletions(-)"
+    },
+    {
+      "ts": 1797530557.934267,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797530580.7296093,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797530580.732018,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797530778.879016,
+      "kind": "status",
+      "msg": "backlog (needs you: judge: All 19 calibration entries carry `unverified:true` with notes stating the numbers were never read off the cited AWS pages (no web access in the build env), so AC1's \"prices with sources\" is unverifiable and only the owner's spot-check can clear the flags before merge.)"
+    },
+    {
+      "ts": 1797612104.9002678,
+      "task": 2,
+      "kind": "task",
+      "msg": "Checked 2026-12-18 against AWS's published price lists and docs; all unverified flags cleared; gate PASS"
+    },
+    {
+      "ts": 1797612104.9093328,
+      "task": 3,
+      "kind": "task",
+      "msg": "Checked 2026-12-18 against AWS's published price lists and docs; all unverified flags cleared; gate PASS"
+    },
+    {
+      "ts": 1797612104.9183152,
+      "task": 4,
+      "kind": "task",
+      "msg": "Checked 2026-12-18 against AWS's published price lists and docs; all unverified flags cleared; gate PASS"
+    },
+    {
+      "ts": 1797612104.9255717,
+      "kind": "note",
+      "msg": "Prices checked against AWS price lists on 2026-12-18 (408e370). Corrected db_primary.M/L and cache.S/M/L. No unverified entries remain."
+    },
+    {
+      "ts": 1797612104.9360802,
+      "kind": "status",
+      "msg": "ready (resumed)"
+    },
+    {
+      "ts": 1797613460.558991,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797613460.5788336,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797613683.3126926,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797613698.0852513,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

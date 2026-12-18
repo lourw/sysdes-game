@@ -10,12 +10,12 @@ There's no managed vs. self-hosted choice. Everything behaves like the managed A
 
 ## Component → AWS mapping
 
-| Game component | AWS basis | Sizes map to (to confirm) |
+| Game component | AWS basis | Sizes map to |
 |---|---|---|
-| App Server S / M / L | EC2 (general purpose) | e.g. t3.small / m6i.large / m6i.2xlarge |
+| App Server S / M / L | EC2 (general purpose) | t3.small / m6i.large / m6i.2xlarge |
 | Load Balancer | Application Load Balancer | Base hourly price + LCU usage |
-| Cache S / M / L | ElastiCache for Redis | e.g. cache.t3.small / cache.m6g.large / cache.r6g.xlarge |
-| DB Primary S / M / L | RDS (PostgreSQL or MySQL) | e.g. db.t3.medium / db.m6g.large / db.r6g.2xlarge, plus storage GB |
+| Cache S / M / L | ElastiCache for Redis | cache.t3.small / cache.m6g.large / cache.r6g.xlarge |
+| DB Primary S / M / L | RDS (PostgreSQL or MySQL) | db.t3.medium / db.m6g.large / db.r6g.2xlarge, plus storage GB |
 | DB Standby | RDS Multi-AZ | Roughly 2× the instance price |
 | Read Replica | RDS read replica | Same as the instance size |
 | Queue | SQS | Price per million requests |

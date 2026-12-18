@@ -1,0 +1,142 @@
+{
+    "region": "us-east-1",
+    "currency": "USD",
+    "pricing_model": "on-demand",
+    "entries": {
+        "app_server.S": {
+            "value": 0.0208,
+            "unit": "USD/hour",
+            "aws": "EC2 t3.small, Linux, on-demand",
+            "source": "https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/US%20East%20(N.%20Virginia)/Linux/index.json",
+            "retrieved": "2026-12-18"
+        },
+        "app_server.M": {
+            "value": 0.096,
+            "unit": "USD/hour",
+            "aws": "EC2 m6i.large, Linux, on-demand",
+            "source": "https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/US%20East%20(N.%20Virginia)/Linux/index.json",
+            "retrieved": "2026-12-18"
+        },
+        "app_server.L": {
+            "value": 0.384,
+            "unit": "USD/hour",
+            "aws": "EC2 m6i.2xlarge, Linux, on-demand",
+            "source": "https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/US%20East%20(N.%20Virginia)/Linux/index.json",
+            "retrieved": "2026-12-18"
+        },
+        "worker.S": {
+            "value": 0.0208,
+            "unit": "USD/hour",
+            "aws": "EC2 t3.small, Linux, on-demand (same as app_server.S)",
+            "source": "https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/US%20East%20(N.%20Virginia)/Linux/index.json",
+            "retrieved": "2026-12-18"
+        },
+        "worker.M": {
+            "value": 0.096,
+            "unit": "USD/hour",
+            "aws": "EC2 m6i.large, Linux, on-demand (same as app_server.M)",
+            "source": "https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/US%20East%20(N.%20Virginia)/Linux/index.json",
+            "retrieved": "2026-12-18"
+        },
+        "worker.L": {
+            "value": 0.384,
+            "unit": "USD/hour",
+            "aws": "EC2 m6i.2xlarge, Linux, on-demand (same as app_server.L)",
+            "source": "https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/US%20East%20(N.%20Virginia)/Linux/index.json",
+            "retrieved": "2026-12-18"
+        },
+        "load_balancer.base": {
+            "value": 0.0225,
+            "unit": "USD/hour",
+            "aws": "ALB base capacity usage fee",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "db_primary.S": {
+            "value": 0.072,
+            "unit": "USD/hour",
+            "aws": "RDS PostgreSQL Single-AZ db.t3.medium",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "db_primary.M": {
+            "value": 0.159,
+            "unit": "USD/hour",
+            "aws": "RDS PostgreSQL Single-AZ db.m6g.large",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "db_primary.L": {
+            "value": 0.899,
+            "unit": "USD/hour",
+            "aws": "RDS PostgreSQL Single-AZ db.r6g.2xlarge",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "db_primary.storage": {
+            "value": 0.115,
+            "unit": "USD/GB-month",
+            "aws": "RDS gp3 storage",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "db_standby": {
+            "value": 2.0,
+            "unit": "multiplier of db_primary price",
+            "aws": "RDS Multi-AZ deployment of db.m6g.large",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18",
+            "note": "Multi-AZ 0.318 / Single-AZ 0.159 USD/hour = 2.0"
+        },
+        "read_replica": {
+            "value": 1.0,
+            "unit": "multiplier of db_primary price",
+            "aws": "RDS read replica billing",
+            "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+            "retrieved": "2026-12-18",
+            "note": "Read replicas are billed as standard DB instances at the same rates"
+        },
+        "cache.S": {
+            "value": 0.034,
+            "unit": "USD/hour",
+            "aws": "ElastiCache Redis cache.t3.small",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "cache.M": {
+            "value": 0.149,
+            "unit": "USD/hour",
+            "aws": "ElastiCache Redis cache.m6g.large",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "cache.L": {
+            "value": 0.411,
+            "unit": "USD/hour",
+            "aws": "ElastiCache Redis cache.r6g.xlarge",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "queue.requests": {
+            "value": 0.4,
+            "unit": "USD/million requests",
+            "aws": "SQS standard queue requests, first 100 billion/month",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/current/us-east-1/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "cdn.transfer": {
+            "value": 0.085,
+            "unit": "USD/GB",
+            "aws": "CloudFront data transfer out, US, first 10 TB/month",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.csv",
+            "retrieved": "2026-12-18"
+        },
+        "cdn.requests": {
+            "value": 0.01,
+            "unit": "USD/10k requests",
+            "aws": "CloudFront HTTPS requests, US",
+            "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.csv",
+            "retrieved": "2026-12-18"
+        }
+    }
+}
