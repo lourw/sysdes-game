@@ -3,6 +3,8 @@ extends GutTest
 ## a finished run lands on the result panel (verdict, reason, cash), and
 ## Retry empties the canvas and returns to the build screen.
 
+const PlayerInput := preload("res://tests/helpers/player_input.gd")
+
 
 func _main() -> Main:
 	var scene := load("res://game/main.tscn") as PackedScene
@@ -15,8 +17,18 @@ func _graph(m: Main) -> GraphEdit:
 	return m.get_node("BuildView/Layout/Graph") as GraphEdit
 
 
+## GUT's own run panel sits on CanvasLayer 128 and swallows real clicks
+## over the game's top-right corner (Launch) and screen center (Retry).
+func _hide_gut_panel() -> void:
+	var panel := get_tree().root.find_child("GutScene", true, false)
+	if panel != null:
+		panel.visible = false
+
+
+## Launch lives in the canvas toolbar after the move, so look it up
+## through the field, not a node path.
 func _launch(m: Main) -> Button:
-	return m.get_node("Launch") as Button
+	return m._launch
 
 
 func _result(m: Main) -> Control:
@@ -148,3 +160,26 @@ func test_retry_resets_the_canvas() -> void:
 		"no component nodes are drawn")
 	assert_true(_launch(m).disabled, "Launch closes again on the empty canvas")
 	assert_false(_result(m).visible, "the result panel is hidden")
+
+
+## Launch sits at the end of the canvas toolbar behind a separator, explains
+## itself while disabled, and a real click on it starts the run.
+func test_launch_sits_in_the_canvas_toolbar() -> void:
+	var m := _main()
+	_hide_gut_panel()
+	await wait_process_frames(2)
+	var toolbar := _graph(m).get_menu_hbox()
+	var kids: Array = toolbar.get_children()
+	assert_eq(kids.back(), m._launch, "Launch is the last item in the toolbar")
+	assert_true(kids[kids.size() - 2] is VSeparator,
+		"a separator divides the toolbar icons from Launch")
+	assert_true(m._launch.disabled, "Launch starts disabled")
+	assert_eq(m._launch.tooltip_text, "Connect a client to a db to launch",
+		"a disabled Launch explains why on hover")
+	_wire_client_to_db(m)
+	assert_false(m._launch.disabled, "a client -> db wire enables Launch")
+	assert_eq(m._launch.tooltip_text, "", "an enabled Launch has no tooltip")
+	await wait_process_frames(2)
+	PlayerInput.click_control(m._launch)
+	assert_eq(m.state, "run", "a real click on Launch starts the run")
+	assert_false(m._launch.is_visible_in_tree(), "Launch hides during a run")

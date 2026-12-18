@@ -32,6 +32,14 @@ func _ready() -> void:
 	_build = $BuildView
 	_run = $RunView
 	_launch = $Launch
+	# Launch lives at the end of the canvas toolbar, behind a separator,
+	# not floating over the screen. Reparented here so the scene file
+	# keeps it simple; the _launch field is the only way to reach it now.
+	var toolbar := (_build.get_node("Layout/Graph") as GraphEdit).get_menu_hbox()
+	toolbar.add_child(VSeparator.new())
+	_launch.reparent(toolbar, false)
+	_launch.custom_minimum_size.x = 80.0  # wider than the icon buttons
+	_launch.add_theme_color_override("font_color", Color(0.95, 0.8, 0.35))
 	_result = $Result
 	_verdict = $Result/Panel/Box/Verdict
 	_reason = $Result/Panel/Box/Reason
@@ -105,6 +113,10 @@ func _on_retry_pressed() -> void:
 
 func _on_design_changed() -> void:
 	_launch.disabled = state != "build" or not _has_path("client", "db")
+	if _launch.disabled:
+		_launch.tooltip_text = "Connect a client to a db to launch"
+	else:
+		_launch.tooltip_text = ""
 
 
 func _set_state(next: String) -> void:

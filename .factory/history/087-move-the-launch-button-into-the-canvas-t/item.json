@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "id": 87,
+  "slug": "move-the-launch-button-into-the-canvas-t",
+  "title": "Move the Launch button into the canvas toolbar",
+  "kind": "feat",
+  "scope": "editor",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "505ae0b17da025ca997bb5747f7c015afb98b7ab",
+  "created": 1797524505.276238,
+  "updated": 1797601703.6642966,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Move Launch into the GraphEdit toolbar",
+      "covers": "AC1,AC2,AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "ca215d9ce4ff2fa6528d0468b6289e46b3d4525e",
+      "note": "Reparented Launch into GraphEdit's menu hbox with separator/accent/tooltip; new toolbar test passes, full gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 4,
+    "cost_usd": 0,
+    "secs": 1589.092821554,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797524505.2777884,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797524505.2989435,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797524505.3019662,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797526617.862663,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797600114.13183,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797600548.8030238,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797601108.8734355,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797601114.9155715,
+      "task": 1,
+      "kind": "commit",
+      "msg": "ca215d9c 3 files changed, 49 insertions(+), 2 deletions(-)"
+    },
+    {
+      "ts": 1797601505.6255803,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797601513.9223318,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797601513.9247007,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797601694.9650836,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797601703.665413,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

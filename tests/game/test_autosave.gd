@@ -8,7 +8,7 @@ const SAVE_PATH := "user://test_autosave.json"
 
 
 func _launch(m: Main) -> Button:
-	return m.get_node("Launch") as Button
+	return m._launch
 
 
 ## Main with saving on: save_path must be set before the node enters the tree.
