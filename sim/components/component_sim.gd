@@ -53,5 +53,10 @@ func warm(_in_rate: float) -> void:
 	pass  # only caches care (docs/03 §Cache row)
 
 
+func report(_metrics: Dictionary) -> Dictionary:
+	return {}  # per-tick extras merged into the snapshot's node dict;
+	# _metrics is this tick's model.step() result; only metered components override
+
+
 func outbound_shares(_downs: Array[String], _sims: Dictionary, _tick: int) -> Dictionary:
 	return {}  # {} = default even split; App overrides for cache-aside

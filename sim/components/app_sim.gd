@@ -103,6 +103,7 @@ func _replica_split(backs: Array[String], sims: Dictionary, cache_id: String) ->
 
 
 func forward_classes() -> Array[String]:
-	# "static" is absent: the App serves it itself if there's no CDN
-	# (docs/03:222), so it is absorbed, not routed.
+	# "static" is absent: with no CDN the App absorbs and serves it
+	# (docs/03:224); with a CDN it rides the client→cdn→app path, so it
+	# never reaches the App as a class to forward.
 	return ["api", "read", "write", "job"]

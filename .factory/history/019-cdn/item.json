@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "id": 19,
+  "slug": "cdn",
+  "title": "Simulate a CDN for static assets",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "ed0d6bdd62101bb8f8098160107ca73516d8e99f",
+  "created": 1797483444.549508,
+  "updated": 1797578134.203366,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add sim/components/cdn.gd with edge hits and origin misses",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "aa0454a0591434f571a8a131473b8775e6768b93",
+      "note": "Reverted bd02061 (commit 5b9a38f); tree identical to clean T1 d28fd85; test_cdn 3/3 and gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Charge static work to the App when there is no CDN",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "5248cb4ebbfa7d805e645f9c6d4b0695ace1f912",
+      "note": "Restored AC2 test + app_sim comment byte-exactly from bd02061, committed as ef8b956 (3 files, +43/−2); test 2/2, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Report CDN GB served in the snapshot",
+      "covers": "AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "5b55ddf640491f37cda7f781043a49f70bbafa2b",
+      "note": "CDN reports gb_served/tick (throughput × 95% × 80 KB / 1e6) via a new report() hook merged into snap.nodes; new test + docs updated; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 21,
+    "cost_usd": 0,
+    "secs": 12372.484803933,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.5508935,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.5573716,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.5601075,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797565915.6694572,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797566627.8391583,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797566672.9571638,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797566782.452345,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797566830.3678508,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797567984.4281442,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797567996.6448994,
+      "task": 1,
+      "kind": "task",
+      "msg": "blocked: builder blocked: CDN sim done and AC1 proven, but the packet's error_rate==0.0 assert in test_cdn_forwards_misses_to_origin needs app_sim.gd (T2-owned) or a db behind the origin; see Blocker options (a)-(c)."
+    },
+    {
+      "ts": 1797569375.141675,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797569654.9085753,
+      "task": 2,
+      "kind": "task",
+      "msg": "blocked: builder blocked: T2's tests pass and lint passes, but the gate fails on T1's unfinished uncommitted test_cdn.gd:44 (terminal-App throughput counts as unroutable; add a db sink to T1's test); T2 packet's client→app-only topology had the same flaw, fixed in-test with a db sink."
+    },
+    {
+      "ts": 1797571193.0908465,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797571264.0553217,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797571272.0269315,
+      "task": 1,
+      "kind": "task",
+      "msg": "todo"
+    },
+    {
+      "ts": 1797571272.0338001,
+      "task": 2,
+      "kind": "task",
+      "msg": "todo"
+    },
+    {
+      "ts": 1797571316.9561722,
+      "kind": "item",
+      "msg": "rescoped: Both blocks traced to one wrong packet assumption (terminal App counts as unroutable per simulator.gd:129-131, measured error_rate 0.05); packets rewritten with the proven db-sink topology, commit hygiene, and T2 sequenced after T1."
+    },
+    {
+      "ts": 1797571649.8491707,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797571660.4471803,
+      "task": 1,
+      "kind": "commit",
+      "msg": "1f6ed500 9 files changed, 159 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797572071.7609394,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797572083.426663,
+      "task": 1,
+      "kind": "task",
+      "msg": "failed: Commit includes T2's files (app_sim.gd, test_app_static.gd + .uid) despite the packet's explicit never-add constraint; amend to drop them"
+    },
+    {
+      "ts": 1797572545.8084865,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797572555.2685647,
+      "task": 1,
+      "kind": "commit",
+      "msg": "8d6726dd 3 files changed, 43 insertions(+), 2 deletions(-)"
+    },
+    {
+      "ts": 1797573054.335068,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797573067.8570943,
+      "task": 1,
+      "kind": "task",
+      "msg": "failed: Commit 8d6726d commits T2's files (app_sim.gd, test_app_static.gd) that the packet explicitly forbade; the T1 test fix was already in d28fd85"
+    },
+    {
+      "ts": 1797573314.0446374,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797573327.171623,
+      "task": 1,
+      "kind": "commit",
+      "msg": "bd020615 3 files changed, 43 insertions(+), 2 deletions(-)"
+    },
+    {
+      "ts": 1797573649.0872216,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797573662.704867,
+      "task": 1,
+      "kind": "task",
+      "msg": "blocked: still failing after 2 fix rounds: Commit bd02061 contains only T2-owned files (app_sim.gd, test_app_static.gd) that the packet forbade committing; drop it and keep d28fd85"
+    },
+    {
+      "ts": 1797574313.0658126,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797574359.1553245,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797574372.4354138,
+      "task": 1,
+      "kind": "task",
+      "msg": "todo"
+    },
+    {
+      "ts": 1797574407.8906474,
+      "kind": "item",
+      "msg": "rescoped: T1's deliverable was already clean and passing in d28fd85; the repeated failure was fix-round 2 committing T2's files, so T1 is now a one-commit revert task and T2 restores those files from bd02061 and commits them itself, with all ACs still covered."
+    },
+    {
+      "ts": 1797574694.8569415,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797574702.355634,
+      "task": 1,
+      "kind": "commit",
+      "msg": "aa0454a0"
+    },
+    {
+      "ts": 1797575089.8654726,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797575101.733092,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797575255.163484,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797575263.7447312,
+      "task": 2,
+      "kind": "commit",
+      "msg": "5248cb4e"
+    },
+    {
+      "ts": 1797576648.380171,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797576666.157774,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797576678.6583967,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797577165.7110267,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797577651.3671327,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797577688.3714533,
+      "task": 3,
+      "kind": "commit",
+      "msg": "5b55ddf6 6 files changed, 67 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797577941.6648695,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797577947.5166256,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797577947.519048,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797578078.3830817,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797578134.2045214,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

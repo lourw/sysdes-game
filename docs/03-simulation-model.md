@@ -228,7 +228,7 @@ Base numbers for the MVP are in [§9](#9-starting-numbers).
 | **Shard Router** | `read`, `write` | Routes bucket `i` to shard `i mod n`. Under high skew, the shard holding bucket 0 saturates while the others idle. This is the hot-key lesson. |
 | **Queue** | `job` | Acks immediately (~2ms to the client), then buffers. Emits up to the **consumer capacity** downstream. Backlog shows as "lag". If it's full, it drops. |
 | **Worker Pool** | `job` | Consumes from a Queue and runs the job's `work` (usually DB writes). It's just a node pool. |
-| **CDN** | `static` | Per-region edge. A high hit rate (~95%) returns with ~10ms, and misses go to the origin. Costs per GB. |
+| **CDN** | `static` | Per-region edge. A high hit rate (~95%) returns with ~10ms, and misses go to the origin. Costs per GB. Edge hits are billed at an average asset size (default 80 KB, node config `avg_kb`); the MVP origin is the App Server (Object Storage is out of scope). |
 | **Rate Limiter** | all | Caps the rate per client. Drops ~95% of `bot` traffic, and over-limit legit traffic is rejected (counts as errors). Teaches that limits protect you but can cut real users. |
 | **Autoscaling Group** | (wraps App Server) | Every 30s it checks utilization and adds or removes instances to target 60%. **New instances boot in 60s.** It's cheap in quiet periods and lags behind sudden spikes. |
 
@@ -348,6 +348,8 @@ These are first guesses to tune during playtesting. They only need to be *relati
 | Rate Limiter | 50,000 req/s | 1 ms | $25 |
 
 Cache warming placeholder: `fill_rate` defaults to 0.001 per missed req/s (level key `cache_fill_rate`); tune during playtesting.
+
+CDN default average asset: 80 KB, the docs:43 page-load example; 1 GB = 1e6 KB.
 
 **Sanity check (Steady Growth, level 1):** a blog at 200 → 900 req/s, 90% reads. One App S (300 req/s) saturates at around t=60s. Adding an LB and a 3rd App S holds until ~900 req/s, but then the DB S (500 units) becomes the bottleneck. That's exactly the "find the next bottleneck" lesson. ✔︎
 

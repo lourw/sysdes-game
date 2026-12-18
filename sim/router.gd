@@ -9,7 +9,7 @@ const PRIORITY := {
 	"read": ["replica", "db"],
 	"write": ["db"],
 	"job": ["queue", "worker"],
-	"static": ["app"],
+	"static": ["cdn", "app"],
 }
 
 ## Every request class, in documented order (docs/03 §3). Typed so the
@@ -24,6 +24,7 @@ const ACCEPTS := {
 	"db": ["read", "write"],
 	"replica": ["read"],
 	"cache": ["read"],
+	"cdn": ["static"],
 	"queue": ["job"],
 	"worker": ["job"],
 }

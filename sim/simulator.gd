@@ -152,6 +152,11 @@ func step() -> Snapshot:
 				snap.edges["%s>%s" % [id, d]] = rate
 				incoming[d] = float(incoming.get(d, 0.0)) + rate
 		sim.warm(in_rate)  # once per node, sinks included
+		# Per-tick extras (e.g. CDN gb_served); res is already snap.nodes[id],
+		# so merging here lands in the snapshot without touching to_dict().
+		var extra: Dictionary = sim.report(res)
+		if not extra.is_empty():
+			res.merge(extra)
 	_backward_pass(snap)
 	# §6 tracers: sample after the backward pass, when nodes carry "wait"
 	# and edges carry the flow split. Own RNG stream → draws never shift
