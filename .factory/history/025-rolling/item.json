@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "id": 25,
+  "slug": "rolling",
+  "title": "Deploy with big-bang and rolling strategies",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "24360d4d3cbbff315287dac01b4c585b2ea64844",
+  "created": 1797483444.66458,
+  "updated": 1797584442.4430223,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add a Release with performance effects in sim/release.gd",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "a4f3ebe5d21a2f96f4c01726015490d44fbde768",
+      "note": "New Release class with μ = 1/(1−reduction) scaling plus hand-computed tests; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add the rolling deploy in sim/operations/rolling.gd",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "02d21d5b4f5d92a3f50015aa0cb848a74c1d181b",
+      "note": "RollingDeploy + simulator helpers wired; batch-1 test proves one-batch dip, no cost (cash 978.0), release at tick 131; gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Add the big-bang deploy in sim/operations/big_bang.gd",
+      "covers": "AC2",
+      "deps": "T1,T2",
+      "status": "verified",
+      "sha": "69f9f78dabd90041f218b6162abe860322b67a2b",
+      "note": "BigBangDeploy lands the release on the whole pool in one tick (done in start(), no cost); gate PASS on lint+test.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 6131.941774391,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.665972,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.6723878,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797483444.6751347,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797578309.5911064,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797579713.8640628,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797579835.3157952,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797580191.2859054,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797580312.6791475,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797580670.5215757,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797581402.5213397,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797581553.1318614,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797581634.474529,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797581730.7913713,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797581810.4153435,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797582034.9948244,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797582043.8442824,
+      "task": 1,
+      "kind": "commit",
+      "msg": "a4f3ebe5 4 files changed, 65 insertions(+)"
+    },
+    {
+      "ts": 1797582244.3065333,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797582249.9205225,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797583097.438661,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797583108.9162145,
+      "task": 2,
+      "kind": "commit",
+      "msg": "02d21d5b 5 files changed, 129 insertions(+)"
+    },
+    {
+      "ts": 1797583770.1145542,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797583772.168738,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797584007.1595166,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797584021.5355313,
+      "task": 3,
+      "kind": "commit",
+      "msg": "69f9f78d 5 files changed, 64 insertions(+)"
+    },
+    {
+      "ts": 1797584293.5748262,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797584297.9896436,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797584297.992088,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797584420.2454288,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797584442.4441674,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

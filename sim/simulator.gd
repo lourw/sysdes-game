@@ -66,6 +66,14 @@ func _make_operation(action: Dictionary) -> Operation:
 	elif str(action.get("kind", "")) == "remove":
 		if _sims.has(id):
 			return RemoveOperation.new(id)
+	elif str(action.get("kind", "")) == "deploy":
+		if _sims.has(id):
+			var rel: Dictionary = action.get("release", {})
+			if str(action.get("strategy", "")) == "rolling":
+				return RollingDeploy.new(id, Release.from_dict(rel),
+					int(action.get("batch", 1)))
+			if str(action.get("strategy", "")) == "big_bang":
+				return BigBangDeploy.new(id, Release.from_dict(rel))
 	return null
 
 
@@ -110,6 +118,20 @@ func remove_node_now(id: String) -> void:
 func add_server(id: String) -> void:
 	## Put one more server in the node's pool. Public: Operation calls it.
 	_sims[id].model.servers += 1
+
+
+func move_servers(id: String, delta: int) -> int:
+	## Shift the node's pool by delta servers at no cost: a rolling dip
+	## changes capacity, never the bill (docs/02:128). Public: Operation
+	## calls it. Returns the new pool size.
+	_sims[id].model.servers += delta
+	return _sims[id].model.servers
+
+
+func apply_release(id: String, release: Release) -> void:
+	## Land a release's performance effect on the node's pool (docs/03:185).
+	## Public: Operation calls it when a deploy completes.
+	release.apply_to(_sims[id].model)
 
 
 func _advance_operations() -> Dictionary:
