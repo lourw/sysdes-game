@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": 98,
+  "slug": "accept-every-component-type-in-a-level-s",
+  "title": "Accept every component type in a level's palette",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "049a1635b16b82993fcb54b0e8a25fc54bcedd8c",
+  "created": 1797580600.1483765,
+  "updated": 1797588654.730847,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Check palette entries against ComponentRegistry",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "7681e2cd532d39ccd99dcecd597e3c0ee6afdd7d",
+      "note": "Palette validation now derives from ComponentRegistry.TYPES; new regression test for all nine types passes, unknown types still rejected by name, gate green.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 305.45808373700004,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797580600.1497285,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797580600.1665547,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797580610.9501677,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797580610.95778,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797588348.9348311,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797588491.2352488,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797588501.8263981,
+      "task": 1,
+      "kind": "commit",
+      "msg": "7681e2cd 2 files changed, 15 insertions(+), 5 deletions(-)"
+    },
+    {
+      "ts": 1797588606.5474782,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797588611.958764,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797588611.961204,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797588648.6033695,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797588654.731984,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

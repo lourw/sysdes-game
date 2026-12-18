@@ -6,11 +6,10 @@ extends RefCounted
 ## Pure function: the caller passes the file path only so each error can name
 ## the file. Every error is "<path>: <field>: <problem>"; all problems are
 ## collected, never just the first. Field set mirrors sim/level.gd
-## (docs/03-simulation-model.md §2); component types are the sim's
-## client|lb|app|db (sim/simulator.gd), forecast modes docs/03 §2.
+## (docs/03-simulation-model.md §2); component types are those in
+## sim/components/registry.gd, forecast modes docs/03 §2.
 
 
-const COMPONENTS: Array[String] = ["client", "lb", "app", "db"]
 const FORECASTS: Array[String] = ["full", "fuzzy", "words", "none"]
 
 
@@ -42,9 +41,10 @@ static func validate(data: Dictionary, path: String) -> Array[String]:
 		if data["palette"] is Array:
 			var raw: Array = data["palette"]
 			for i in range(raw.size()):
-				if not (raw[i] in COMPONENTS):
+				var entry: Variant = raw[i]
+				if not (entry is String) or not ComponentRegistry.TYPES.has(entry):
 					errs.append(_err(path, "palette",
-						"unknown component %s" % str(raw[i])))
+						"unknown component %s" % str(entry)))
 	if data.has("endpoints"):
 		_check_array(data, path, "endpoints", errs)
 		if data["endpoints"] is Array:

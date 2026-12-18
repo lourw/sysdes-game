@@ -35,6 +35,16 @@ func test_unknown_component() -> void:
 	assert_string_contains(errors[0], "quantum")
 
 
+func test_every_registered_component_is_valid() -> void:
+	var data: Dictionary = _valid()
+	data["palette"] = [
+		"client", "lb", "app", "db", "replica",
+		"cache", "cdn", "queue", "worker",
+	]
+	var errors: Array[String] = LevelValidator.validate(data, PATH)
+	assert_true(errors.is_empty(), str(errors))
+
+
 func test_bad_endpoint() -> void:
 	var data: Dictionary = _valid()
 	data["endpoints"] = [{"share": 0.5}]
