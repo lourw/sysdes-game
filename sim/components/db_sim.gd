@@ -1,8 +1,8 @@
 class_name DbSim
 extends ComponentSim
 ## Database tier: simulator.gd's db table (mu 500/1200/3000, base 0.01,
-## cost 150/300/600). Sinks complete a request; `replica` reuses this
-## script via the registry (same tables today via the fallback).
+## cost 150/300/600). Sinks complete a request; `replica` has its own
+## ReplicaSim subclass of this one (same tables, plus crash).
 
 
 func _init(node: Dictionary, level: Dictionary) -> void:

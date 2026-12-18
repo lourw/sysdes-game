@@ -8,7 +8,7 @@ const TYPES := {
 	"lb": preload("res://sim/components/lb_sim.gd"),
 	"app": preload("res://sim/components/app_sim.gd"),
 	"db": preload("res://sim/components/db_sim.gd"),
-	"replica": preload("res://sim/components/db_sim.gd"),  # same tables today
+	"replica": preload("res://sim/components/replica_sim.gd"),
 	"cache": preload("res://sim/components/cache_sim.gd"),
 	"queue": preload("res://sim/components/queue.gd"),
 	"worker": preload("res://sim/components/worker.gd"),

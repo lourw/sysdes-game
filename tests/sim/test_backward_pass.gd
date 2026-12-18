@@ -44,16 +44,17 @@ func test_weighted_average_of_downstreams() -> void:
 	d.add_edge("app", "replica")
 	var sim := Simulator.new(d, LEVEL, 12345)
 	var s: Snapshot = sim.step()
-	# Tick 0: app S pushes 300, split 150. "replica" is a DbSim (sink), so
-	# both edges carry 1.2x of the split; r_db == r_replica, so every convex
-	# combination — the hand-checked (1.2*db + 1.0*replica) / 2.2 included —
-	# evaluates to the same value.
-	assert_almost_eq(float(s.edges["app>db"]), 180.0, 0.0001)
-	assert_almost_eq(float(s.edges["app>replica"]), 180.0, 0.0001)
+	# Tick 0: app S pushes 300 (saturated); with read_share 0.9 the read
+	# units (0.9) route to the replica and the write units (3 × 0.1) stay
+	# on the primary: app>db 90, app>replica 270. The uneven loads make
+	# r_db != r_replica, so the traffic-weighted average is pinned by the
+	# edge rates themselves.
+	assert_almost_eq(float(s.edges["app>db"]), 90.0, 0.0001)
+	assert_almost_eq(float(s.edges["app>replica"]), 270.0, 0.0001)
 	var r_db: float = float(s.nodes["db"]["response_time"])
 	var r_rep: float = float(s.nodes["replica"]["response_time"])
 	var expected: float = float(s.nodes["app"]["latency"]) \
-		+ (1.2 * r_db + 1.0 * r_rep) / 2.2
+		+ (90.0 * r_db + 270.0 * r_rep) / 360.0
 	assert_almost_eq(float(s.nodes["app"]["response_time"]), expected, 0.0001)
 
 

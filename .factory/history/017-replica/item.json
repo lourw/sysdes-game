@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": 17,
+  "slug": "replica",
+  "title": "Simulate read replicas and DB sizes",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "46ccd2b22f99dfdbfb6791e20d94efd19493d0ec",
+  "created": 1797483444.514315,
+  "updated": 1797563345.6868148,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add sim/components/replica_sim.gd with the DB tables and crash",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "8d0349eec098ebdcbab9454722c54a20d0b45f63",
+      "note": "Added sim/components/replica_sim.gd (ReplicaSim extends DbSim + crash()), wired registry, extended tests; gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "App sends reads to healthy replicas and writes to the primary",
+      "covers": "AC1",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "5d85d36f89b3e11a6928487cbb62f86e7093f345",
+      "note": "AppSim now sends reads to healthy replicas and writes (×3 units) to the primary; 3 new replica tests + updated backward-pass pins, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Reads return to the primary when every replica is down",
+      "covers": "AC2",
+      "deps": "T1,T2",
+      "status": "verified",
+      "sha": "54eb40bacb02fa40541bf0e022d6a4253eeefaf8",
+      "note": "All-down replicas now fall back to the primary (db edge 240.0, zero errors); replica saturation pinned as identical DB pool math; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 8,
+    "cost_usd": 0,
+    "secs": 5065.646474006,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.5156987,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.5208046,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.5235698,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797558279.1644542,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797559390.0216947,
+      "task": 3,
+      "kind": "task",
+      "msg": "added: Reads return to the primary when every replica is down"
+    },
+    {
+      "ts": 1797559468.2703068,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797559627.4005904,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797559722.6286314,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797559771.170911,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797560179.509989,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797560186.2080274,
+      "task": 1,
+      "kind": "commit",
+      "msg": "8d0349ee 5 files changed, 35 insertions(+), 4 deletions(-)"
+    },
+    {
+      "ts": 1797560529.1313126,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797560540.1820781,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797561320.6083264,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797561330.344922,
+      "task": 2,
+      "kind": "commit",
+      "msg": "5d85d36f 4 files changed, 108 insertions(+), 7 deletions(-)"
+    },
+    {
+      "ts": 1797562172.3588312,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797562184.4212599,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797562630.406836,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797562650.0146315,
+      "task": 3,
+      "kind": "commit",
+      "msg": "54eb40ba 2 files changed, 66 insertions(+), 11 deletions(-)"
+    },
+    {
+      "ts": 1797563199.6740186,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797563205.5181592,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797563205.520934,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797563329.467853,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797563345.6879807,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

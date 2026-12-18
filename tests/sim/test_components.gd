@@ -90,7 +90,21 @@ func test_db_component_via_registry() -> void:
 	assert_eq(db.base_latency, 0.01, "db base latency")
 	assert_eq(db.monthly_cost, 300.0, "db M monthly cost")
 	assert_true(db.is_sink(), "db is a sink")
-	# replica reuses the db tables (simulator.gd fallback).
+	# replica has its own ReplicaSim subclass with the same tables as db.
 	var replica: ComponentSim = ComponentRegistry.create("replica", {"size": "S"}, {})
+	assert_true(replica is ReplicaSim, "replica is a ReplicaSim")
 	assert_true(replica.is_sink(), "replica is a sink")
 	assert_eq(replica.model.mu, 500.0, "replica S mu from db table")
+
+
+func test_replica_crash_zeroes_capacity() -> void:
+	# Crash like any server pool (docs/03 §7): capacity 0 turns reads into
+	# drops via NodeModel's capacity-0 branch (node_model.gd:23-32).
+	var r := ReplicaSim.new({"size": "S"}, {})
+	var before: Dictionary = r.model.step(100.0)
+	assert_eq(before["dropped"], 0.0, "healthy replica drops nothing")
+	r.crash()
+	assert_true(r.crashed, "crash sets the crashed flag")
+	var after: Dictionary = r.model.step(100.0)
+	assert_eq(after["dropped"], 100.0, "crashed replica drops everything")
+	assert_eq(after["throughput"], 0.0, "crashed replica has no throughput")
