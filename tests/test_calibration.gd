@@ -101,3 +101,33 @@ func test_every_mvp_row_priced() -> void:
 	assert_true(entries.has("queue.requests"), "queue.requests: priced")
 	assert_true(entries.has("cdn.transfer"), "cdn.transfer: priced")
 	assert_true(entries.has("cdn.requests"), "cdn.requests: priced")
+
+
+## AC2 (item 038): the recorded numbers keep the real-world ordering —
+## a cache is faster than the DB it fronts, on both latency and capacity.
+func test_cache_faster_than_db() -> void:
+	var entries: Dictionary = _calibration()["entries"]
+	assert_true(entries.has("cache.latency"), "cache.latency: recorded")
+	assert_true(entries.has("db_primary.latency"), "db_primary.latency: recorded")
+	assert_true(entries.has("cache.S.capacity"), "cache.S.capacity: recorded")
+	assert_true(entries.has("db_primary.S.capacity"), "db_primary.S.capacity: recorded")
+	assert_lt(float(entries["cache.latency"]["value"]),
+		float(entries["db_primary.latency"]["value"]),
+		"cache latency is faster than DB latency")
+	assert_gt(float(entries["cache.S.capacity"]["value"]),
+		float(entries["db_primary.S.capacity"]["value"]),
+		"cache capacity beats DB capacity")
+
+
+## AC2 (item 038): provisioning times keep the docs/07:47 order —
+## cache < app < replica (compressed for fun, order is the invariant).
+func test_provisioning_order() -> void:
+	var entries: Dictionary = _calibration()["entries"]
+	assert_true(entries.has("provisioning.cache"), "provisioning.cache: recorded")
+	assert_true(entries.has("provisioning.app"), "provisioning.app: recorded")
+	assert_true(entries.has("provisioning.replica"), "provisioning.replica: recorded")
+	var cache_ticks: float = float(entries["provisioning.cache"]["value"])
+	var app_ticks: float = float(entries["provisioning.app"]["value"])
+	var replica_ticks: float = float(entries["provisioning.replica"]["value"])
+	assert_lt(cache_ticks, app_ticks, "cache provisions faster than app")
+	assert_lt(app_ticks, replica_ticks, "app provisions faster than replica")

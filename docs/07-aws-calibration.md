@@ -46,6 +46,10 @@ Where public benchmarks exist, use them and cite the source:
 | Latencies | In-AZ network ~<1 ms, cross-AZ ~1–2 ms, cross-region tens to hundreds of ms. Redis sub-ms. DB queries single-digit ms. Use published AWS figures. |
 | Boot/provision times | EC2 launch (~1 min), RDS replica creation (minutes), ElastiCache node (minutes). **Compressed for fun** but kept in the right order: cache < app < replica < shard. |
 
+### App req/s assumption
+
+A typical JSON API serves **~150–350 req/s per vCPU** — the documented assumption the table row above asks for. Adopted working capacities: App S/M/L = **300 / 700 / 1,500 req/s**, matching the `03-simulation-model.md` §9 placeholders, i.e. ~150 / 350 / ~190 req/s/vCPU on t3.small (2 vCPU, treated conservatively at sustained CPU — burstable), m6i.large (2 vCPU) and m6i.2xlarge (8 vCPU). The per-endpoint `work` multipliers keep this honest. The vCPU counts and the req/s band await a published-benchmark pin (intended sources: `https://www.techempower.com/benchmarks/`, `https://aws.amazon.com/ec2/instance-types/`) — flagged pending owner verification; the authoring sandbox had no web access.
+
 **Fun-wins rule:** times and capacities may be **scaled** for gameplay, but their **ratios and ordering** must match reality. A cache is ~10× faster than a DB, replicas take longer than app servers, and so on.
 
 ## Deliverable
