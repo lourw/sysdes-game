@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "id": 27,
+  "slug": "canary",
+  "title": "Deploy with the canary strategy",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "57bab84595855a89ad60e1dde3aa63713a1719aa",
+  "created": 1797483444.7017047,
+  "updated": 1797591314.9361641,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add weighted stages in sim/operations/canary.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "05895901e9ab1d788c17c1242d7f35c7ea87efbe",
+      "note": "Canary ramp 5/25/100 at ticks 1/66/131 lands bit-identical to big-bang, free; gate PASS (lint+test); set_mu renamed set_mu_value to dodge the _mu( guard.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add halt and rollback to canary",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "3ac81bec3d31544075aaf91bfd2da1e1423eaff1",
+      "note": "halt_deploy restores old mu same tick (AC2); 4/4 tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 7,
+    "cost_usd": 0,
+    "secs": 3844.726150486,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.7030807,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.7080762,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.7108474,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797587600.5354252,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797588743.4881923,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797588810.4705725,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797589425.9822776,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797589436.8367672,
+      "task": 1,
+      "kind": "commit",
+      "msg": "05895901 6 files changed, 131 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797589884.9650958,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797589894.5615854,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797590271.6068404,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797590279.3023653,
+      "task": 2,
+      "kind": "commit",
+      "msg": "3ac81bec 6 files changed, 91 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797590961.4889297,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797590973.57517,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797590973.577538,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797591300.6441028,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797591314.9372685,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

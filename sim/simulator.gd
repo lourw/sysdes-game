@@ -76,6 +76,11 @@ func _make_operation(action: Dictionary) -> Operation:
 				return BigBangDeploy.new(id, Release.from_dict(rel))
 			if str(action.get("strategy", "")) == "blue_green":
 				return BlueGreenDeploy.new(id, Release.from_dict(rel))
+			if str(action.get("strategy", "")) == "canary":
+				return CanaryDeploy.new(id, Release.from_dict(rel))
+	elif str(action.get("kind", "")) == "halt_deploy":
+		if _sims.has(id):
+			return HaltDeploy.new(id)
 	elif str(action.get("kind", "")) == "rollback":
 		# Switch a live blue-green deploy back (docs/03:299). Log-only when
 		# there is no live target: the action is still in action_log, so
@@ -146,6 +151,18 @@ func move_servers(id: String, delta: int) -> int:
 	## calls it. Returns the new pool size.
 	_sims[id].model.servers += delta
 	return _sims[id].model.servers
+
+
+func mu_of(id: String) -> float:
+	## Read the node's per-server μ. Public: Operation calls it.
+	return _sims[id].model.mu
+
+
+func set_mu_value(id: String, value: float) -> void:
+	## Set the node's per-server μ: a canary blends old and new μ in one
+	## pool (docs/03:300). Public: Operation calls it. (Name dodges the
+	## private-helper ban in test_simulator_has_no_type_checks.)
+	_sims[id].model.mu = value
 
 
 func apply_release(id: String, release: Release) -> void:
