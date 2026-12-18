@@ -34,11 +34,14 @@ func test_failover_promotes_standby_after_30_ticks() -> void:
 		elif s.tick >= 100 and s.tick < 130:
 			assert_almost_eq(db_err, 1.0, 0.0001)  # capacity 0 → all dropped
 			if s.tick == 100:
-				# The crash propagates: the app's error comes wholly from
-				# the db, weighted by the app→db capacity units (amp 2.0),
-				# so the client's unit-weighted error rate is 2.0.
+				# The crash propagates, capped at 1.0 (item 102): the db
+				# drops 200/200 units → 1.0; the App's propagated rate is
+				# 200 error-units / 100 reqs = 2.0 → capped to 1.0; the
+				# client is 100 * 1.0 / 100 = 1.0. The old 2.0 was the
+				# uncapped-rate bug: unit amplification cannot make more
+				# than every request fail.
 				assert_almost_eq(float(s.nodes["client"]["error_rate"]),
-					2.0, 0.0001)
+					1.0, 0.0001)
 				assert_eq(sim.operations.size(), 1)
 				var op: Operation = sim.operations[0]
 				assert_eq(op.kind, "failover")

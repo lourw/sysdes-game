@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "id": 102,
+  "slug": "count-timeouts-and-cap-the-run-s-error-r",
+  "title": "Count timeouts and cap the run's error rate at 100%",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "6416a8be46396e7c8f2b77f8218ae9e8413fa657",
+  "created": 1797613493.4524136,
+  "updated": 1797632510.9152205,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Build the run's error rate from all failed requests",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "c8338f44d9e0327957b24caa8714e8926ea4c1d5",
+      "note": "Run error rate now includes timeouts and is capped at 1.0 at run and node level; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 1535.008401541,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.4536228,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.4719365,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797613504.750766,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613505.0105805,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797630975.5655196,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797631957.5239325,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797631973.3642814,
+      "task": 1,
+      "kind": "commit",
+      "msg": "c8338f44 3 files changed, 70 insertions(+), 7 deletions(-)"
+    },
+    {
+      "ts": 1797632340.1415088,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797632345.8444092,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797632345.8468065,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797632477.333309,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797632489.53141,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797632510.9163806,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

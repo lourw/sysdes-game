@@ -202,6 +202,55 @@ func test_timeouts_still_consume_capacity() -> void:
 	assert_gt(float(s.nodes["db"]["backlog"]), 0.0)
 
 
+func test_timeouts_count_in_the_run_error_rate() -> void:
+	# Item 102 bug 1: timeout_errors never reached snap.error_rate. Chain
+	# client -> App S -> DB S at 400 req/s, read_share 0.9 (amplification
+	# 0.9 + 3 * 0.1 = 1.2): the App S (300/s) is overloaded — backlog
+	# grows 100/tick, wait = backlog/300 passes the 2 s default timeout
+	# after ~6 ticks — while the DB gets 400 * 1.2 = 480/s vs its 500/s
+	# (ρ 0.96, stable). Nothing drops or errors anywhere: every failure is
+	# a client timeout. After 60 steps all 400 req/s time out, so the
+	# run's error rate is 400/400 = 1.0 (it was 0.0 before the fix).
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "S"})
+	d.add_edge("client", "app")
+	d.add_edge("app", "db")
+	var level := {"curve": [[0, 400.0], [120, 400.0]], "read_share": 0.9}
+	var sim := Simulator.new(d, level, 12345)
+	var s: Snapshot = sim.step()
+	for i in range(59):  # ticks 1..59
+		s = sim.step()
+	assert_almost_eq(float(s.nodes["client"]["timeout_errors"]), 400.0, 0.01)
+	# Not vacuous: no node drops or errors — the rate can only come from
+	# timeouts, which is exactly what the old formula ignored.
+	assert_almost_eq(float(s.nodes["app"]["dropped"]), 0.0, 0.0001)
+	assert_almost_eq(float(s.nodes["db"]["dropped"]), 0.0, 0.0001)
+	assert_almost_eq(s.error_rate, 1.0, 0.0001)
+
+
+func test_error_rate_never_exceeds_one() -> void:
+	# Item 102 bug 2: the run's error rate could exceed 1. _chain(0)
+	# (App L, DB S) at 400 req/s, read_share 0.0: every request is a write,
+	# so the DB takes 400 * 3 = 1200 units/s; crashed from tick 0 it drops
+	# all 1200 — errors/emitted = 1200/400 = 3.0. A rate is a fraction of
+	# requests: capped at 1.0. The App's propagated rate is 1200 * 1.0 /
+	# 400 = 3.0 too (its edges carry amplified DB units), also capped.
+	var level := {
+		"curve": [[0, 400.0], [120, 400.0]],
+		"read_share": 0.0,
+		"events": [{"kind": "crash", "node": "db", "at": 0, "duration": 60}],
+	}
+	var sim := Simulator.new(_chain(0), level, 12345)
+	var s: Snapshot = sim.step()
+	assert_almost_eq(float(s.nodes["db"]["dropped"]), 1200.0, 0.001)
+	assert_almost_eq(s.error_rate, 1.0, 0.0001)  # was 3.0 before the fix
+	for nid: String in s.nodes:
+		var rate: float = float(s.nodes[nid]["error_rate"])
+		assert_between(rate, 0.0, 1.0, "error_rate of %s" % nid)
+
+
 func test_max_concurrency_defaults() -> void:
 	# max_concurrency comes from the node prop; unset = unlimited (docs/03 §3).
 	# The packet's "Apps default to 50/instance" is NOT shipped: it rewrites

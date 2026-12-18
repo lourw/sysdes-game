@@ -567,7 +567,15 @@ func step() -> Snapshot:
 	_prev_resp.clear()
 	for nid in snap.nodes:
 		_prev_resp[nid] = float(snap.nodes[nid]["response_time"])
-	snap.error_rate = errors / emitted if emitted > 0.0 else 0.0
+	# Timeouts are errors too (docs/03:210): add the client-side timeout
+	# errors the backward pass recorded. DB-unit amplification can make
+	# errors exceed emitted (a crashed DB drops 1200 units of a 400 req/s
+	# run), so cap the rate at 1.0: every request failed, no worse.
+	var timed_out: float = 0.0
+	for tnid in snap.nodes:
+		timed_out += float(snap.nodes[tnid].get("timeout_errors", 0.0))
+	snap.error_rate = (
+		minf(1.0, (errors + timed_out) / emitted) if emitted > 0.0 else 0.0)
 	# §8 economy: the business model earns from this tick's successful
 	# endpoint actions (docs/02), running costs burn every tick, plus usage
 	# charges (CDN GB, queue msgs; AC3) and live Operations' surcharges.
@@ -668,7 +676,10 @@ func _backward_pass(snap: Snapshot) -> void:
 		var down_resp: float = w_resp / denom if denom > 0.0 else 0.0
 		var response_time: float = float(node["latency"]) + down_resp
 		var rate: float = float(node["rate"])
-		var error_rate: float = (own_errors + w_err) / rate if rate > 0.0 else 0.0
+		# Cap at 1.0: edges carry amplified DB units, so propagated errors
+		# can exceed the node's own request rate (item 102).
+		var error_rate: float = (
+			minf(1.0, (own_errors + w_err) / rate) if rate > 0.0 else 0.0)
 		node["response_time"] = response_time
 		node["error_rate"] = error_rate
 		resp[id] = response_time
@@ -686,5 +697,5 @@ func _backward_pass(snap: Snapshot) -> void:
 		var timed: float = crate if float(cnode["response_time"]) > tmo else 0.0
 		cnode["timeout_errors"] = timed
 		cnode["error_rate"] = (
-			(float(cnode["error_rate"]) * crate + timed) / crate
+			minf(1.0, (float(cnode["error_rate"]) * crate + timed) / crate)
 			if crate > 0.0 else 0.0)
