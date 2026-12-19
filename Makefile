@@ -1,4 +1,4 @@
-.PHONY: setup test test-file lint web serve test-runner test-lint
+.PHONY: setup test test-file lint web serve test-web test-runner test-lint
 
 setup:
 	godot --headless --path . --import
@@ -20,6 +20,11 @@ web:
 # Then open http://localhost:8060
 serve:
 	python3 -m http.server 8060 --bind 127.0.0.1 -d build/web
+
+# One full loop (build -> run -> result -> build) in headless Chromium.
+test-web: web
+	cd web_tests && npm ci && npx playwright install chromium
+	cd web_tests && node smoke.mjs ../build/web
 
 # Checks of the checks: run these after changing scripts/
 test-runner:

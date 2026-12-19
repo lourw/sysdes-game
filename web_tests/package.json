@@ -1,0 +1,13 @@
+{
+  "name": "sysdes-game-web-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser smoke test for the web build (item 096)",
+  "scripts": {
+    "smoke": "node smoke.mjs ../build/web"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

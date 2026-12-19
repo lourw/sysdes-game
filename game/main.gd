@@ -64,6 +64,11 @@ func _ready() -> void:
 	_save_timer.autostart = true
 	_save_timer.timeout.connect(_save_design)
 	add_child(_save_timer)
+	if Smoke.enabled():  # item 096: a browser test reads the reported positions
+		var smoke := Smoke.new()
+		smoke.main = self
+		add_child(smoke)
+		level["length"] = Smoke.LEVEL_TICKS  # short enough for the browser to finish
 
 
 ## Write the design when it changed since the last write. Silent while a

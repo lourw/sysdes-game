@@ -1,2 +1,4 @@
 .godot/
 /build/
+web_tests/node_modules/
+web_tests/screenshots/

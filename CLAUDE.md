@@ -18,6 +18,7 @@ A browser game about designing systems and running them under load. Godot 4, GDS
 | `make test-file FILE=tests/sim/test_x.gd` | Runs one test file |
 | `make lint` | Checks that `sim/` is pure |
 | `make web`, then `make serve` | Builds the web version and serves it on http://localhost:8060 |
+| `make test-web` | Builds the web version and plays one full loop in headless Chromium (Playwright) |
 | `make test-runner test-lint` | Checks the scripts themselves. Run after editing `scripts/`. |
 
 ## Layout

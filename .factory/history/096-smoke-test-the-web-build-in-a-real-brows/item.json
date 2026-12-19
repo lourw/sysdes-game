@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "id": 96,
+  "slug": "smoke-test-the-web-build-in-a-real-brows",
+  "title": "Smoke test the web build in a real browser",
+  "kind": "test",
+  "scope": "web",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "d5ff61e5156c2f05cb948be57fb9c08e92b2f140",
+  "created": 1797526563.2369008,
+  "updated": 1797656004.1801279,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Report state and target positions in game/smoke.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "0a02aed14715b290b80cbc3551e00eb16761564b",
+      "note": "Smoke mode reports state + target positions and shortens the level to 60 ticks when enabled; both packet tests and the full gate pass (GUT's overlay panel had to be hidden for right-half clicks).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add make test-web with Playwright",
+      "covers": "AC2,AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "d5ff61e5156c2f05cb948be57fb9c08e92b2f140",
+      "note": "make test-web exits 0 on the owner's machine on top of main 404c3c1; bad page exits 1; gate PASS",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 6154.5386359270005,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797526563.2381108,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797526563.2702858,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797526563.2727113,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797526618.0663426,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797526618.0901506,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797526618.135088,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797601022.3058782,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797604352.3547807,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797604371.563931,
+      "task": 1,
+      "kind": "commit",
+      "msg": "5784626c 5 files changed, 141 insertions(+)"
+    },
+    {
+      "ts": 1797604897.2578413,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797604907.1648953,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797606341.417495,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797606357.3827102,
+      "task": 2,
+      "kind": "task",
+      "msg": "blocked: builder blocked: All files implemented and `factory gate` passes, but the builder sandbox denies make/node/npm/npx and network, so `make test-web`, the three screenshots, and the console-error exit-1 check could not be run."
+    },
+    {
+      "ts": 1797607051.7763183,
+      "task": 2,
+      "kind": "task",
+      "msg": "todo: Blocked by sandbox, not by code: harness (web_tests/smoke.mjs, package.json, Makefile test-web, .gitignore, CLAUDE.md) is written per packet and gate passes, but builder sandbox denies make/node/npm/npx + network, so npm ci, Chromium download, node smoke.mjs, the console-error exit-1 check and"
+    },
+    {
+      "ts": 1797607071.5949244,
+      "kind": "status",
+      "msg": "backlog (needs you: rescope: T2's code is done and gate-passing, but AC2/AC3 can only be verified by running node/npm/Chromium with network, which the builder sandbox denies — the owner must run `make test-web` once or grant those permissions.)"
+    },
+    {
+      "ts": 1797612104.873981,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797612104.8910246,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified: make test-web exits 0 on the owner's machine on top of main 404c3c1; bad page exits 1; gate PASS"
+    },
+    {
+      "ts": 1797612104.9470952,
+      "kind": "status",
+      "msg": "ready (resumed)"
+    },
+    {
+      "ts": 1797655898.3873856,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797655898.3900485,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797655994.7770972,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797656004.1812496,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
