@@ -99,6 +99,47 @@ func test_duplicate_is_independent() -> void:
 	assert_eq(int(copy.nodes["lb"]["count"]), 1, "copy keeps its own counts")
 
 
+func test_neighbors_follow_every_edit() -> void:
+	var d := _linear()  # client -> lb -> app
+	assert_eq(d.downstream("client"), ["lb"], "cached downstream before edits")
+	assert_eq(d.upstream("lb"), ["client"], "cached upstream before edits")
+	d.add_node("db", "db")
+	assert_eq(d.add_edge("app", "db"), "")
+	assert_eq(d.downstream("app"), ["db"], "add_edge shows in downstream")
+	assert_eq(d.upstream("db"), ["app"], "add_edge shows in upstream")
+	d.remove_edge("client", "lb")
+	assert_eq(d.downstream("client"), [], "remove_edge clears downstream")
+	assert_eq(d.upstream("lb"), [], "remove_edge clears upstream")
+	d.remove_node("db")
+	assert_eq(d.downstream("app"), [], "remove_node clears downstream")
+	assert_eq(d.upstream("db"), [], "removed id reads empty upstream")
+	d.clear()
+	assert_eq(d.nodes.size(), 0, "clear empties nodes")
+	assert_eq(d.edges.size(), 0, "clear empties edges")
+	assert_eq(d.downstream("lb"), [], "clear empties downstream")
+	assert_eq(d.upstream("app"), [], "clear empties upstream")
+	var parsed: Variant = JSON.parse_string(JSON.stringify(_linear().to_dict()))
+	var d2 := Design.from_dict(parsed)
+	assert_eq(d2.downstream("client"), ["lb"], "from_dict fills downstream")
+	assert_eq(d2.upstream("app"), ["lb"], "from_dict fills upstream")
+	assert_eq(d2.downstream("ghost"), [], "unknown id reads empty downstream")
+	assert_eq(d2.upstream("ghost"), [], "unknown id reads empty upstream")
+
+
+func test_refused_cycle_leaves_neighbors_alone() -> void:
+	var d := _linear()
+	var down_before: Array[String] = d.downstream("client")
+	var up_before: Array[String] = d.upstream("app")
+	var reason: String = d.add_edge("app", "client")
+	assert_ne(reason, "", "closing a cycle must be refused")
+	assert_eq(d.downstream("client"), down_before,
+			"refused cycle must not change downstream")
+	assert_eq(d.upstream("app"), up_before,
+			"refused cycle must not change upstream")
+	assert_eq(d.downstream("app"), [], "no edge leaked into downstream of app")
+	assert_eq(d.upstream("client"), [], "no edge leaked into upstream of client")
+
+
 func test_second_primary_is_refused() -> void:
 	var d := _linear()
 	d.add_node("app2", "app")

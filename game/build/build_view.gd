@@ -133,8 +133,7 @@ func show_design(saved: Design) -> void:
 ## Empty the canvas for a new design (Retry leaves it empty, no client).
 func reset_canvas() -> void:
 	_selected = null
-	design.nodes.clear()
-	design.edges.clear()
+	design.clear()  # bumps version so the neighbor caches drop too
 	for child in _graph.get_children():
 		if child is ComponentNode:
 			(child as ComponentNode).queue_free()

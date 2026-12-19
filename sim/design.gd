@@ -7,6 +7,9 @@ extends RefCounted
 var nodes: Dictionary = {}  # id -> {type, size, count, config, position}
 var edges: Array = []       # [from_id, to_id], insertion order
 var version: int = 0  # bumped on every real graph change (docs/03:176)
+var _down: Dictionary = {}  # id -> Array[String], cached from edges
+var _up: Dictionary = {}    # id -> Array[String], cached from edges
+var _cached_version: int = -1  # version the caches were built at
 
 
 func add_node(id: String, type: String, props: Dictionary = {}) -> void:
@@ -54,15 +57,31 @@ func remove_edge(from_id: String, to_id: String) -> void:
 
 
 func downstream(id: String) -> Array[String]:
-	return _neighbors(id, 0)
+	_ensure_neighbors()
+	if not _down.has(id):
+		var none: Array[String] = []
+		return none
+	return _down[id]  # shared cache: callers must not modify it
 
 
 func upstream(id: String) -> Array[String]:
-	return _neighbors(id, 1)
+	_ensure_neighbors()
+	if not _up.has(id):
+		var none: Array[String] = []
+		return none
+	return _up[id]  # shared cache: callers must not modify it
+
+
+func clear() -> void:
+	nodes.clear()
+	edges.clear()
+	version += 1
 
 
 func topo_order() -> Array[String]:
 	# Kahn's algorithm; ties broken by node insertion order (Dictionary order).
+	# Scans edges directly: add_edge calls this mid-edit, so the caches
+	# may be stale while version has not been bumped yet.
 	var indeg: Dictionary = {}
 	for id in nodes:
 		indeg[id] = 0
@@ -102,6 +121,8 @@ static func from_dict(d: Dictionary) -> Design:
 		des.add_node(str(id), str(raw.get("type", "")), props)
 	for e in d.get("edges", []):
 		des.edges.append([str(e[0]), str(e[1])])
+	if not des.edges.is_empty():
+		des.version += 1  # direct appends still count as a graph change
 	return des
 
 
@@ -109,9 +130,28 @@ func duplicate_design() -> Design:
 	return Design.from_dict(to_dict())
 
 
-func _neighbors(id: String, idx: int) -> Array[String]:
-	var found: Array[String] = []
+func _ensure_neighbors() -> void:
+	# Rebuild both neighbor maps in one pass over edges, keeping edge
+	# order and no duplicates; only runs after a version bump.
+	if _cached_version == version:
+		return
+	_down.clear()
+	_up.clear()
 	for e in edges:
-		if e[idx] == id and not (e[1 - idx] in found):
-			found.append(e[1 - idx])
-	return found
+		var from_id: String = str(e[0])
+		var to_id: String = str(e[1])
+		if _down.has(from_id):
+			var down_list: Array[String] = _down[from_id]
+			if not (to_id in down_list):
+				down_list.append(to_id)
+		else:
+			var new_down: Array[String] = [to_id]
+			_down[from_id] = new_down
+		if _up.has(to_id):
+			var up_list: Array[String] = _up[to_id]
+			if not (from_id in up_list):
+				up_list.append(from_id)
+		else:
+			var new_up: Array[String] = [from_id]
+			_up[to_id] = new_up
+	_cached_version = version

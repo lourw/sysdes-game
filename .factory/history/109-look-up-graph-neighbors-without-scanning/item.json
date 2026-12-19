@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": 109,
+  "slug": "look-up-graph-neighbors-without-scanning",
+  "title": "Look up graph neighbors without scanning every edge",
+  "kind": "perf",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "d5497b2fdd9f2a714973897fdafbd0e7872d0672",
+  "created": 1797613493.7431295,
+  "updated": 1797653081.124515,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Cache neighbor lists in Design",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "745b31bd85ac1447d9426f0baacec12f7a2ce82f",
+      "note": "Neighbor lists cached in Design behind version; clear() added and used in reset_canvas; new tests pass, gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add a 30-node performance test",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "55a89f7489c2ea1562eb484e542b571f9ebce8b4",
+      "note": "30-node perf test added; fastest 300-tick run 2,869 us/tick \u003c 3,000 budget; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 3201.331893632,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.7443073,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.7675617,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797613493.7700462,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797649879.1936688,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797650514.740206,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797650523.9121659,
+      "task": 1,
+      "kind": "commit",
+      "msg": "745b31bd 3 files changed, 89 insertions(+), 9 deletions(-)"
+    },
+    {
+      "ts": 1797651574.90493,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797651583.5379207,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797652220.3389428,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797652231.9451656,
+      "task": 2,
+      "kind": "commit",
+      "msg": "55a89f74 1 file changed, 39 insertions(+)"
+    },
+    {
+      "ts": 1797652709.9437919,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797652720.8252232,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797652720.8275952,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797653074.0745282,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797653081.1256306,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
