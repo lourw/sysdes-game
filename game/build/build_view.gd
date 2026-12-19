@@ -29,6 +29,8 @@ var _status: Label
 var _status_timer: Timer
 var _zoom_reset: Button  # GraphEdit's built-in button, repurposed to read "100%"
 var _locked: bool = false  # true during a run: the Design must not change
+var _clear_button: Button  # toolbar "Clear"; hidden while the Design is locked
+var _clear_dialog: ConfirmationDialog  # "really clear?" guard against stray clicks
 
 
 func _ready() -> void:
@@ -78,6 +80,21 @@ func _ready() -> void:
 	if _zoom_reset != null:
 		# Pin the width so the toolbar doesn't shift as the number changes.
 		_zoom_reset.custom_minimum_size.x = 56.0
+	# "Clear" joins the toolbar now, in BuildView's _ready, so Main's separator
+	# and Launch (appended from Main._ready, which runs later) still come last.
+	_clear_button = Button.new()
+	_clear_button.name = "Clear"
+	_clear_button.text = "Clear"
+	_clear_button.tooltip_text = "Clear the canvas and start over"
+	_clear_button.pressed.connect(_on_clear_pressed)
+	_graph.get_menu_hbox().add_child(_clear_button)
+	_clear_dialog = ConfirmationDialog.new()
+	_clear_dialog.name = "ClearDialog"
+	_clear_dialog.dialog_text = "Clear the canvas? This removes every component and wire."
+	_clear_dialog.ok_button_text = "Clear"
+	_clear_dialog.confirmed.connect(_on_clear_confirmed)
+	_clear_dialog.canceled.connect(_on_clear_canceled)
+	add_child(_clear_dialog)
 
 
 func _process(_delta: float) -> void:
@@ -130,6 +147,25 @@ func show_design(saved: Design) -> void:
 	design_changed.emit()
 
 
+## Back to the starting state: an empty canvas and a fresh, unwired client,
+## in the Design too. design_changed is emitted by the new client, so main
+## re-checks Launch.
+func clear_canvas() -> void:
+	if _locked:
+		return
+	_selected = null
+	_graph.clear_connections()
+	for child in _graph.get_children():
+		if child is ComponentNode:
+			# Remove it first: a queued node keeps its name until the frame
+			# ends, so the new client_1 would be renamed and component()
+			# would return the dying node.
+			_graph.remove_child(child)
+			child.queue_free()
+	design = Design.new()
+	add_component("client")
+
+
 ## Editing the design is build-only: main locks it for the whole run. The
 ## canvas keeps its mouse input so panning, zooming and moving nodes stay
 ## available; the lock instead disables every control that could change the
@@ -138,6 +174,7 @@ func show_design(saved: Design) -> void:
 func set_locked(locked: bool) -> void:
 	_locked = locked
 	_graph.right_disconnects = not locked
+	_clear_button.visible = not locked  # clearing is a build-mode action
 	for child in $Layout/Palette.get_children():
 		if child is Button:  # the palette also holds the Help Label
 			(child as Button).disabled = locked
@@ -204,6 +241,20 @@ func _on_palette_pressed(type: String) -> void:
 	add_component(type)
 	# Clicking the Add button moved focus to it; hand it back to the canvas so
 	# Space + drag keeps working after every palette press.
+	_graph.grab_focus()
+
+
+func _on_clear_pressed() -> void:
+	_clear_dialog.popup_centered()
+
+
+func _on_clear_confirmed() -> void:
+	clear_canvas()
+	# The dialog held the keyboard focus; give it back so Space + drag pans again.
+	_graph.grab_focus()
+
+
+func _on_clear_canceled() -> void:
 	_graph.grab_focus()
 
 

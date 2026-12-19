@@ -54,6 +54,7 @@ Reading metrics is a core skill the game teaches. It isn't a resource you buy.
 - **Config UI:** right-click a node for a **quick-actions menu** (add instance, resize, deploy, failover). Click it to open the full **inspector** (all settings and live metrics).
 - **MVP editor features:**
   - **Undo/redo** (build mode only, since live actions can't be undone)
+  - **Clear canvas** (build mode only, after a confirmation): wipes the canvas back to a single client
   - **Copy/paste**, and **templates/blueprints** (save "my standard web stack" and reuse it)
   - **Auto-layout** to tidy the graph
 - **Onboarding:**

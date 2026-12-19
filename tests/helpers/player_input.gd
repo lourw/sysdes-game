@@ -32,6 +32,16 @@ static func click_control(control: Control) -> void:
 	var viewport := control.get_viewport()
 	assert(viewport != null, "the control must be inside a tree")
 	var center := control.get_global_rect().get_center()
+	# An embedded window (a dialog) is its own viewport but only receives
+	# input through the viewport that embeds it, and a child's global rect
+	# omits the window's position. Walk up to the embedder, adding offsets.
+	while viewport is Window and viewport != viewport.get_tree().root:
+		var window := viewport as Window
+		center += Vector2(window.position)
+		var host := window.get_parent()  # embedded windows stay in the tree
+		if host == null:
+			break
+		viewport = host.get_viewport()
 	click(viewport, center)
 
 

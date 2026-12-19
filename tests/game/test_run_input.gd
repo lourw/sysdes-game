@@ -189,3 +189,62 @@ func test_retry_clears_run_metrics() -> void:
 			break
 		await get_tree().process_frame
 	assert_true(app_metrics.visible, "Launch again shows run metrics on the app node")
+
+
+func test_clicking_clear_and_confirming_empties_the_canvas() -> void:
+	var m := _main()
+	await _wire_client_to_db(m)
+	assert_false(m._launch.disabled, "the wired design opens Launch")
+	PlayerInput.click_control(m._build._clear_button)
+	await wait_process_frames(2)
+	assert_true(m._build._clear_dialog.visible, "clicking Clear opens the dialog")
+	PlayerInput.click_control(m._build._clear_dialog.get_ok_button())
+	await wait_process_frames(2)
+	assert_true(m._build.design.nodes.has("client_1"), "the design keeps client_1")
+	assert_eq(m._build.design.nodes.size(), 1, "only the fresh client is left in the design")
+	assert_eq(m._build.design.edges.size(), 0, "the design has no wires")
+	assert_eq(_graph(m).get_connection_list().size(), 0, "the canvas draws no wires")
+	var canvas_ids: Array[String] = []
+	for child in _graph(m).get_children():
+		if child is ComponentNode:
+			canvas_ids.append((child as ComponentNode).comp_id)
+	assert_eq(canvas_ids, ["client_1"], "the canvas holds only the fresh client")
+	assert_true(m._launch.disabled, "an unwired client closes Launch again")
+
+
+func test_cancelling_clear_keeps_the_design() -> void:
+	var m := _main()
+	await _wire_client_to_db(m)
+	var before: Dictionary = m._build.design.to_dict().duplicate(true)
+	PlayerInput.click_control(m._build._clear_button)
+	await wait_process_frames(2)
+	assert_true(m._build._clear_dialog.visible, "clicking Clear opens the dialog")
+	PlayerInput.click_control(m._build._clear_dialog.get_cancel_button())
+	await wait_process_frames(2)
+	assert_false(m._build._clear_dialog.visible, "Cancel closes the dialog")
+	assert_eq(m._build.design.to_dict(), before,
+		"Cancel leaves the design unchanged: nodes, wires, positions and counts")
+	assert_eq(_graph(m).get_connection_list().size(), 1, "the wire is still drawn")
+	assert_false(m._launch.disabled, "Launch stays enabled after Cancel")
+
+
+func test_clear_is_hidden_outside_build_mode() -> void:
+	var m := _main()
+	m.level["length"] = 3
+	assert_true(m._build._clear_button.visible, "Clear is visible in build mode")
+	await _wire_client_to_db(m)
+	PlayerInput.click_control(m._launch)
+	await wait_process_frames(2)
+	assert_eq(m.state, "run", "the run is live")
+	assert_false(m._build._clear_button.visible, "Clear is hidden during a run")
+	for i in 100:
+		if m.state == "result":
+			break
+		await get_tree().process_frame
+	assert_eq(m.state, "result", "the 3-tick run lands on the result panel")
+	assert_false(m._build._clear_button.visible, "Clear stays hidden on the result screen")
+	var retry := m.find_child("Retry", true, false) as Button
+	assert_not_null(retry, "the result panel offers Retry")
+	PlayerInput.click_control(retry)
+	assert_eq(m.state, "build", "clicking Retry returns to the build screen")
+	assert_true(m._build._clear_button.visible, "Clear is visible again after Retry")

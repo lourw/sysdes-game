@@ -383,3 +383,50 @@ func test_locked_canvas_still_moves_but_cannot_be_edited() -> void:
 	view.set_locked(false)
 	assert_false(app_button.disabled, "the palette button is enabled again after unlocking")
 	assert_false(plus.disabled, "the app's + is enabled again after unlocking")
+
+
+## Clearing the canvas returns view and Design to the starting state: only a
+## fresh, unwired client_1 is left on the canvas and in the Design, with no
+## wires. Checked with no frame wait: the dying nodes must not be findable
+## under their old ids even while they are still queued for deletion.
+func test_clear_canvas_leaves_a_fresh_client() -> void:
+	var view := _view()
+	view.add_component("client")
+	view.add_component("app")
+	view.add_component("db")
+	var graph := _canvas(view)
+	graph.connection_request.emit(&"client_1", 0, &"app_1", 0)
+	graph.connection_request.emit(&"app_1", 0, &"db_1", 0)
+
+	view.clear_canvas()
+
+	assert_eq(view.design.nodes.keys(), ["client_1"], "the Design keeps only a fresh client")
+	assert_eq(view.design.edges, [], "the Design lost every edge")
+	assert_eq(graph.get_connection_list().size(), 0, "no wire is drawn")
+	var children: Array[ComponentNode] = []
+	for c in graph.get_children():
+		if c is ComponentNode:
+			children.append(c as ComponentNode)
+	assert_eq(children.size(), 1, "exactly one component is on the canvas")
+	assert_eq(children[0].comp_id, "client_1", "it is the fresh client")
+	var fresh := view.component("client_1")
+	assert_not_null(fresh, "the fresh client is findable by id")
+	assert_false(fresh.is_queued_for_deletion(), "component() returns the live node, not a dying namesake")
+
+
+## Clearing is an edit: while a run is live and the Design is locked,
+## clear_canvas() must leave every node and edge exactly as it was.
+func test_clear_canvas_does_nothing_while_locked() -> void:
+	var view := _view()
+	view.add_component("client")
+	view.add_component("app")
+	var graph := _canvas(view)
+	graph.connection_request.emit(&"client_1", 0, &"app_1", 0)
+
+	view.set_locked(true)
+	view.clear_canvas()
+
+	assert_eq(view.design.nodes.keys(), ["client_1", "app_1"], "the locked Design keeps its nodes")
+	assert_eq(view.design.edges, [["client_1", "app_1"]], "the locked Design keeps its edge")
+	assert_eq(_canvas_ids(view), ["client_1", "app_1"], "the canvas keeps its nodes")
+	assert_eq(graph.get_connection_list().size(), 1, "the wire is still drawn")

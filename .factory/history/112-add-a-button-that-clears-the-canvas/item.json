@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": 112,
+  "slug": "add-a-button-that-clears-the-canvas",
+  "title": "Add a button that clears the canvas",
+  "kind": "feat",
+  "scope": "editor",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "d55c6785c726a08287647ee446051ad254adf363",
+  "created": 1797622107.5622592,
+  "updated": 1797658707.1961522,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add BuildView.clear_canvas in game/build/build_view.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "c54c57a6fc8b141d1cb45f961cf2489b1cf5bffe",
+      "note": "BuildView.clear_canvas() restores the fresh-client starting state (locked-safe); 2 new tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Add the Clear toolbar button with a confirmation",
+      "covers": "AC1,AC2,AC3",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "e22bd96b06cb0158a6d7e04d6ebc4a79dcb5b29c",
+      "note": "Clear button + ConfirmationDialog wired to clear_canvas(); 3 real-click tests pass; fixed click_control for embedded dialogs; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 2677.975431045,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797622107.5638618,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797622107.6018598,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797622107.6049597,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797656028.6252098,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797656415.593301,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797656421.2811847,
+      "task": 1,
+      "kind": "commit",
+      "msg": "c54c57a6 2 files changed, 66 insertions(+)"
+    },
+    {
+      "ts": 1797656783.3848398,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797656805.1505575,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797658357.9918985,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797658362.8121743,
+      "task": 2,
+      "kind": "commit",
+      "msg": "e22bd96b 5 files changed, 103 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797658593.550991,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797658597.6336613,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797658597.636019,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797658703.6761441,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797658707.197316,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
