@@ -31,6 +31,10 @@ func edge_multiplier(to: ComponentSim) -> float:
 	return _amp if to.is_sink() else 1.0
 
 
+func edge_static_fraction(_to: ComponentSim) -> float:
+	return 0.0  # an App's downstreams do api work; static never leaves it
+
+
 ## Class split (docs/03 §3 "Routing rules"): every class goes only to
 ## the components that take it, at the work per request the level's
 ## endpoints define (RequestMix: without endpoints that is exactly the
@@ -74,9 +78,13 @@ func outbound_shares(downs: Array[String], sims: Dictionary, _tick: int) -> Dict
 	var out: Dictionary = {}
 	for d in downs:
 		out[d] = 0.0
+	# Static requests that reach the App are served here: they use its
+	# capacity but cause no reads, writes or jobs (item 106 AC2), so
+	# every class share is scaled to the api fraction of the traffic.
+	var api: float = 1.0 - static_fraction
 	# Reads: the cache first; what the cache does not absorb (or all of
 	# it, with no cache) continues on to the stores.
-	var store_reads: float = float(_mix["read"])
+	var store_reads: float = float(_mix["read"]) * api
 	if cache_id != "":
 		var cache: CacheSim = sims[cache_id]
 		out[cache_id] = 0.0 if cache.crashed else store_reads
@@ -94,11 +102,11 @@ func outbound_shares(downs: Array[String], sims: Dictionary, _tick: int) -> Dict
 		out[t] += store_reads / float(targets.size())
 	# Writes: 3 units each, to the DBs.
 	for d in dbs:
-		out[d] += 3.0 * float(_mix["write"]) / float(dbs.size())
+		out[d] += 3.0 * float(_mix["write"]) * api / float(dbs.size())
 	# Jobs: evenly to queues, else evenly to workers.
 	var job_targets: Array[String] = queues if not queues.is_empty() else workers
 	for t in job_targets:
-		out[t] += float(_mix["job"]) / float(job_targets.size())
+		out[t] += float(_mix["job"]) * api / float(job_targets.size())
 	return out
 
 
@@ -136,7 +144,9 @@ func unserved_fraction(downs: Array[String], sims: Dictionary) -> float:
 		missing.append("job")
 	if missing.is_empty():
 		return 0.0
-	return RequestMix.needing(_level, missing)
+	# Static requests are served here, so they never lack a downstream
+	# for their work (item 106 AC2): only the api fraction can be unserved.
+	return RequestMix.needing(_level, missing) * (1.0 - static_fraction)
 
 
 func forward_classes() -> Array[String]:

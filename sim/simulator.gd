@@ -479,6 +479,9 @@ func step() -> Snapshot:
 		for nid: String in loads:
 			incoming[nid] = float(incoming.get(nid, 0.0)) + float(loads[nid])
 	var errors: float = 0.0
+	# Static req/s arriving at each node (item 106): every edge adds its
+	# source's static share, so each node learns its own static_fraction.
+	var static_in: Dictionary = {}
 	for id in _order:
 		var sim: ComponentSim = _sims[id]
 		var in_rate: float = float(incoming.get(id, 0.0))
@@ -508,6 +511,12 @@ func step() -> Snapshot:
 			for d in downs:
 				downs_types[d] = str(_design.nodes[d]["type"])
 			res["unroutable"] = Router.unroutable(fwd, downs_types)
+		# Static share of what this node received (item 106): sources keep
+		# the level's share from _init; every other node gets its ratio
+		# here, before the edge split below (0.0 at no traffic).
+		if not sim.is_source():
+			var s_in: float = float(static_in.get(id, 0.0))
+			sim.static_fraction = s_in / in_rate if in_rate > 0.0 else 0.0
 		# Start-of-tick warmth: shares are read before this node warms.
 		var shares: Dictionary = sim.outbound_shares(downs, _sims, snap.tick)
 		if downs.is_empty():
@@ -528,6 +537,8 @@ func step() -> Snapshot:
 				)
 				snap.edges["%s>%s" % [id, d]] = rate
 				incoming[d] = float(incoming.get(d, 0.0)) + rate
+				static_in[d] = float(static_in.get(d, 0.0)) \
+					+ rate * sim.edge_static_fraction(_sims[d])
 		sim.warm(in_rate)  # once per node, sinks included
 		# Per-tick extras (e.g. CDN gb_served); res is already snap.nodes[id],
 		# so merging here lands in the snapshot without touching to_dict().

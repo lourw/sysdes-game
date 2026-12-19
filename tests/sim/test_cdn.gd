@@ -49,6 +49,59 @@ func test_cdn_forwards_misses_to_origin() -> void:
 	assert_eq(float(s.error_rate), 0.0, "served requests never error")
 
 
+func test_cdn_gets_only_static_traffic() -> void:
+	# item 106: a CDN wired beside an App gets exactly the level's static
+	# requests; everything else goes past it. 100 req/s, 25% static + 75%
+	# one-read: the edge takes 25, the App 75, and the edge forwards its
+	# 5% misses (1.25) on to the origin.
+	var level := {
+		"curve": [[0, 100.0], [300, 100.0]],
+		"endpoints": [
+			{"name": "asset", "share": 0.25, "work": [{"op": "static"}]},
+			{"name": "read", "share": 0.75, "work": [{"op": "read"}]},
+		],
+	}
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("cdn", "cdn")
+	d.add_node("app", "app", {"size": "M"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "cdn")
+	d.add_edge("client", "app")
+	d.add_edge("cdn", "app")
+	d.add_edge("app", "db")
+	var sim := Simulator.new(d, level, 12345)
+	var s: Snapshot = sim.step()
+	assert_almost_eq(float(s.edges["client>cdn"]), 25.0, 0.0001, "static goes to the edge")
+	assert_almost_eq(float(s.edges["client>app"]), 75.0, 0.0001, "api traffic goes past the cdn")
+	assert_almost_eq(float(s.edges["cdn>app"]), 1.25, 0.0001, "edge forwards 5% misses")
+
+
+func test_cdn_is_idle_without_static_endpoints() -> void:
+	# item 106: a level whose endpoints have no static work sends nothing
+	# to a wired CDN: static_fraction is 0.0, so the edge stays idle and
+	# all traffic goes to the App.
+	var level := {
+		"curve": [[0, 100.0], [300, 100.0]],
+		"endpoints": [
+			{"name": "read", "share": 1.0, "work": [{"op": "read"}]},
+		],
+	}
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("cdn", "cdn")
+	d.add_node("app", "app", {"size": "M"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "cdn")
+	d.add_edge("client", "app")
+	d.add_edge("cdn", "app")
+	d.add_edge("app", "db")
+	var sim := Simulator.new(d, level, 12345)
+	var s: Snapshot = sim.step()
+	assert_almost_eq(float(s.edges["client>cdn"]), 0.0, 0.0001, "no static: the edge is idle")
+	assert_almost_eq(float(s.edges["client>app"]), 100.0, 0.0001, "all traffic goes to the app")
+
+
 func test_cdn_without_origin_is_unroutable() -> void:
 	# client -> cdn only: forwarded static has nowhere to go (docs/03:120).
 	var d := Design.new()

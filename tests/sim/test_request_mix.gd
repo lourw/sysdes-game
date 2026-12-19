@@ -107,3 +107,114 @@ func test_needing_fallback_without_endpoints() -> void:
 		],
 	}
 	assert_almost_eq(RequestMix.needing(zero_level, ["write"]), 0.1, 0.0001)
+
+
+func test_static_share() -> void:
+	# Hand-computed: the static endpoint's share over the share sum.
+	var level := {"endpoints": [
+		{"name": "GET /asset", "share": 0.25,
+			"work": [{"op": "static", "entity": "assets", "count": 1}]},
+		{"name": "GET /feed", "share": 0.75,
+			"work": [{"op": "read", "entity": "posts", "count": 3}]},
+	]}
+	assert_almost_eq(RequestMix.static_share(level), 0.25, 0.0001)
+	# No static endpoint -> 0.0, and so is a level without endpoints.
+	var api_only := {"endpoints": [
+		{"name": "GET /feed", "share": 0.75,
+			"work": [{"op": "read", "entity": "posts", "count": 3}]},
+	]}
+	assert_almost_eq(RequestMix.static_share(api_only), 0.0, 0.0001)
+	assert_almost_eq(RequestMix.static_share({}), 0.0, 0.0001)
+	# Unnormalized shares: 1.0 static of the sum 4.0 is still 0.25; mixed
+	# work and empty work are not static endpoints.
+	var mixed := {"endpoints": [
+		{"name": "GET /page", "share": 1.0, "work": [
+			{"op": "static", "entity": "assets", "count": 2},
+			{"op": "read", "entity": "page", "count": 1},
+		]},
+		{"name": "GET /asset", "share": 1.0,
+			"work": [{"op": "static", "entity": "assets", "count": 1}]},
+		{"name": "GET /feed", "share": 2.0,
+			"work": [{"op": "read", "entity": "posts", "count": 3}]},
+		{"name": "GET /none", "share": 0.0, "work": []},
+	]}
+	assert_almost_eq(RequestMix.static_share(mixed), 0.25, 0.0001)
+
+
+func test_static_share_zero_share_sum() -> void:
+	# Shares sum to 0 -> no division possible -> 0.0.
+	var level := {"endpoints": [
+		{"name": "GET /asset", "share": 0.0,
+			"work": [{"op": "static", "entity": "assets"}]},
+	]}
+	assert_almost_eq(RequestMix.static_share(level), 0.0, 0.0001)
+
+
+func _static_level() -> Dictionary:
+	return {
+		"curve": [[0, 100.0], [300, 100.0]],
+		"endpoints": [
+			{"name": "GET /asset", "share": 0.25,
+				"work": [{"op": "static", "entity": "assets", "count": 1}]},
+			{"name": "GET /feed", "share": 0.75,
+				"work": [{"op": "read", "entity": "posts", "count": 3}]},
+		],
+	}
+
+
+func test_static_fraction_passes_through_an_lb() -> void:
+	# client -> lb -> app S -> DB M at 100 req/s: the client's 0.25 static
+	# share rides every edge, so after one step the App sees 25 static of
+	# the 100 req/s it receives.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("lb", "lb")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "lb")
+	d.add_edge("lb", "app")
+	d.add_edge("app", "db")
+	var sim := Simulator.new(d, _static_level(), 12345)
+	sim.step()
+	assert_almost_eq(
+		(sim._sims["client"] as ClientSim).static_fraction, 0.25, 0.0001,
+		"the source carries the level's static share")
+	assert_almost_eq(
+		(sim._sims["lb"] as ComponentSim).static_fraction, 0.25, 0.0001,
+		"the lb forwards the share unchanged")
+	assert_almost_eq(
+		(sim._sims["app"] as ComponentSim).static_fraction, 0.25, 0.0001,
+		"the app receives the same 0.25 static share")
+
+
+func test_cdn_beside_app_gets_exactly_the_static_requests() -> void:
+	# AC1 regression (item 106): a CDN wired beside an App (client -> cdn
+	# -> app -> db) receives exactly the level's static requests — 0.25 of
+	# the 100 req/s on its input edge — and none when the level has no
+	# static endpoint.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("cdn", "cdn")
+	d.add_node("app", "app", {"size": "M"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "cdn")
+	d.add_edge("cdn", "app")
+	d.add_edge("app", "db")
+	var sim := Simulator.new(d, _static_level(), 12345)
+	var s: Snapshot = sim.step()
+	var static_received: float = \
+		(sim._sims["cdn"] as ComponentSim).static_fraction \
+		* float(s.edges["client>cdn"])
+	assert_almost_eq(static_received, 25.0, 0.0001,
+		"the CDN carries exactly the level's 25 req/s of static")
+	# No static endpoint -> the CDN carries no static at all.
+	var api_level: Dictionary = _static_level()
+	api_level["endpoints"] = [
+		{"name": "GET /feed", "share": 1.0,
+			"work": [{"op": "read", "entity": "posts", "count": 3}]},
+	]
+	var sim2 := Simulator.new(d, api_level, 12345)
+	sim2.step()
+	assert_almost_eq(
+		(sim2._sims["cdn"] as ComponentSim).static_fraction, 0.0, 0.0001,
+		"no static endpoint -> no static at the CDN")

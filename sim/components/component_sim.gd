@@ -10,6 +10,9 @@ var monthly_cost: float = 0.0  # $/month per instance
 var crashed: bool = false  # crash flag (docs/03 §7): the ONE record of a
 # crash. Simulator.step turns it into zero capacity; nothing edits
 # `servers` for a crash, so Operations own the pool alone.
+var static_fraction: float = 0.0  # share of this node's incoming traffic
+# that is static work (item 106). Sources set it from the level in _init;
+# Simulator.step's forward loop fills every other node's from the edges.
 var _max_conc: int = 0  # node prop max_concurrency; 0 = unlimited (docs/03 §3)
 
 
@@ -50,6 +53,10 @@ func max_concurrency() -> int:
 
 func edge_multiplier(_to: ComponentSim) -> float:
 	return 1.0  # App overrides to carry DB units
+
+
+func edge_static_fraction(_to: ComponentSim) -> float:
+	return static_fraction  # every outgoing edge carries the node's share
 
 
 func warm(_in_rate: float) -> void:
