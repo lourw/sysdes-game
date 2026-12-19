@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "id": 34,
+  "slug": "cause",
+  "title": "Explain the first failing window as a cause chain",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 2,
+  "status": "merged",
+  "park_reason": "",
+  "base": "8861e1ba28f7b5cf3838b6341f79e1aaeb6a51ff",
+  "created": 1797483444.8303509,
+  "updated": 1797657479.6321929,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Find the root node of the first failing window in sim/cause_chain.gd",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "4f9b79cb07b5bb60dea2259c0cea1bda93b2c567",
+      "note": "CauseChain.first_failing_window returns {tick, root, p99} for the first p99-breach window with crash\u003ebacklog\u003erho root pick; focused tests and gate pass.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Build the chain steps in CauseChain.explain, preferring crash as root",
+      "covers": "AC1,AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "86927e998b9f4b2664bed313b23962211184d59a",
+      "note": "explain() builds the root→breach chain with crash preference; 3 new tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 6,
+    "cost_usd": 0,
+    "secs": 2323.427332166,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797483444.8316565,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797483444.8365905,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797483444.8392515,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797655155.5197763,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797655435.1740618,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797655497.1744595,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797655821.7662199,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797655827.415218,
+      "task": 1,
+      "kind": "commit",
+      "msg": "4f9b79cb 4 files changed, 127 insertions(+)"
+    },
+    {
+      "ts": 1797656163.1339552,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797656177.6747565,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797656186.5027833,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797656979.6928349,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797656985.3261182,
+      "task": 2,
+      "kind": "commit",
+      "msg": "86927e99 2 files changed, 144 insertions(+)"
+    },
+    {
+      "ts": 1797657360.8708394,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797657369.2167325,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797657369.219147,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797657465.4507093,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797657479.6333387,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
