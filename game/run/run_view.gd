@@ -56,6 +56,7 @@ func _process(delta: float) -> void:
 	var snap: Snapshot
 	for _i in _clock.advance(delta):
 		snap = _sim.step()
+		snapshot_ready.emit(snap)  # every tick reaches listeners, even in one frame
 		if _length > 0 and snap.tick + 1 >= _length:
 			_done = true
 			set_process(false)  # run finished, inspect-only from here
@@ -64,10 +65,10 @@ func _process(delta: float) -> void:
 			_dots.set_edges([])  # a finished run shows no traffic dots
 			break
 	if snap != null:
+		# Canvas, dots and HUD refresh once per frame, from the latest tick.
 		_update_dots(snap)
 		_update_nodes(snap)
 		_hud.show_snapshot(snap, _length)
-		snapshot_ready.emit(snap)
 
 
 func finished() -> bool:

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": 107,
+  "slug": "record-every-simulated-tick-of-a-run",
+  "title": "Record every simulated tick of a run",
+  "kind": "fix",
+  "scope": "run",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "9dccfe2b8a3b555797e23d9041bad377de7b4a02",
+  "created": 1797613493.6778533,
+  "updated": 1797649875.2352438,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Emit each snapshot inside the step loop",
+      "covers": "AC1,AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "2e738ededfd496960b944dc7064bdbc5e35c1381",
+      "note": "snapshot_ready now emits per tick inside the step loop; new test proves ticks 0-11 all arrive across slow frames; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 620.748454601,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.6790526,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.6951365,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797613504.880841,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613505.0458157,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797649254.1362658,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797649484.5424564,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797649492.8189383,
+      "task": 1,
+      "kind": "commit",
+      "msg": "2e738ede 2 files changed, 25 insertions(+), 1 deletion(-)"
+    },
+    {
+      "ts": 1797649740.3840446,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797649746.7100322,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797649746.7130582,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797649861.4504025,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797649875.2363994,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

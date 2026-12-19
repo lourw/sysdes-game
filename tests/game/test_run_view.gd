@@ -56,6 +56,29 @@ func test_start_emits_snapshots_and_stops_at_length() -> void:
 	assert_eq(snaps.size(), 3, "no steps after the run stopped")
 
 
+func test_a_slow_frame_loses_no_ticks() -> void:
+	var view := _view()
+	var canvas := await _canvas()
+	var snaps: Array = []
+	view.snapshot_ready.connect(func(s: Snapshot) -> void: snaps.append(s))
+	view.start(canvas, {"length": 12}, 7)
+	# One 1s frame at 1x is 5 ticks (SimClock: 5 ticks/s, cap 20/call): every
+	# tick stepped in the frame must emit its own snapshot, not just the last.
+	view._process(1.0)
+	var frame_ticks: Array = []
+	for s in snaps:
+		frame_ticks.append(s.tick)
+	assert_eq(frame_ticks, [0, 1, 2, 3, 4], "a slow frame emits a snapshot per tick")
+	view._process(1.0)
+	view._process(1.0)
+	var ticks: Array = []
+	for s in snaps:
+		ticks.append(s.tick)
+	assert_eq(ticks, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+		"across frames, every simulated tick 0-11 is emitted once, in order")
+	assert_false(view.is_processing(), "the view stops processing at length")
+
+
 func test_speed_buttons_set_clock_speed() -> void:
 	var view := _view()
 	var canvas := await _canvas()
