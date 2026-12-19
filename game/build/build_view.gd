@@ -130,16 +130,6 @@ func show_design(saved: Design) -> void:
 	design_changed.emit()
 
 
-## Empty the canvas for a new design (Retry leaves it empty, no client).
-func reset_canvas() -> void:
-	_selected = null
-	design.clear()  # bumps version so the neighbor caches drop too
-	for child in _graph.get_children():
-		if child is ComponentNode:
-			(child as ComponentNode).queue_free()
-	design_changed.emit()
-
-
 ## Editing the design is build-only: main locks it for the whole run. The
 ## canvas keeps its mouse input so panning, zooming and moving nodes stay
 ## available; the lock instead disables every control that could change the
@@ -154,6 +144,14 @@ func set_locked(locked: bool) -> void:
 	for child in _graph.get_children():
 		if child is ComponentNode:
 			(child as ComponentNode).set_locked(locked)
+
+
+## Retry: every node on the canvas goes back to its build-mode look, losing
+## the finished run's metrics label, health tint and live server count.
+func clear_metrics() -> void:
+	for child in _graph.get_children():
+		if child is ComponentNode:
+			(child as ComponentNode).clear_metrics()
 
 
 ## Read-only lookups for the run overlay: the player's nodes and where the

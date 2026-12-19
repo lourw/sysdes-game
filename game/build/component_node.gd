@@ -60,6 +60,17 @@ func show_metrics(metrics: Dictionary) -> void:
 	# clamps to 20 and would overwrite the build-mode count.
 	if _count_label != null and metrics.has("servers"):
 		_count_label.text = str(int(metrics["servers"]))
+	_metrics_label.visible = true
+
+
+## Back to the build-mode look after a run (Retry): drop the health tint,
+## hide the metrics label, and put the CountRow label back to the build-mode
+## count, which show_metrics never touches (_count stays the design value).
+func clear_metrics() -> void:
+	self_modulate = Color.WHITE
+	if _metrics_label != null:
+		_metrics_label.visible = false
+	set_count(_count)
 
 
 ## Run view: app nodes offer "+ server" during a run (docs/02-core-loop.md);

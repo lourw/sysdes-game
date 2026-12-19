@@ -55,7 +55,7 @@ Each level is a scenario with a traffic profile and requirements. For example: *
 - **Money is the constraint.** You start with limited cash, earn revenue from requests served successfully, and spend it on live upgrades. Finishing a level in debt means you fail it. See [02 Economy](./02-core-loop.md#economy).
 - **Pass:** All requirements hold for the whole simulated run.
 - **Score:** Stars for passing with cash to spare and for surviving bonus chaos events. See [02 Stars](./02-core-loop.md#stars).
-- **Fail:** A requirement is breached. The game shows a timeline of what went wrong, and where, then the level restarts from the brief.
+- **Fail:** A requirement is breached. The game shows a timeline of what went wrong, and where, then the level restarts from the brief with the player's design kept on the canvas.
 - **Many viable designs, one optimal.** Several architectures can pass a level. 3 stars require the efficient one.
 
 ## Non-goals (for now)

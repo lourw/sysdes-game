@@ -43,7 +43,7 @@ All 30 planning questions were answered on 2026-12-16. The answers have been fol
 |---|---|---|
 | Quiet time | Visible forecast timeline + fast-forward (drops to 1× on alerts) | [02](./02-core-loop.md#run-pacing-avoiding-dead-time) |
 | Forecast visibility | Varies by level: full / fuzzy / words only | [02](./02-core-loop.md#run-pacing-avoiding-dead-time), [03](./03-simulation-model.md#traffic-curves) |
-| Failing | Full restart from the brief | [02](./02-core-loop.md#failing) |
+| Failing | Restart from the brief, keeping the design | [02](./02-core-loop.md#failing) |
 | Solutions | Many viable, one optimal (needed for 3★) | [02](./02-core-loop.md#level-design-rule) |
 | Boss | Sarcastic comic. Only judges, never hints. | [06](./06-player-experience.md#story--characters) |
 | Hints | Come from a friendly coworker | [06](./06-player-experience.md#story--characters) |

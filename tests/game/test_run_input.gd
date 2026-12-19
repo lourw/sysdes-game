@@ -116,3 +116,76 @@ func test_clicking_retry_returns_to_build() -> void:
 	assert_not_null(retry, "the result panel offers Retry")
 	PlayerInput.click_control(retry)
 	assert_eq(m.state, "build", "clicking Retry returns to the build screen")
+
+
+func test_clicking_retry_keeps_the_design() -> void:
+	var m := _main()
+	m.level["length"] = 3
+	var app := m._build.add_component("app")
+	var db := m._build.add_component("db")
+	_place(m, "client_1", Vector2(100, 150))
+	_place(m, app, Vector2(320, 150))
+	_place(m, db, Vector2(540, 150))
+	await _wire(m, "client_1", app)
+	await _wire(m, app, db)
+	assert_eq(m._build.design.edges.size(), 2, "the client -> app -> db design is wired")
+	PlayerInput.click_control(
+		m._build.component(app).get_node("CountRow/Plus") as Button)
+	assert_eq(int(m._build.design.nodes[app]["count"]), 2, "+ server raised the count")
+	var before: Dictionary = m._build.design.to_dict().duplicate(true)
+	PlayerInput.click_control(m._launch)
+	for i in 100:
+		if m.state == "result":
+			break
+		await get_tree().process_frame
+	assert_eq(m.state, "result", "the 3-tick run lands on the result panel")
+	var retry := m.find_child("Retry", true, false) as Button
+	assert_not_null(retry, "the result panel offers Retry")
+	PlayerInput.click_control(retry)
+	assert_eq(m.state, "build", "clicking Retry returns to the build screen")
+	assert_eq(m._build.design.to_dict(), before,
+		"Retry keeps the design: nodes, wires, positions and counts")
+	assert_eq(_graph(m).get_connection_list().size(), 2,
+		"the canvas still shows both wires")
+	assert_false(m._launch.disabled, "Launch is enabled again after Retry")
+
+
+func test_retry_clears_run_metrics() -> void:
+	var m := _main()
+	m.level["length"] = 3
+	var app := m._build.add_component("app")
+	var db := m._build.add_component("db")
+	_place(m, "client_1", Vector2(100, 150))
+	_place(m, app, Vector2(320, 150))
+	_place(m, db, Vector2(540, 150))
+	await _wire(m, "client_1", app)
+	await _wire(m, app, db)
+	PlayerInput.click_control(m._launch)
+	for i in 100:
+		if m.state == "result":
+			break
+		await get_tree().process_frame
+	assert_eq(m.state, "result", "the 3-tick run lands on the result panel")
+	# Force the stale run look so the assertions below can't pass by accident.
+	m._build.component(app).show_metrics({"rho": 0.97, "healthy": true, "servers": 3})
+	var retry := m.find_child("Retry", true, false) as Button
+	assert_not_null(retry, "the result panel offers Retry")
+	PlayerInput.click_control(retry)
+	assert_eq(m.state, "build", "clicking Retry returns to the build screen")
+	for id: String in m._build.design.nodes:
+		var node := m._build.component(str(id))
+		assert_eq(node.self_modulate, Color.WHITE, "%s keeps no run tint" % id)
+		var metrics := node.get_node_or_null("Metrics") as Label
+		assert_true(metrics == null or not metrics.visible,
+			"%s shows no run metrics" % id)
+	assert_eq(m._build.component(app).get_node("CountRow/Count").text, "1",
+		"the app node shows its build-mode count, not the run's live count")
+	# A new run must draw the metrics again: clear_metrics hid the label.
+	PlayerInput.click_control(m._launch)
+	var app_metrics := m._build.component(app).get_node_or_null("Metrics") as Label
+	assert_not_null(app_metrics, "the app node got its Metrics label in the run")
+	for i in 100:
+		if app_metrics.visible:
+			break
+		await get_tree().process_frame
+	assert_true(app_metrics.visible, "Launch again shows run metrics on the app node")

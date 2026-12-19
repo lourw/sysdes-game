@@ -39,7 +39,7 @@ You don't just design a system. **You run it live**, like an on-call engineer at
 
 ### Failing
 
-A failed level means a **full restart** from the brief with an empty canvas. Levels are short (2–5 min early on), so starting over is cheap, and rethinking the opening build is part of learning.
+A failed level means a **restart from the brief** with the player's design kept on the canvas in build mode, so they can fix what broke and launch again. Live changes made during the run (extra servers, new wires) are not kept; Retry works the same after a pass. Levels are short (2–5 min early on), so restarting is cheap, and rethinking the opening build is part of learning.
 
 ### Level design rule
 

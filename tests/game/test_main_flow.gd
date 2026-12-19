@@ -1,7 +1,7 @@
 extends GutTest
 ## Main flow: Launch stays disabled until the design has a Client→DB path,
 ## a finished run lands on the result panel (verdict, reason, cash), and
-## Retry empties the canvas and returns to the build screen.
+## Retry returns to the build screen with the player's design kept.
 
 const PlayerInput := preload("res://tests/helpers/player_input.gd")
 
@@ -145,7 +145,7 @@ func test_add_server_queues_action_and_shows_countdown() -> void:
 		"the countdown shows the remaining seconds")
 
 
-func test_retry_resets_the_canvas() -> void:
+func test_retry_keeps_the_design() -> void:
 	var m := _main()
 	_wire_client_to_db(m)
 	_start_run(m)
@@ -156,13 +156,15 @@ func test_retry_resets_the_canvas() -> void:
 	assert_eq(m.state, "result")
 	(_box(m, "Retry") as Button).pressed.emit()
 	assert_eq(m.state, "build", "Retry returns to the build screen")
-	assert_eq(m._build.design.nodes.size(), 0, "the canvas is empty")
-	assert_eq(m._build.design.edges.size(), 0, "the wires are gone")
+	assert_eq(m._build.design.nodes.size(), 2, "the design keeps both nodes")
+	assert_eq(m._build.design.edges.size(), 1, "the design keeps the wire")
 	await get_tree().process_frame
 	assert_eq(_graph(m).get_children().filter(
-		func(c: Node) -> bool: return c is ComponentNode).size(), 0,
-		"no component nodes are drawn")
-	assert_true(_launch(m).disabled, "Launch closes again on the empty canvas")
+		func(c: Node) -> bool: return c is ComponentNode).size(), 2,
+		"both component nodes are still drawn")
+	assert_eq(_graph(m).get_connection_list().size(), 1,
+		"the wire is still drawn on the canvas")
+	assert_false(_launch(m).disabled, "Launch stays enabled with the design kept")
 	assert_false(_result(m).visible, "the result panel is hidden")
 
 

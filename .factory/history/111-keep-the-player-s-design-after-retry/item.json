@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "id": 111,
+  "slug": "keep-the-player-s-design-after-retry",
+  "title": "Keep the player's design after Retry",
+  "kind": "fix",
+  "scope": "game",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "b0cb34946fd017ce35c69c1bdf7f49bc097ad4bf",
+  "created": 1797622077.4180121,
+  "updated": 1797655874.968689,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Return to build mode with the design intact on Retry",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "7d340990ec4732a379d32f8a51093931088b6f72",
+      "note": "Retry now keeps the design (nodes, wires, positions, counts) with Launch re-enabled; real-input regression test added, docs updated, gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Clear run metrics from nodes on Retry",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "aa91659f0785741dd9ecc61f49b1fd99515cc405",
+      "note": "Retry now clears run tints/metrics and restores build-mode server counts; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 6,
+    "cost_usd": 0,
+    "secs": 2770.780110003,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797622077.4196422,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797622077.472469,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797622077.4755626,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797653103.4814785,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797653890.2182312,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote task"
+    },
+    {
+      "ts": 1797654350.10823,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797654355.8170307,
+      "task": 1,
+      "kind": "commit",
+      "msg": "7d340990 7 files changed, 44 insertions(+), 21 deletions(-)"
+    },
+    {
+      "ts": 1797654887.1306677,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797654892.8261704,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797655269.7803605,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797655291.3292577,
+      "task": 2,
+      "kind": "commit",
+      "msg": "aa91659f 4 files changed, 61 insertions(+)"
+    },
+    {
+      "ts": 1797655680.0026057,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797655688.2452807,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797655688.2476265,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797655868.3730803,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797655874.9697928,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

@@ -106,8 +106,8 @@ func _finish() -> void:
 
 
 func _on_retry_pressed() -> void:
-	_build.reset_canvas()
 	_result.visible = false
+	_build.clear_metrics()  # the canvas returns to its build-mode look
 	_set_state("build")
 
 
