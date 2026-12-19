@@ -54,6 +54,8 @@ func test_cdn_charged_in_a_run() -> void:
 
 func test_booting_server_and_queue_charged() -> void:
 	# client -> app (S, $50) -> queue ($30) -> worker ($40), flat 100 req/s.
+	# The level's one enqueue endpoint (share 1.0) is the whole load: the
+	# class-routed App sends the queue all 100 jobs/s (item 104).
 	# An add_app on the app is queued before the only step, so the booting
 	# second server ($50) counts this tick too: $170/month total.
 	var d := Design.new()
@@ -67,6 +69,10 @@ func test_booting_server_and_queue_charged() -> void:
 	var level := {
 		"curve": [[0, 100.0], [300, 100.0]], "read_share": 1.0,
 		"ticks_per_month": 600.0, "starting_cash": 100.0,
+		"endpoints": [
+			{"name": "POST /job", "share": 1.0,
+				"work": [{"op": "enqueue", "job": "process"}]},
+		],
 	}
 	var sim := Simulator.new(d, level, 12345)
 	sim.queue_action({"kind": "add_app", "node": "app"})

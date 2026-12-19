@@ -2,11 +2,12 @@ class_name AppSim
 extends ComponentSim
 ## Application tier: size table from simulator.gd (mu 300/700/1500,
 ## base 0.02, cost 50/100/200) plus the App->DB unit amplification
-## amp = read_share + 3 * (1 - read_share) (simulator.gd:81-82).
+## amp = read_share + 3 * (1 - read_share) (simulator.gd:81-82), which
+## only rides the {} (not class-routed) path in edge_multiplier().
 
 
 var _amp: float = 1.0
-var _share: float = 1.0  # read fraction of traffic (level "read_share")
+var _mix: Dictionary = {}  # per-request read/write/job work (RequestMix)
 
 
 func _init(node: Dictionary, level: Dictionary) -> void:
@@ -14,8 +15,9 @@ func _init(node: Dictionary, level: Dictionary) -> void:
 	base_latency = 0.02
 	monthly_cost = {"S": 50.0, "M": 100.0, "L": 200.0}.get(
 		str(node.get("size", "S")), 50.0)
-	_share = float(level.get("read_share", 1.0))
-	_amp = _share + 3.0 * (1.0 - _share)  # App->DB unit cost
+	var read_share: float = float(level.get("read_share", 1.0))
+	_amp = read_share + 3.0 * (1.0 - read_share)  # App->DB unit cost
+	_mix = RequestMix.per_request(level)
 
 
 func _mu(node: Dictionary) -> float:
@@ -27,78 +29,74 @@ func edge_multiplier(to: ComponentSim) -> float:
 	return _amp if to.is_sink() else 1.0
 
 
-## Cache-aside (docs/03 §3): all reads go to the cache and the App sends
-## the miss fraction straight to the backing stores; a down cache is
-## bypassed entirely (reads go to the DB, no errors).
-## Read replicas (docs/03 §5 "reads only"): reads go to healthy replicas
-## and writes (×3 units) stay on the primary; see _replica_split().
+## Class split (docs/03 §3 "Routing rules"): every class goes only to
+## the components that take it, at the work per request the level's
+## endpoints define (RequestMix: without endpoints that is exactly the
+## legacy read_share split, so those levels keep today's numbers).
+## Reads (1 unit each): with a cache-aside cache the cache takes all
+## reads and its miss fraction goes straight on to the stores (a
+## crashed cache is cold, miss 1.0, so the stores carry the reads:
+## bypass, no errors). Store reads go evenly to healthy replicas, else
+## to the DBs, else to the crashed replicas so the errors stay visible
+## (docs/03 §5 "reads only"). Writes (3 units each) go to the DBs;
+## jobs go evenly to queues, else evenly to workers. Every wired edge
+## gets an entry (0.0 if unused).
+## Returns {} — today's even split through edge_multiplier — when any
+## downstream is not a cache, replica, db, queue or worker, including a
+## read-through cache: that cache relays the whole request flow and
+## forwards its own misses (docs/03 §3 line 112), so its numbers stay
+## the relay's.
 func outbound_shares(downs: Array[String], sims: Dictionary, _tick: int) -> Dictionary:
 	var cache_id: String = ""
-	var backs: Array[String] = []
+	var replicas: Array[String] = []
+	var dbs: Array[String] = []
+	var queues: Array[String] = []
+	var workers: Array[String] = []
 	for d in downs:
 		var down: ComponentSim = sims[d]
-		if cache_id == "" and down is CacheSim \
-				and (down as CacheSim).pattern == "cache-aside":
-			cache_id = d
+		if down is CacheSim:
+			if (down as CacheSim).pattern != "cache-aside":
+				return {}  # read-through relay: the legacy path
+			if cache_id == "":
+				cache_id = d  # a second cache-aside cache stays idle
+		elif down is ReplicaSim:
+			replicas.append(d)
+		elif down is DbSim:
+			dbs.append(d)
+		elif down is QueueSim:
+			queues.append(d)
+		elif down is WorkerSim:
+			workers.append(d)
 		else:
-			backs.append(d)
-	var split: Dictionary = _replica_split(backs, sims, cache_id)
-	if not split.is_empty():
-		return split
-	if cache_id == "" or backs.is_empty():
-		return {}
-	var cache: CacheSim = sims[cache_id]
+			return {}  # some other relay (lb, cdn, ...): even split
 	var out: Dictionary = {}
-	out[cache_id] = 0.0 if cache.crashed else _share
-	var units: float = 3.0 * (1.0 - _share) + _share * cache.miss_fraction()
-	for b in backs:
-		out[b] = units / backs.size()
-	return out
-
-
-## Read-replica class split (docs/03 §5: replicas serve reads only):
-## healthy replicas share read_units evenly, the primary DB(s) take the
-## write_units = 3 × (1 - read_share), so the sink total is the amp —
-## same as the even split, just class-routed. When every replica has
-## crashed the reads return to the primary(s), which take the full amp
-## (degrade, never error, like a down cache-aside cache). Shares carry
-## the ×3 write cost because edge_multiplier only applies to ABSENT
-## downs. Returns {} (today's path) unless replicas are wired, every
-## back is a sink (no read-through cache or other relays in the mix)
-## and there is either a healthy replica or a non-replica sink to fall
-## back to (no fallback: traffic hits the dead replicas and errors stay
-## visible).
-func _replica_split(backs: Array[String], sims: Dictionary, cache_id: String) -> Dictionary:
-	var replicas: Array[String] = []
-	var healthy: Array[String] = []
-	for b in backs:
-		if sims[b] is ReplicaSim:
-			replicas.append(b)
-			if not (sims[b] as ReplicaSim).crashed:
-				healthy.append(b)
-		elif not (sims[b] as ComponentSim).is_sink():
-			return {}
-	if replicas.is_empty():
-		return {}
-	var primaries: int = backs.size() - replicas.size()
-	if healthy.is_empty() and primaries == 0:
-		return {}
-	var read_units: float = _share
-	if cache_id != "":
-		read_units *= (sims[cache_id] as CacheSim).miss_fraction()
-	var write_units: float = 3.0 * (1.0 - _share)
-	var out: Dictionary = {}
+	for d in downs:
+		out[d] = 0.0
+	# Reads: the cache first; what the cache does not absorb (or all of
+	# it, with no cache) continues on to the stores.
+	var store_reads: float = float(_mix["read"])
 	if cache_id != "":
 		var cache: CacheSim = sims[cache_id]
-		out[cache_id] = 0.0 if cache.crashed else _share
-	for b in backs:
-		if sims[b] is ReplicaSim:
-			out[b] = read_units / float(healthy.size()) \
-				if healthy.has(b) else 0.0
-		elif healthy.is_empty():
-			out[b] = (read_units + write_units) / float(primaries)
-		else:
-			out[b] = write_units / float(primaries)
+		out[cache_id] = 0.0 if cache.crashed else store_reads
+		store_reads *= cache.miss_fraction()  # 1.0 while crashed
+	# Store reads: healthy replicas, else DBs, else the crashed ones.
+	var targets: Array[String] = []
+	for r in replicas:
+		if not (sims[r] as ReplicaSim).crashed:
+			targets.append(r)
+	if targets.is_empty() and not dbs.is_empty():
+		targets = dbs
+	if targets.is_empty():
+		targets = replicas
+	for t in targets:
+		out[t] += store_reads / float(targets.size())
+	# Writes: 3 units each, to the DBs.
+	for d in dbs:
+		out[d] += 3.0 * float(_mix["write"]) / float(dbs.size())
+	# Jobs: evenly to queues, else evenly to workers.
+	var job_targets: Array[String] = queues if not queues.is_empty() else workers
+	for t in job_targets:
+		out[t] += float(_mix["job"]) / float(job_targets.size())
 	return out
 
 

@@ -37,6 +37,38 @@ func test_worker_saturates() -> void:
 	assert_eq(c.model.backlog, 100.0, "shortfall waits as backlog")
 
 
+func test_worker_writes_cost_three_units() -> void:
+	# AC3. A job's `work` is DB writes, and every write costs the DB 3
+	# capacity units (docs/03 §9 DB row). Chain client -> queue -> worker
+	# -> DB L at 100 req/s: the queue passes all 100 jobs/s to the
+	# worker, so worker>db carries 100 * work * 3 = 300 units/s with
+	# work 1 (100 x 1 x 3) and 600 with work 2 (100 x 2 x 3). DB L is
+	# 3000 units/s, so neither load saturates it.
+	var level := {"curve": [[0, 100.0], [300, 100.0]]}
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("q", "queue")
+	d.add_node("w", "worker", {"work": 1})
+	d.add_node("db", "db", {"size": "L"})
+	d.add_edge("client", "q")
+	d.add_edge("q", "w")
+	d.add_edge("w", "db")
+	var s: Snapshot = Simulator.new(d, level, 12345).step()
+	assert_almost_eq(float(s.edges["w>db"]), 300.0, 0.0001,
+		"100 jobs/s x 1 write x 3 units = 300 DB units/s")
+	d = Design.new()
+	d.add_node("client", "client")
+	d.add_node("q", "queue")
+	d.add_node("w", "worker", {"work": 2})
+	d.add_node("db", "db", {"size": "L"})
+	d.add_edge("client", "q")
+	d.add_edge("q", "w")
+	d.add_edge("w", "db")
+	s = Simulator.new(d, level, 12345).step()
+	assert_almost_eq(float(s.edges["w>db"]), 600.0, 0.0001,
+		"100 jobs/s x 2 writes x 3 units = 600 DB units/s")
+
+
 func test_router_wires_job_chain() -> void:
 	# docs/03 §5 line 230: the Worker Pool's Accepts column is `job`;
 	# `write` is what it forwards, not what it takes.

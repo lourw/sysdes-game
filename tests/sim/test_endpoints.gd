@@ -36,3 +36,42 @@ func test_expand_default_count_is_one() -> void:
 func test_expand_unknown_op_skipped() -> void:
 	var got := Endpoints.expand([{"op": "call", "service": "auth"}], 100.0)
 	assert_eq(got, {})
+
+
+func test_app_sends_each_class_to_its_component() -> void:
+	# Item 104 regression: the App must route the work its level's
+	# endpoints define, each class only to components that take it.
+	# 100 req/s of the spec's two endpoints (0.9 share x 3 reads,
+	# 0.1 share x (1 write + 1 enqueue)) is 270 reads/s + 10 writes/s
+	# (= 30 write units) and 10 jobs/s: first tick app>db 300 units,
+	# app>q 10 jobs, and the queue emits all 10 to the worker.
+	var level := {
+		"curve": [[0, 100.0], [300, 100.0]],
+		"endpoints": [
+			{"name": "GET /feed", "share": 0.9,
+				"work": [{"op": "read", "entity": "posts", "count": 3}]},
+			{"name": "POST /photo", "share": 0.1, "work": [
+				{"op": "write", "entity": "photos", "count": 1},
+				{"op": "enqueue", "job": "thumbnail"},
+			]},
+		],
+	}
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "L"})  # mu 1500, unsaturated at 100
+	d.add_node("db", "db", {"size": "L"})
+	d.add_node("q", "queue")
+	d.add_node("w", "worker")
+	d.add_edge("client", "app")
+	d.add_edge("app", "db")
+	d.add_edge("app", "q")
+	d.add_edge("q", "w")
+	d.add_edge("w", "db")
+	var sim := Simulator.new(d, level, 12345)
+	var s: Snapshot = sim.step()
+	assert_almost_eq(float(s.edges["app>db"]), 300.0, 0.0001,
+		"270 reads + 10 writes x 3 units go to the DB")
+	assert_almost_eq(float(s.edges["app>q"]), 10.0, 0.0001,
+		"the 10 jobs/s go to the queue, not the DB")
+	assert_almost_eq(float(s.edges["q>w"]), 10.0, 0.0001,
+		"the queue emits the jobs on to the worker")

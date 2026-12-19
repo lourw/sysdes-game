@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "id": 104,
+  "slug": "split-app-traffic-by-what-each-endpoint",
+  "title": "Split App traffic by what each endpoint does",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "34c8b6fc69b5957e12282d1f6db746a37572e0f1",
+  "created": 1797613493.5215635,
+  "updated": 1797641413.6864114,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add RequestMix: work per request from a level",
+      "covers": "AC2",
+      "deps": "",
+      "status": "verified",
+      "sha": "00e0f8f58b088684cbf4cacd5fa0f57070f7c450",
+      "note": "Added `sim/request_mix.gd` (`RequestMix.per_request`) with endpoint fan-out averaged over share sum and `read_share` fallback; 5 new tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Route the App's reads, writes and jobs by class",
+      "covers": "AC1,AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "8c7cec9614b9631e4a17b766b02dffd0d8f55dd9",
+      "note": "App class-routes endpoint work (reads/writes/jobs); regression test 300/10/10 green, cache/replica/slice/cash numbers unchanged, gate PASS.",
+      "fixes": 0
+    },
+    {
+      "n": 3,
+      "title": "Charge worker writes as 3 DB units",
+      "covers": "AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "ccc51e1f68e0f265b42ea86c69760e0db5cdd080",
+      "note": "WorkerSim stores work and charges 3.0 * work DB units on sink edges; new chain test proves 300/600 at 100 req/s; gate PASS.",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 7,
+    "cost_usd": 0,
+    "secs": 8897.974566103001,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.5228035,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.5698576,
+      "kind": "doc",
+      "msg": "imported plan (3 tasks)"
+    },
+    {
+      "ts": 1797613504.8017657,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613505.0248516,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797632514.867507,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797633091.8235338,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797633095.334985,
+      "task": 1,
+      "kind": "commit",
+      "msg": "00e0f8f5 4 files changed, 97 insertions(+)"
+    },
+    {
+      "ts": 1797633324.9680176,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797633330.6451395,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797637540.8082657,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797637560.9266741,
+      "task": 2,
+      "kind": "commit",
+      "msg": "8c7cec96 5 files changed, 132 insertions(+), 78 deletions(-)"
+    },
+    {
+      "ts": 1797640017.7105632,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797640056.019858,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797640753.676575,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797640762.3933165,
+      "task": 3,
+      "kind": "commit",
+      "msg": "ccc51e1f 2 files changed, 42 insertions(+)"
+    },
+    {
+      "ts": 1797641178.7433307,
+      "task": 3,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797641181.3566823,
+      "task": 3,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797641181.3591032,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797641405.6622488,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797641413.6875627,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

@@ -6,9 +6,9 @@ extends DbSim
 ## class adds no table overrides; extending DbSim is the point.
 ## Crash (docs/03 §7): replicas take the same crash edges as every other
 ## component — the generic crash()/revive() path in simulator.gd sets the
-## base `crashed` flag. App's _replica_split then routes reads around a
-## crashed replica (inbound 0, no drops); the capacity-0 branch is the
-## backstop for traffic that still arrives.
+## base `crashed` flag. App's outbound_shares then routes reads around
+## a crashed replica (inbound 0, no drops); the capacity-0 branch is
+## the backstop for traffic that still arrives.
 
 
 func is_primary() -> bool:

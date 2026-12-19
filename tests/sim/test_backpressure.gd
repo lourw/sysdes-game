@@ -80,13 +80,22 @@ func test_queue_stops_the_coupling() -> void:
 	# AC2 (docs/03 §3, Queue row): a Queue between App and DB breaks the
 	# coupling — the ack is the App's response, so the slow DB neither
 	# slows nor caps the App; the wait shows up as lag on the queue and
-	# backlog on the DB. Hand-computed with 600 req/s, read_share 0.9:
-	# the queue emits 600 msg/s (no App amplification), the DB is 100/s
-	# short, so its backlog grows 100/tick and its wait reaches
+	# backlog on the DB. Hand-computed with 600 req/s: the queue chain's
+	# level is one enqueue endpoint (share 1.0), so the class-routed App
+	# sends the queue exactly 600 msg/s (no App amplification; item 104
+	# — reads never entered a queue, the even split did), the DB is
+	# 100/s short, so its backlog grows 100/tick and its wait reaches
 	# 1000/500 = 2.0 s on tick 9. (A queue never grows backlog from a
 	# slow downstream in this scalar model — the lag lands on its
 	# response_time, asserted below.)
-	var level := {"curve": [[0, 600.0], [60, 600.0]], "read_share": 0.9}
+	var level := {
+		"curve": [[0, 600.0], [60, 600.0]],
+		"read_share": 0.9,
+		"endpoints": [
+			{"name": "POST /job", "share": 1.0,
+				"work": [{"op": "enqueue", "job": "process"}]},
+		],
+	}
 	var sim := Simulator.new(_mc_queue_chain(true), level, 12345)
 	var s: Snapshot = sim.step()
 	for i in range(9):  # ticks 1..9
@@ -106,9 +115,11 @@ func test_queue_stops_the_coupling() -> void:
 	assert_gt(float(queue["response_time"]), 1.0)
 	assert_gt(float(s.nodes["db"]["backlog"]), 0.0)
 	# Control: same App/DB/load without the queue — the DB gets the App's
-	# 1.2x units (720/s), the App's response time blows up and Little's
-	# Law (15 / rt) throttles the App to a trickle: the queue's doing.
-	var sim2 := Simulator.new(_mc_queue_chain(false), level, 12345)
+	# 1.2x units (720/s from the no-endpoint read_share amp), the App's
+	# response time blows up and Little's Law (15 / rt) throttles the
+	# App to a trickle: the queue's doing.
+	var control_level := {"curve": [[0, 600.0], [60, 600.0]], "read_share": 0.9}
+	var sim2 := Simulator.new(_mc_queue_chain(false), control_level, 12345)
 	var c: Snapshot = sim2.step()
 	for i in range(9):  # ticks 1..9
 		c = sim2.step()
