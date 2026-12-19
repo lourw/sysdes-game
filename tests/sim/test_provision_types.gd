@@ -11,6 +11,15 @@ const LEVEL := {
 	"skew": 0.0,
 }
 
+# Same level with running costs actually burning: 600 ticks per month
+# (docs/02), no business model so earn() is 0 and cash deltas are burn.
+const BILL_LEVEL := {
+	"curve": [[0, 100.0], [300, 100.0]],
+	"read_share": 0.9,
+	"skew": 0.0,
+	"ticks_per_month": 600.0,
+}
+
 
 func _cache_design() -> Design:
 	var d := Design.new()
@@ -83,3 +92,74 @@ func test_queue_boots_in_45_ticks() -> void:
 	sim.step()  # tick 45: joins rotation
 	assert_eq(sim.operations.size(), 0)
 	assert_eq(sim._sims["queue"].model.servers, 2)
+
+
+func test_new_cache_bills_now_and_serves_after_boot() -> void:
+	# AC1: add_node joins a cache S ($40/month) to the live design unwired,
+	# bills it from the tick the order applies, and its first server joins
+	# after the 30 s cache boot: the pool stays empty through tick 29.
+	# Both sims earn nothing (no business model), so the cash difference
+	# between them IS the extra burn, to the cent.
+	var base := Simulator.new(_cache_design(), BILL_LEVEL, 12345)
+	var sim := Simulator.new(_cache_design(), BILL_LEVEL, 12345)
+	sim.queue_action({"kind": "add_node", "node": "cache2", "type": "cache",
+		"props": {"size": "S", "position": [0.4, 0.6]}})
+	var b: Snapshot = base.step()
+	var s: Snapshot = sim.step()  # tick 0: ordered, billed, pool still empty
+	assert_true(s.nodes.has("cache2"), "the node is live this tick")
+	assert_eq(int(sim._design.nodes["cache2"]["count"]), 1)
+	for e in sim._design.edges:
+		assert_false(e.has("cache2"), "starts unwired")
+	assert_eq(sim._sims["cache2"].model.servers, 0, "no capacity until boot")
+	assert_eq(s.nodes["cache2"]["booting"], [30])
+	assert_almost_eq(b.cash - s.cash, 40.0 / 600.0, 0.0001,
+		"burn per tick rises by 40.0 / 600.0 on the first tick")
+	for i in range(1, 30):  # ticks 1..29: billed every tick, still booting
+		b = base.step()
+		s = sim.step()
+		assert_eq(sim._sims["cache2"].model.servers, 0, "tick %d" % i)
+		assert_almost_eq(b.cash - s.cash, 40.0 * float(i + 1) / 600.0, 0.0001,
+			"tick %d: the booting node keeps billing" % i)
+	s = sim.step()  # tick 30: the server joins rotation
+	assert_eq(sim._sims["cache2"].model.servers, 1)
+
+
+func test_add_node_refusals() -> void:
+	# AC2: duplicate id, unknown type (client included) and a second
+	# primary db are refused at queue time with a reason, and a refused
+	# action never reaches action_log. Queued add_node actions count.
+	var sim := Simulator.new(_cache_design(), BILL_LEVEL, 12345)
+	assert_eq(sim.queue_action({"kind": "add_node", "node": "app",
+		"type": "cache"}), "Node already exists")
+	assert_eq(sim.queue_action({"kind": "add_node", "node": "cache9",
+		"type": "sprocket"}), "Unknown component")
+	assert_eq(sim.queue_action({"kind": "add_node", "node": "c9",
+		"type": "client"}), "Unknown component")
+	assert_eq(sim.queue_action({"kind": "add_node", "node": "db2",
+		"type": "db"}), "Only one primary database can take writes")
+	assert_eq(sim.queue_action({"kind": "add_node", "node": "cache2",
+		"type": "cache"}), "")
+	assert_eq(sim.queue_action({"kind": "add_node", "node": "cache2",
+		"type": "queue"}), "Node already exists")  # queued adds count too
+	sim.step()
+	assert_eq(sim.action_log.size(), 1, "only the accepted add is logged")
+	assert_eq(str(sim.action_log[0][1]["node"]), "cache2")
+
+
+func test_removing_a_booting_node_stops_its_cost() -> void:
+	# AC3: removing the node while its first server boots stops the 40/600
+	# burn from the removal tick; the cancelled op never double-refunds.
+	var base := Simulator.new(_cache_design(), BILL_LEVEL, 12345)
+	var sim := Simulator.new(_cache_design(), BILL_LEVEL, 12345)
+	sim.queue_action({"kind": "add_node", "node": "cache2", "type": "cache",
+		"props": {"size": "S"}})
+	var b: Snapshot = base.step()
+	var s: Snapshot = sim.step()  # tick 0: billed
+	assert_almost_eq(b.cash - s.cash, 40.0 / 600.0, 0.0001)
+	sim.queue_action({"kind": "remove", "node": "cache2"})
+	b = base.step()
+	s = sim.step()  # tick 1: remove applies, cost stops this tick
+	assert_false(sim._design.nodes.has("cache2"))
+	assert_true(sim.operations.is_empty(), "the booting op is cancelled")
+	assert_almost_eq(b.cash - s.cash, 40.0 / 600.0, 0.0001,
+		"no further burn after the removal")

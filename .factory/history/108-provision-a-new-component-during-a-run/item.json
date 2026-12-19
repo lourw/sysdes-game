@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": 108,
+  "slug": "provision-a-new-component-during-a-run",
+  "title": "Provision a new component during a run",
+  "kind": "feat",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "9dccfe2b8a3b555797e23d9041bad377de7b4a02",
+  "created": 1797613493.7030463,
+  "updated": 1797652828.3277273,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add the add_node action",
+      "covers": "AC1,AC2,AC3",
+      "deps": "",
+      "status": "verified",
+      "sha": "f3607970602a567fb606f16cedbcdda844c2062f",
+      "note": "add_node action + 3 tests added; refusals, billing-now/serve-after-boot and remove-stops-cost verified; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 3471.063828997,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.704303,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.7324417,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797613493.734974,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797649356.9120066,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797651883.127491,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797651892.9410353,
+      "task": 1,
+      "kind": "commit",
+      "msg": "f3607970 3 files changed, 155 insertions(+), 3 deletions(-)"
+    },
+    {
+      "ts": 1797652606.1985629,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797652616.7975411,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797652616.7999194,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797652716.5881145,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797652828.3289163,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}

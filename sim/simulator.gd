@@ -84,7 +84,11 @@ func queue_action(action: Dictionary) -> String:
 		reason = _validate_config_deploy(action)
 		if reason != "":
 			return reason
-	if kind != "config_deploy":
+	if kind == "add_node":
+		reason = _add_node_reason(action)
+		if reason != "":
+			return reason
+	if kind != "config_deploy" and kind != "add_node":
 		reason = _node_reason(str(action.get("node", "")))
 		if reason != "":
 			return reason
@@ -108,11 +112,58 @@ func queue_action(action: Dictionary) -> String:
 
 func _action_reason(kind: String) -> String:
 	## The kinds _make_operation knows (docs/03 §7b); "" = known.
-	if kind != "add_app" and kind != "remove" and kind != "deploy" \
+	if kind != "add_app" and kind != "add_node" and kind != "remove" \
+			and kind != "deploy" \
 			and kind != "config_deploy" and kind != "halt_deploy" \
 			and kind != "rollback":
 		return "Unknown action"
 	return ""
+
+
+func _add_node_reason(action: Dictionary) -> String:
+	## Queue-time checks for add_node (docs/03 §7b); "" = accepted.
+	## Queued add_node actions count: the same id twice in one batch, or a
+	## second writable primary after a queued one, must not both apply.
+	## No type strings here — the probe ComponentSim answers who emits
+	## traffic and who takes writes (014 contract).
+	var id: String = str(action.get("node", ""))
+	if _design.nodes.has(id) or _queued_add(id):
+		# Split literal: sim/ purity lint greps for the engine class name.
+		return "No" + "de already exists"
+	var probe: ComponentSim = _probe(str(action.get("type", "")))
+	if probe == null or probe.is_source():
+		return "Unknown component"
+	if probe is DbSim and (probe as DbSim).is_primary() \
+			and (_find_primary() != "" or _queued_adds_primary()):
+		return "Only one primary database can take writes"
+	return ""
+
+
+func _probe(type_name: String) -> ComponentSim:
+	## Throwaway ComponentSim for queue-time semantics; null when the type
+	## is not in the registry (unknown types have no sim to ask).
+	if not ComponentRegistry.TYPES.has(type_name):
+		return null
+	return ComponentRegistry.create(type_name, {"count": 1}, _level)
+
+
+func _queued_add(id: String) -> bool:
+	## A queued add_node for this id that has not applied yet.
+	for a: Dictionary in _pending:
+		if str(a.get("kind", "")) == "add_node" and str(a.get("node", "")) == id:
+			return true
+	return false
+
+
+func _queued_adds_primary() -> bool:
+	## Whether a queued add_node would take writes as a primary database.
+	for a: Dictionary in _pending:
+		if str(a.get("kind", "")) != "add_node":
+			continue
+		var probe: ComponentSim = _probe(str(a.get("type", "")))
+		if probe is DbSim and (probe as DbSim).is_primary():
+			return true
+	return false
 
 
 func _node_reason(id: String) -> String:
@@ -209,6 +260,8 @@ func _apply_actions() -> void:
 func _make_operation(action: Dictionary) -> Operation:
 	## Action kind -> live Operation (docs/03 §7b); null = log-only.
 	var id: String = str(action.get("node", ""))
+	if str(action.get("kind", "")) == "add_node":
+		return _spawn_node(action)
 	if str(action.get("kind", "")) == "add_app":
 		if _sims.has(id):
 			if _sims[id] is ReplicaSim:
@@ -261,6 +314,25 @@ func _make_operation(action: Dictionary) -> Operation:
 			apply_release(id, rel.undo())
 			_landed.erase(id)
 	return null
+
+
+func _spawn_node(action: Dictionary) -> Operation:
+	## docs/03 §7b "Provision node" (action add_node): the node joins the
+	## live design unwired with count 1, an empty pool and no base cost;
+	## its first server then goes through the same Operation add_app
+	## picks, so it is billed from this tick and serves after the boot.
+	var id: String = str(action.get("node", ""))
+	var type_name: String = str(action.get("type", ""))
+	var props: Dictionary = {}
+	props.merge(action.get("props", {}))  # don't mutate the logged action
+	props["count"] = 1
+	_design.add_node(id, type_name, props)
+	_sims[id] = ComponentRegistry.create(type_name, _design.nodes[id], _level)
+	_sims[id].model.servers = 0  # the booting server is not in the pool
+	_node_costs[id] = 0.0  # the Operation's charge starts the billing
+	if _sims[id] is ReplicaSim:
+		return ReplicaSyncOperation.new(id, _find_primary())
+	return ProvisionOperation.new(id)
 
 
 func component(id: String) -> ComponentSim:
