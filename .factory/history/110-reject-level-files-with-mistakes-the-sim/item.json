@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": 110,
+  "slug": "reject-level-files-with-mistakes-the-sim",
+  "title": "Reject level files with mistakes the sim would ignore",
+  "kind": "feat",
+  "scope": "levels",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "37d480538b7a413df63850f2f69e0d9d62a5c11f",
+  "created": 1797613493.7775214,
+  "updated": 1797655133.1647801,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Validate events, patches and endpoint work",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "2f77367454af8e9b992f9744aedcd9ab025e8baf",
+      "note": "Validator now checks events, patches and endpoint work; 3 new table-driven tests pass, gate PASS (lint, test).",
+      "fixes": 0
+    },
+    {
+      "n": 2,
+      "title": "Report unknown level fields",
+      "covers": "AC2",
+      "deps": "T1",
+      "status": "verified",
+      "sha": "ca3860cc5e6751264f8b0d03ba2b41bb8bac992a",
+      "note": "Added FIELDS const + unknown-top-level-key check to LevelValidator.validate; test_unknown_field red→green; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 5,
+    "cost_usd": 0,
+    "secs": 2284.39114333,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.778741,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.815693,
+      "kind": "doc",
+      "msg": "imported plan (2 tasks)"
+    },
+    {
+      "ts": 1797613493.818365,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797652848.1789708,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797653615.2719967,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797653626.4245558,
+      "task": 1,
+      "kind": "commit",
+      "msg": "2f773674 2 files changed, 176 insertions(+)"
+    },
+    {
+      "ts": 1797654168.024355,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797654170.1862557,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797654587.5755723,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797654593.033983,
+      "task": 2,
+      "kind": "commit",
+      "msg": "ca3860cc 2 files changed, 31 insertions(+)"
+    },
+    {
+      "ts": 1797654937.4906938,
+      "task": 2,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797654952.0215697,
+      "task": 2,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797654952.0239673,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797655128.300582,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797655133.1659067,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
