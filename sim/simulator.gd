@@ -514,6 +514,13 @@ func step() -> Snapshot:
 			if not sim.is_sink():
 				errors += float(res["throughput"])  # unroutable
 		else:
+			# Class-routed work with no accepting downstream (docs/03 §3
+			# line 119): e.g. writes without a DB. Fraction of this tick's
+			# throughput, counted as errors and kept for the backward pass.
+			var unserved: float = float(res["throughput"]) \
+				* sim.unserved_fraction(downs, _sims)
+			res["unserved"] = unserved
+			errors += unserved
 			for d in downs:
 				var rate: float = float(res["throughput"]) * (
 					float(shares[d]) if shares.has(d)
@@ -668,6 +675,7 @@ func _backward_pass(snap: Snapshot) -> void:
 		var own_errors: float = float(node["dropped"]) + float(node["errored"])
 		if downs.is_empty() and not _sims[id].is_sink():
 			own_errors += float(node["throughput"])  # unroutable
+		own_errors += float(node.get("unserved", 0.0))  # class with no target
 		# Absorbed requests (CDN/cache hits) never went downstream: divide by
 		# the larger of the edge weights and the node's own throughput, so
 		# they count as zero downstream time. App edges carry DB units that

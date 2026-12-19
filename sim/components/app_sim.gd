@@ -8,11 +8,13 @@ extends ComponentSim
 
 var _amp: float = 1.0
 var _mix: Dictionary = {}  # per-request read/write/job work (RequestMix)
+var _level: Dictionary = {}  # kept for unserved_fraction's needing()
 
 
 func _init(node: Dictionary, level: Dictionary) -> void:
 	super(node, level)
 	base_latency = 0.02
+	_level = level
 	monthly_cost = {"S": 50.0, "M": 100.0, "L": 200.0}.get(
 		str(node.get("size", "S")), 50.0)
 	var read_share: float = float(level.get("read_share", 1.0))
@@ -98,6 +100,43 @@ func outbound_shares(downs: Array[String], sims: Dictionary, _tick: int) -> Dict
 	for t in job_targets:
 		out[t] += float(_mix["job"]) / float(job_targets.size())
 	return out
+
+
+## Fraction of this App's requests whose class has no accepting
+## downstream (docs/03 §3 line 119): reads need a cache-aside cache,
+## replica or DB, writes a DB, jobs a queue or worker. What is missing
+## becomes errors (Simulator.step). Returns 0.0 when the App uses its
+## {} even split — a read-through cache or other relay owns the flow
+## there, and its own drop rules apply.
+func unserved_fraction(downs: Array[String], sims: Dictionary) -> float:
+	var read_target: bool = false
+	var write_target: bool = false
+	var job_target: bool = false
+	for d in downs:
+		var down: ComponentSim = sims[d]
+		if down is CacheSim:
+			if (down as CacheSim).pattern != "cache-aside":
+				return 0.0  # read-through relay: the legacy path
+			read_target = true
+		elif down is ReplicaSim:
+			read_target = true
+		elif down is DbSim:
+			read_target = true
+			write_target = true
+		elif down is QueueSim or down is WorkerSim:
+			job_target = true
+		else:
+			return 0.0  # some other relay (lb, cdn, ...): even split
+	var missing: Array[String] = []
+	if not read_target:
+		missing.append("read")
+	if not write_target:
+		missing.append("write")
+	if not job_target:
+		missing.append("job")
+	if missing.is_empty():
+		return 0.0
+	return RequestMix.needing(_level, missing)
 
 
 func forward_classes() -> Array[String]:

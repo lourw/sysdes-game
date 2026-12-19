@@ -92,6 +92,49 @@ func test_unroutable_traffic_is_error() -> void:
 	assert_almost_eq(float(s.nodes["client"]["error_rate"]), 1.0, 0.0001)
 
 
+func test_writes_without_a_db_are_errors() -> void:
+	# Regression (docs/03 §3 line 119): a replica accepts reads only, so
+	# the 10% writes of a read_share 0.9 level have nowhere to go. They
+	# must count as errors on the App, propagate to the client and show
+	# up in the run error rate — 10 of 100 req/s.
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("replica", "replica", {"size": "M"})
+	d.add_edge("client", "app")
+	d.add_edge("app", "replica")
+	var sim := Simulator.new(d, LEVEL_100, 12345)
+	var s: Snapshot = sim.step()
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.1, 0.0001)
+	assert_almost_eq(float(s.nodes["client"]["error_rate"]), 0.1, 0.0001)
+	assert_almost_eq(float(s.error_rate), 0.1, 0.0001)
+
+
+func test_jobs_without_a_queue_are_errors() -> void:
+	# Endpoints: 90% read; 10% write + enqueue. The App is wired to a DB
+	# (read and write covered) but nothing accepts jobs: that 10% of
+	# requests errors on the App and in the run.
+	var level := {
+		"curve": [[0, 100.0], [300, 100.0]],
+		"read_share": 0.9,
+		"endpoints": [
+			{"name": "read", "share": 0.9, "work": [{"op": "read"}]},
+			{"name": "mutate", "share": 0.1,
+				"work": [{"op": "write"}, {"op": "enqueue"}]},
+		],
+	}
+	var d := Design.new()
+	d.add_node("client", "client")
+	d.add_node("app", "app", {"size": "S"})
+	d.add_node("db", "db", {"size": "M"})
+	d.add_edge("client", "app")
+	d.add_edge("app", "db")
+	var sim := Simulator.new(d, level, 12345)
+	var s: Snapshot = sim.step()
+	assert_almost_eq(float(s.nodes["app"]["error_rate"]), 0.1, 0.0001)
+	assert_almost_eq(float(s.error_rate), 0.1, 0.0001)
+
+
 func test_stable_chain_has_no_errors() -> void:
 	var d := Design.new()
 	d.add_node("client", "client")

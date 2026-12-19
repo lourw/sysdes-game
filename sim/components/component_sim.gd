@@ -88,3 +88,8 @@ func report(_metrics: Dictionary) -> Dictionary:
 
 func outbound_shares(_downs: Array[String], _sims: Dictionary, _tick: int) -> Dictionary:
 	return {}  # {} = default even split; App overrides for cache-aside
+
+
+func unserved_fraction(_downs: Array[String], _sims: Dictionary) -> float:
+	return 0.0  # only the App routes per class (docs/03 §3); relays
+	# forward everything they receive, so nothing goes unserved here

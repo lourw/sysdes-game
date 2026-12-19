@@ -65,3 +65,45 @@ func test_fallback_zero_share_sum() -> void:
 		],
 	}
 	_assert_mix(RequestMix.per_request(level), 0.9, 0.1, 0.0)
+
+
+func test_needing_endpoint_share() -> void:
+	# Hand-computed: the mutate endpoint (share 0.1) is the only one
+	# using write or job, so needing(["job"]) = 0.1 / 1.0; both classes
+	# together still count those requests once.
+	var level := {"endpoints": [
+		{"name": "GET /feed", "share": 0.9, "work": [{"op": "read", "entity": "posts", "count": 3}]},
+		{"name": "POST /photo", "share": 0.1, "work": [
+			{"op": "write", "entity": "photos", "count": 1},
+			{"op": "enqueue", "job": "thumbnail"},
+		]},
+	]}
+	assert_almost_eq(RequestMix.needing(level, ["read"]), 0.9, 0.0001)
+	assert_almost_eq(RequestMix.needing(level, ["write"]), 0.1, 0.0001)
+	assert_almost_eq(RequestMix.needing(level, ["job"]), 0.1, 0.0001)
+	assert_almost_eq(RequestMix.needing(level, ["write", "job"]), 0.1, 0.0001)
+	assert_almost_eq(
+		RequestMix.needing(level, ["read", "write", "job"]), 1.0, 0.0001)
+	# Unnormalized shares 1.8 + 0.2: the same fractions over the sum 2.0.
+	var unnormalized := {"endpoints": [
+		{"name": "GET /feed", "share": 1.8, "work": [{"op": "read", "entity": "posts", "count": 3}]},
+		{"name": "POST /photo", "share": 0.2, "work": [{"op": "enqueue", "job": "thumbnail"}]},
+	]}
+	assert_almost_eq(RequestMix.needing(unnormalized, ["job"]), 0.1, 0.0001)
+
+
+func test_needing_fallback_without_endpoints() -> void:
+	# Legacy split: read → read_share, write → 1 - read_share, job → 0.
+	assert_almost_eq(RequestMix.needing({"read_share": 0.9}, ["read"]), 0.9, 0.0001)
+	assert_almost_eq(RequestMix.needing({"read_share": 0.9}, ["write"]), 0.1, 0.0001)
+	assert_almost_eq(RequestMix.needing({"read_share": 0.9}, ["job"]), 0.0, 0.0001)
+	assert_almost_eq(
+		RequestMix.needing({"read_share": 0.9}, ["read", "write"]), 1.0, 0.0001)
+	# Zero share sum -> fallback too.
+	var zero_level := {
+		"read_share": 0.9,
+		"endpoints": [
+			{"name": "GET /feed", "share": 0.0, "work": [{"op": "read"}]},
+		],
+	}
+	assert_almost_eq(RequestMix.needing(zero_level, ["write"]), 0.1, 0.0001)

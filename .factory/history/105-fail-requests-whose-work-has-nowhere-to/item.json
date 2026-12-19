@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": 105,
+  "slug": "fail-requests-whose-work-has-nowhere-to",
+  "title": "Fail requests whose work has nowhere to go",
+  "kind": "fix",
+  "scope": "sim",
+  "priority": 1,
+  "status": "merged",
+  "park_reason": "",
+  "base": "ef83864f8d6cbfe223b6cf3197d227f51b5baa31",
+  "created": 1797613493.5776243,
+  "updated": 1797644184.3008657,
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Count unserved App requests as errors",
+      "covers": "AC1",
+      "deps": "",
+      "status": "verified",
+      "sha": "f2135a9aeff478df6cabe29cda82acb0900e3f5d",
+      "note": "Added RequestMix.needing + ComponentSim/AppSim.unserved_fraction; step() and _backward_pass count throughput with no accepting downstream as errors; gate PASS (lint, test).",
+      "fixes": 0
+    }
+  ],
+  "usage": {
+    "runs": 3,
+    "cost_usd": 0,
+    "secs": 2766.3077483939996,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "events": [
+    {
+      "ts": 1797613493.5788317,
+      "kind": "status",
+      "msg": "backlog"
+    },
+    {
+      "ts": 1797613493.6004684,
+      "kind": "doc",
+      "msg": "imported plan (1 tasks)"
+    },
+    {
+      "ts": 1797613504.8270526,
+      "kind": "doc",
+      "msg": "wrote spec"
+    },
+    {
+      "ts": 1797613505.0319393,
+      "kind": "status",
+      "msg": "ready"
+    },
+    {
+      "ts": 1797641417.636521,
+      "kind": "status",
+      "msg": "building"
+    },
+    {
+      "ts": 1797642644.5891826,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote report"
+    },
+    {
+      "ts": 1797642663.973372,
+      "task": 1,
+      "kind": "commit",
+      "msg": "f2135a9a 6 files changed, 167 insertions(+)"
+    },
+    {
+      "ts": 1797643885.5873764,
+      "task": 1,
+      "kind": "doc",
+      "msg": "wrote verify"
+    },
+    {
+      "ts": 1797643906.4738035,
+      "task": 1,
+      "kind": "task",
+      "msg": "verified"
+    },
+    {
+      "ts": 1797643906.4761288,
+      "kind": "status",
+      "msg": "judging (all tasks verified)"
+    },
+    {
+      "ts": 1797644175.6408567,
+      "kind": "doc",
+      "msg": "wrote merge-msg"
+    },
+    {
+      "ts": 1797644184.3020294,
+      "kind": "status",
+      "msg": "merging"
+    }
+  ]
+}
